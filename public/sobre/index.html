@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ninho Baby — do primeiro chute ao primeiro body</title>
+<meta name="description" content="Enxoval sob medida, guarda-roupa por foto e lista de presentes sem repetir. Um app gratuito para organizar a chegada do bebê, em família.">
+<meta property="og:title" content="Ninho Baby — do primeiro chute ao primeiro body">
+<meta property="og:description" content="Enxoval sob medida, guarda-roupa por foto e lista de presentes sem repetir — num só lugar.">
+<meta property="og:image" content="https://ninho-baby.netlify.app/sobre/img/01-capa.webp">
+<meta name="theme-color" content="#e07a5f">
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--brand:#e07a5f;--brand-d:#b9553a;--brand-l:#fbe3da;--sage:#81b29a;--sage-l:#e3efe8;--ink:#2b2622;--muted:#6f6660;--sand:#faf6f1;--line:#eee4da}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--sand);line-height:1.55;-webkit-font-smoothing:antialiased}
+.serif{font-family:Fraunces,Georgia,serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+nav.top{position:sticky;top:0;z-index:10;background:rgba(250,246,241,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;text-decoration:none}
+.logo img{width:30px;height:30px;border-radius:8px}
+.links{display:flex;gap:22px;font-size:14px;font-weight:500;color:var(--muted)}
+.links a{text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--brand);color:#fff;text-decoration:none;font-weight:600;border-radius:14px;padding:14px 22px;box-shadow:0 10px 24px rgba(224,122,95,.32);transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.sm{padding:9px 15px;font-size:14px;border-radius:11px;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+header.hero{background:radial-gradient(120% 90% at 85% 0%,#f4b39c 0%,#e07a5f 45%,#b9553a 100%);color:#fff;border-radius:0 0 44px 44px;overflow:hidden;position:relative}
+header.hero::after{content:"";position:absolute;left:-90px;bottom:-120px;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:64px;padding-bottom:64px;position:relative;z-index:1}
+.pill{display:inline-block;background:rgba(255,255,255,.2);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.02;font-weight:600;letter-spacing:-.5px;margin:18px 0 16px}
+.hero h1 i{font-weight:500}
+.hero p.lead{font-size:18px;opacity:.95;max-width:470px}
+.hero .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.hero .btn{background:#fff;color:var(--brand-d);box-shadow:0 12px 28px rgba(90,20,5,.25)}
+.hero .btn.ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}
+.hero small{display:block;margin-top:14px;opacity:.85;font-size:13px}
+.phone{width:290px;max-width:100%;margin:0 auto;border-radius:42px;padding:10px;background:#1d1a18;box-shadow:0 30px 60px rgba(60,15,5,.35)}
+.phone img{width:100%;display:block;border-radius:33px}
+.phone.sm{width:230px;border-radius:34px;padding:8px}
+.phone.sm img{border-radius:27px}
+section{padding:88px 0}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(30px,4vw,42px);line-height:1.1;margin:8px 0 14px;letter-spacing:-.3px}
+.sub{color:var(--muted);font-size:17px;max-width:640px}
+.problem{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px}
+.card .ico{font-size:28px}
+.card h3{font-size:17px;margin:10px 0 6px}
+.card p{color:var(--muted);font-size:15px}
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:72px}
+.feature.rev .txt{order:2}
+.feature h3{font-family:Fraunces,Georgia,serif;font-size:30px;font-weight:600;line-height:1.15;margin:6px 0 12px}
+.feature ul{list-style:none;margin-top:16px;display:grid;gap:10px}
+.feature li{padding-left:28px;position:relative;color:var(--muted)}
+.feature li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--sage-l);color:#4c7a63;font-size:12px;font-weight:700;display:grid;place-items:center}
+.feature .shots{display:flex;gap:16px;justify-content:center}
+.feature .shots .phone:nth-child(2){margin-top:46px}
+.tag{display:inline-block;font-size:12px;font-weight:600;background:var(--brand-l);color:var(--brand-d);border-radius:999px;padding:4px 10px}
+.tag.sage{background:var(--sage-l);color:#4c7a63}
+.how{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.steps{counter-reset:s;display:grid;gap:22px;margin-top:40px}
+.step{display:grid;grid-template-columns:64px 1fr 240px;gap:26px;align-items:start;background:var(--sand);border:1px solid var(--line);border-radius:26px;padding:26px}
+.step .n{counter-increment:s;width:52px;height:52px;border-radius:16px;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:Fraunces,Georgia,serif;font-size:24px;font-weight:600}
+.step .n::before{content:counter(s)}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p,.step li{color:var(--muted);font-size:15.5px}
+.step ol,.step ul{margin:10px 0 0 18px;display:grid;gap:6px}
+.step b{color:var(--ink)}
+.step .tip{margin-top:12px;background:var(--sage-l);color:#3f6853;border-radius:14px;padding:10px 14px;font-size:14px}
+.step .phone{width:220px;border-radius:32px;padding:7px}
+.step .phone img{border-radius:26px}
+.video{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:center}
+.video video{width:300px;max-width:100%;border-radius:30px;box-shadow:0 30px 60px rgba(60,15,5,.25);background:#000;display:block;margin:0 auto}
+.test{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:34px}
+.test .card ul{margin:10px 0 0 18px;color:var(--muted);font-size:15px;display:grid;gap:6px}
+details{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::after{content:"+";color:var(--brand);font-size:22px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px;font-size:15.5px}
+.final{background:radial-gradient(120% 120% at 80% 0%,#f4b39c 0%,#e07a5f 50%,#b9553a 100%);color:#fff;border-radius:36px;padding:56px 32px;text-align:center;position:relative;overflow:hidden}
+.final h2{color:#fff}
+.final p{opacity:.95;max-width:520px;margin:0 auto 26px}
+.final .btn{background:#fff;color:var(--brand-d)}
+.final img.f{width:120px;margin:-10px auto 6px;display:block;filter:drop-shadow(0 12px 20px rgba(90,20,5,.35))}
+footer{padding:36px 0 48px;color:var(--muted);font-size:14px;text-align:center}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
+@media (max-width:860px){
+ .links{display:none}
+ .hero .wrap,.feature,.video{grid-template-columns:1fr;gap:36px}
+ .hero .wrap{padding-top:40px;text-align:left}
+ .feature.rev .txt{order:0}
+ .problem,.test{grid-template-columns:1fr}
+ .step{grid-template-columns:1fr;gap:14px;padding:22px}
+ .step .phone{margin:6px auto 0}
+ section{padding:64px 0}
+ .feature{margin-top:56px}
+ .phone.sm{width:46%}
+}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#"><img src="/favicon.svg" alt="">Ninho Baby</a>
+  <div class="links"><a href="#proposta">A proposta</a><a href="#recursos">Recursos</a><a href="#tutorial">Tutorial</a><a href="#faq">Dúvidas</a></div>
+  <a class="btn sm" href="/">Abrir o app</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="pill">💛 Grátis · funciona no celular, sem baixar da loja</span>
+    <h1 class="serif">Do primeiro chute<br>ao <i>primeiro body</i></h1>
+    <p class="lead">O Ninho Baby organiza a chegada do bebê: um enxoval sob medida, as roupinhas cadastradas por foto e uma lista de presentes em que ninguém dá a mesma coisa duas vezes.</p>
+    <div class="ctas"><a class="btn" href="/">Começar agora →</a><a class="btn ghost" href="#tutorial">Ver o passo a passo</a></div>
+    <small>Testando o app? Este site também é o seu guia. 👇</small>
+  </div>
+  <div class="phone"><img src="img/01-capa.webp" alt="Tela de boas-vindas do Ninho Baby" width="520" height="1126"></div>
+</div></header>
+
+<section id="proposta"><div class="wrap">
+  <p class="eyebrow">A proposta</p>
+  <h2>Menos planilha, menos presente repetido,<br>mais tempo para curtir a espera</h2>
+  <p class="sub">Toda família passa pelas mesmas dúvidas: quantos bodies comprar? de que tamanho? quem já deu o quê? O Ninho Baby junta tudo isso num só lugar e responde levando em conta o <b>clima onde vocês moram</b> e a <b>época em que o bebê vai usar cada tamanho</b>.</p>
+  <div class="problem">
+    <div class="card reveal"><div class="ico">🧾</div><h3>Listas genéricas não servem</h3><p>Bebê que nasce no verão do Nordeste não precisa do mesmo enxoval de quem nasce no inverno do Sul. A gente calcula sob medida.</p></div>
+    <div class="card reveal"><div class="ico">👕</div><h3>Ninguém lembra o que já tem</h3><p>Tire uma foto da roupinha: o app identifica tipo, cor e tamanho e dá baixa no enxoval sozinho.</p></div>
+    <div class="card reveal"><div class="ico">🎁</div><h3>Três banheiras iguais</h3><p>A família recebe um link, escolhe os presentes como numa loja online e o item sai da lista na hora.</p></div>
+  </div>
+</div></section>
+
+<section id="recursos" style="padding-top:0"><div class="wrap">
+  <div class="feature">
+    <div class="txt reveal">
+      <span class="tag">Gestação</span>
+      <h3>Semana a semana, com o bebê crescendo na tela</h3>
+      <p class="sub">Coloque a data prevista do parto e a tela inicial mostra o mês, a semana, o tamanho do bebê comparado a uma fruta e quanto falta para a chegada.</p>
+      <ul><li>Ilustrações de cada fase, do embrião ao bebê pronto para nascer</li><li>“Semana a semana”: o que está acontecendo agora, em linguagem simples</li><li>Quando o bebê nasce, um toque muda o app para o modo dia a dia</li></ul>
+    </div>
+    <div class="shots reveal"><div class="phone sm"><img src="img/07-inicio.webp" alt="Tela inicial na gestação" loading="lazy"></div><div class="phone sm"><img src="img/08-semanas.webp" alt="Semana a semana" loading="lazy"></div></div>
+  </div>
+
+  <div class="feature rev">
+    <div class="txt reveal">
+      <span class="tag sage">Enxoval</span>
+      <h3>Um enxoval sob medida, que você ajusta do seu jeito</h3>
+      <p class="sub">São cerca de 170 itens sugeridos, cada um com a explicação do porquê daquela quantidade. Escolha o estilo (enxuto, padrão ou completo) e ajuste o que quiser.</p>
+      <ul><li><b>Bolinha</b> = “já tenho tudo” desse item</li><li><b>− e +</b> = quantos vocês querem ter</li><li><b>✏️ Editar</b> = quantos já têm, link da loja, preço e se aparece na lista de presentes</li></ul>
+    </div>
+    <div class="shots reveal"><div class="phone sm"><img src="img/10-enxoval-itens.webp" alt="Itens do enxoval" loading="lazy"></div><div class="phone sm"><img src="img/11-editar.webp" alt="Editar item" loading="lazy"></div></div>
+  </div>
+
+  <div class="feature">
+    <div class="txt reveal">
+      <span class="tag">Guarda-roupa</span>
+      <h3>Tirou a foto, cadastrou a roupinha</h3>
+      <p class="sub">A inteligência artificial reconhece a peça (body, macacão, calça…), a cor e o tamanho. Você confere, salva, e o enxoval já desconta o que vocês têm.</p>
+      <ul><li>Antes do nascimento: controle do estoque, com “Editar” em cada peça</li><li>Depois do nascimento: “Usou hoje”, lavanderia e aviso quando um tamanho está ficando pequeno</li></ul>
+    </div>
+    <div class="shots reveal"><div class="phone sm"><img src="img/12-guarda-roupa.webp" alt="Guarda-roupa" loading="lazy"></div><div class="phone sm"><img src="img/09-enxoval.webp" alt="Resumo do enxoval" loading="lazy"></div></div>
+  </div>
+
+  <div class="feature rev">
+    <div class="txt reveal">
+      <span class="tag sage">Presentes</span>
+      <h3>Lista de presentes que funciona como carrinho de loja</h3>
+      <p class="sub">Vocês publicam a lista e mandam o link pelo WhatsApp. Quem abre escolhe os presentes e as quantidades, revisa o carrinho e envia para a família de uma vez só, sem precisar de cadastro.</p>
+      <ul><li>Mostra só o que ainda falta, separado por tamanho e por “essenciais”</li><li>Duas pessoas nunca reservam a mesma unidade</li><li>Vocês veem quem deu o quê, com o recado de cada um</li></ul>
+    </div>
+    <div class="shots reveal"><div class="phone sm"><img src="img/16-escolhendo.webp" alt="Escolhendo presentes" loading="lazy"></div><div class="phone sm"><img src="img/17-carrinho.webp" alt="Carrinho de presentes" loading="lazy"></div></div>
+  </div>
+</div></section>
+
+<section class="how" id="tutorial"><div class="wrap">
+  <p class="eyebrow">Tutorial para quem vai testar</p>
+  <h2>Do zero à lista de presentes em 10 minutos</h2>
+  <p class="sub">Siga os passos na ordem. Não tem como estragar nada: se quiser recomeçar, é só apagar os dados em <b>Ajustes</b>.</p>
+  <div id="video-slot"></div>
+  <div class="steps">
+    <div class="step reveal"><div class="n"></div><div>
+      <h3>Abra o app e instale na tela inicial</h3>
+      <p>Acesse <b>ninho-baby.netlify.app</b> no celular.</p>
+      <ul><li><b>iPhone (Safari):</b> toque em Compartilhar ⬆️ → <b>Adicionar à Tela de Início</b>.</li><li><b>Android (Chrome):</b> menu ⋮ → <b>Instalar app</b> (ou “Adicionar à tela inicial”).</li></ul>
+      <p class="tip">💡 Instalado, ele abre em tela cheia, como um app de verdade, e funciona até sem internet.</p>
+    </div><div class="phone"><img src="img/01-capa.webp" alt="" loading="lazy"></div></div>
+
+    <div class="step reveal"><div class="n"></div><div>
+      <h3>Conte sobre o bebê (1 minuto)</h3>
+      <p>Toque em <b>Começar agora</b> e responda 4 perguntas: o nome (ou apelido), a data prevista do parto (ou de nascimento), o clima da sua região e o estilo do enxoval.</p>
+      <p class="tip">🔐 Os botões de Google e e-mail ainda estão chegando. Por enquanto tudo fica salvo no seu celular, sem conta.</p>
+    </div><div class="phone"><img src="img/03-data.webp" alt="" loading="lazy"></div></div>
+
+    <div class="step reveal"><div class="n"></div><div>
+      <h3>Explore a tela inicial</h3>
+      <p>Veja em que mês e semana vocês estão. <b>Toque na imagem do bebê</b> para abrir o “Semana a semana”. O cartão <b>Primeiros passos</b> mostra o que fazer a seguir.</p>
+      <p class="tip">❓ O botão “Como funciona”, no topo, repete a apresentação quando quiser.</p>
+    </div><div class="phone"><img src="img/07-inicio.webp" alt="" loading="lazy"></div></div>
+
+    <div class="step reveal"><div class="n"></div><div>
+      <h3>Revise o enxoval</h3>
+      <p>Na aba <b>Enxoval</b>:</p>
+      <ol><li>Marque a <b>bolinha</b> nos itens que vocês já têm completos.</li><li>Use <b>− e +</b> para mudar quantos querem ter. Se mudar de ideia, “↺ sugerido” volta ao número calculado.</li><li>Toque em <b>✏️ Editar</b> para dizer quantos já têm, colar o link da loja e o preço.</li></ol>
+      <p class="tip">💡 Toque no nome do item para ver <b>por que</b> aquela quantidade foi sugerida.</p>
+    </div><div class="phone"><img src="img/10-enxoval-itens.webp" alt="" loading="lazy"></div></div>
+
+    <div class="step reveal"><div class="n"></div><div>
+      <h3>Fotografe uma roupinha</h3>
+      <p>Na aba <b>Guarda-roupa</b>, toque em <b>Tirar foto</b>. Em poucos segundos o app sugere tipo, cor e tamanho; confira e salve. Volte ao Enxoval e veja o item descontado.</p>
+      <p class="tip">📸 Dica: roupa esticada numa superfície lisa e com boa luz. Sem foto? Use “Cadastrar sem foto”.</p>
+    </div><div class="phone"><img src="img/12-guarda-roupa.webp" alt="" loading="lazy"></div></div>
+
+    <div class="step reveal"><div class="n"></div><div>
+      <h3>Publique a lista de presentes</h3>
+      <p>Na aba <b>Presentes</b>, escreva um recado para os convidados e toque em <b>Publicar / atualizar link</b>. Depois compartilhe pelo WhatsApp.</p>
+      <p class="tip">💡 Só entram na lista os itens marcados como “mostrar na lista de presentes” (em ✏️ Editar).</p>
+    </div><div class="phone"><img src="img/13-presentes.webp" alt="" loading="lazy"></div></div>
+
+    <div class="step reveal"><div class="n"></div><div>
+      <h3>Faça o papel da vovó</h3>
+      <p>Abra o link em outro celular (ou peça para alguém):</p>
+      <ol><li>Toque em <b>+ Adicionar</b> nos presentes e ajuste as quantidades.</li><li>Toque em <b>Revisar ›</b> na barra de baixo.</li><li>Escreva o nome e um recado e toque em <b>🎁 Enviar para a família</b>.</li></ol>
+      <p>Volte ao seu app: em Presentes, aparece quem reservou cada item.</p>
+    </div><div class="phone"><img src="img/17-carrinho.webp" alt="" loading="lazy"></div></div>
+  </div>
+
+  <div class="test">
+    <div class="card"><div class="ico">🔍</div><h3>O que mais queremos saber</h3><ul><li>Alguma tela deixou você na dúvida sobre o que fazer?</li><li>As quantidades sugeridas fazem sentido para a sua realidade?</li><li>A foto reconheceu a peça certa?</li><li>A família conseguiu usar o link de presentes sem ajuda?</li></ul></div>
+    <div class="card"><div class="ico">💬</div><h3>Como mandar sua opinião</h3><ul><li>Tire um print da tela e mande para quem te convidou a testar.</li><li>Conte o que você esperava que acontecesse e o que aconteceu.</li><li>Ideias são muito bem-vindas, mesmo as “malucas”!</li></ul></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:780px">
+  <p class="eyebrow">Dúvidas</p>
+  <h2>Perguntas frequentes</h2>
+  <details><summary>É grátis?</summary><p>Sim. O Ninho Baby está em fase de testes e é gratuito.</p></details>
+  <details><summary>Onde ficam os meus dados?</summary><p>No seu próprio celular. Não há conta nem senha por enquanto. Só vão para a internet a lista de presentes que você decide publicar (para a família poder abrir o link) e a foto da roupinha no momento do reconhecimento, que é usada só para identificar a peça.</p></details>
+  <details><summary>Meu parceiro ou parceira pode usar junto?</summary><p>A sincronização entre celulares da família está a caminho, com login por Google e e-mail. Por enquanto, cada aparelho tem o seu próprio “ninho”.</p></details>
+  <details><summary>Preciso baixar na App Store ou no Google Play?</summary><p>Não. É um app web: abre no navegador e pode ser instalado na tela inicial (veja o passo 1 do tutorial).</p></details>
+  <details><summary>Funciona para bebê que já nasceu?</summary><p>Sim. No cadastro, responda “Sim” em “Quando o bebê chega?” e informe a data de nascimento. O app passa a mostrar a idade, o tamanho atual e as funções do dia a dia do guarda-roupa.</p></details>
+  <details><summary>As informações da gestação substituem o pré-natal?</summary><p>Não. São referências gerais e médias. Cada gestação tem o seu ritmo; converse sempre com quem acompanha o seu pré-natal.</p></details>
+  <details><summary>Em que idiomas está disponível?</summary><p>Português do Brasil, português de Portugal e inglês. Dá para trocar na tela de boas-vindas ou em Ajustes.</p></details>
+</div></section>
+
+<div class="wrap"><div class="final reveal">
+  <img class="f" src="/fetus/headdown.webp" alt="">
+  <h2>Vamos preparar o ninho?</h2>
+  <p>Leva um minuto para começar, e o enxoval já sai pronto para vocês ajustarem.</p>
+  <a class="btn" href="/">Abrir o Ninho Baby →</a>
+</div></div>
+
+<footer>Feito com 💛 para famílias à espera · <a href="/">ninho-baby.netlify.app</a></footer>
+
+<script>
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 })
+document.querySelectorAll('.reveal').forEach(el => io.observe(el))
+// Show the presentation video only when it exists.
+fetch('video.mp4', { method: 'HEAD' }).then(r => {
+  if (!r.ok || !(r.headers.get('content-type') || '').includes('video')) return
+  document.getElementById('video-slot').innerHTML = '<div class="video" style="margin-top:36px"><video src="video.mp4" poster="img/01-capa.webp" controls playsinline preload="none"></video><div><span class="tag">Vídeo · 30 segundos</span><h3 class="serif" style="font-size:28px;margin:8px 0 10px">Prefere ver antes de ler?</h3><p class="sub">Um resumo rápido do app, do primeiro cadastro até a vovó reservando o presente.</p></div></div>'
+}).catch(() => {})
+</script>
+</body>
+</html>

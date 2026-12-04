@@ -68,7 +68,7 @@ const ptBR = {
     reserved: '{n} reservado(s)',
     style: 'Estilo do enxoval', styleLean: 'Enxuto', styleStandard: 'Padrão', styleComplete: 'Completo',
     styleLeanHint: 'Só o necessário, compra o resto depois', styleStandardHint: 'Equilíbrio das listas mais usadas', styleCompleteHint: 'Mais peças de reserva, menos correria',
-    suggested: 'sugerido: {n}', resetSuggested: 'Voltar ao sugerido', want: 'Quero', have: 'tenho {n}',
+    suggested: 'sugerido: {n}', resetSuggested: 'Voltar ao sugerido', want: 'Quero ter', have: 'tenho {n}',
     hide: 'Ocultar item', hidden: '{n} itens ocultos', restore: 'Restaurar', showHidden: 'Ver ocultos', hideHidden: 'Esconder',
     haveAll: 'Tenho tudo', complete: 'Completo', wantShort: 'Quero ter', alreadyHave: 'Já tenho',
     haveN: 'Tenho {n} de {t}', haveMissing: 'Tenho {n} · faltam {m}', missingN: 'Faltam {m}',
