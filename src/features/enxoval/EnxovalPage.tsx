@@ -137,6 +137,7 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
         ))}
       </div>
 
+      <EnxovalHint />
       <div className="space-y-6">
         {groups.map(([g, list]) => (
           <section key={g}>
@@ -151,11 +152,14 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
                 return (
                   <div key={it.id} className="flex gap-3 px-3 py-3 sm:px-4">
                     <button
-                      aria-label="toggle"
+                      aria-label={t('enxoval.haveAll')}
                       onClick={() => setOwned(it, done ? 0 : it.targetQty)}
-                      className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ring-2 ${done ? 'bg-sage-500 text-white ring-sage-500' : 'ring-sand-200 dark:ring-stone-700'}`}
+                      className="flex w-12 shrink-0 flex-col items-center gap-1 pt-0.5"
                     >
-                      {done && <IconCheck width={16} height={16} />}
+                      <span className={`grid h-7 w-7 place-items-center rounded-full ring-2 ${done ? 'bg-sage-500 text-white ring-sage-500' : 'ring-sand-200 dark:ring-stone-700'}`}>
+                        {done && <IconCheck width={16} height={16} />}
+                      </span>
+                      <span className={`text-center text-[10px] leading-tight font-medium ${done ? 'text-sage-700 dark:text-sage-100' : 'text-stone-400'}`}>{done ? t('enxoval.complete') : t('enxoval.haveAll')}</span>
                     </button>
                     <button className="min-w-0 flex-1 text-left" onClick={() => setEditing(it)}>
                       <div className={`font-medium leading-snug ${done ? 'text-stone-400 line-through' : ''}`}>
@@ -166,11 +170,15 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
                       <p className="mt-0.5 line-clamp-2 text-xs text-stone-500">{why(it)}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <Badge tone={it.priority === 'essential' ? 'brand' : 'neutral'}>{t(`priority.${it.priority}`)}</Badge>
-                        <span className="text-xs text-stone-500">{t('enxoval.have', { n: owned })}{cat?.unit ? ` ${cat.unit[locale]}` : ''}</span>
+                        <span className={`text-xs ${done ? 'text-sage-700 dark:text-sage-100' : 'text-stone-500'}`}>
+                          {done ? t('enxoval.haveN', { n: owned, t: it.targetQty }) : owned > 0 ? t('enxoval.haveMissing', { n: owned, m: it.targetQty - owned }) : t('enxoval.missingN', { m: it.targetQty })}
+                          {cat?.unit ? ` ${cat.unit[locale]}` : ''}
+                        </span>
                         {fromWardrobe > 0 && <Badge tone="sage">{t('enxoval.inWardrobe', { n: fromWardrobe })}</Badge>}
                       </div>
                     </button>
                     <div className="flex shrink-0 flex-col items-end gap-1">
+                      <span className="text-[10px] font-medium text-stone-400">{t('enxoval.wantShort')}</span>
                       <div className="inline-flex items-center rounded-lg ring-1 ring-sand-200 dark:ring-stone-700">
                         <button type="button" aria-label="-" className="px-2.5 py-1 text-lg leading-none" onClick={() => setTarget(it, it.targetQty - 1)}>−</button>
                         <span className="min-w-6 text-center text-sm font-semibold tabular-nums">{it.targetQty}</span>
@@ -181,6 +189,7 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
                           ↺ {t('enxoval.suggested', { n: it.suggestedQty! })}
                         </button>
                       )}
+                      <button type="button" onClick={() => setEditing(it)} className="mt-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium text-stone-500 hover:bg-sand-100 dark:hover:bg-stone-800">✏️ {t('common.edit')}</button>
                     </div>
                   </div>
                 )
@@ -247,7 +256,7 @@ function EditItem({ item, owned, why, onClose, onOwned, settings }: { item: Enxo
           )}
         </div>
         <div className="flex items-center justify-between"><span className="text-sm font-medium">{t('enxoval.want')}</span><Stepper value={d.targetQty} min={1} onChange={(v) => setD({ ...d, targetQty: v })} /></div>
-        <div className="flex items-center justify-between"><span className="text-sm font-medium">{t('enxoval.done')}</span><Stepper value={have} onChange={setHave} /></div>
+        <div className="flex items-center justify-between"><span className="text-sm font-medium">{t('enxoval.alreadyHave')}</span><Stepper value={have} onChange={setHave} /></div>
         <label className="flex items-center justify-between gap-3 text-sm font-medium">
           {t('enxoval.giftable')}
           <input type="checkbox" className="h-5 w-5 accent-brand-500" checked={d.giftable} onChange={(e) => setD({ ...d, giftable: e.target.checked })} />
@@ -283,5 +292,25 @@ function AddCustom({ open, onClose, baby, count, settings }: { open: boolean; on
         <Button className="w-full" onClick={add} disabled={count >= limit}>{t('common.add')}</Button>
       </div>
     </Sheet>
+  )
+}
+
+/** Shown until dismissed: explains the three controls of each row. */
+function EnxovalHint() {
+  const { t } = useI18n()
+  const [open, setOpen] = useState(() => localStorage.getItem('ninho.hint.enxoval') !== '0')
+  if (!open) return null
+  return (
+    <div className="mb-5 rounded-2xl bg-sage-100 p-4 text-sm text-sage-700 dark:bg-sage-700/20 dark:text-sage-100">
+      <div className="mb-2 flex items-center justify-between">
+        <p className="font-semibold">{t('enxoval.hintTitle')}</p>
+        <button className="text-xs underline" onClick={() => { localStorage.setItem('ninho.hint.enxoval', '0'); setOpen(false) }}>{t('enxoval.hintOk')}</button>
+      </div>
+      <ul className="space-y-1.5">
+        <li>✅ {t('enxoval.hint1')}</li>
+        <li>➖➕ {t('enxoval.hint2')}</li>
+        <li>✏️ {t('enxoval.hint3')}</li>
+      </ul>
+    </div>
   )
 }

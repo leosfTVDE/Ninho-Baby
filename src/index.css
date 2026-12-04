@@ -40,4 +40,10 @@ body {
 .animate-float { animation: float 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes fade-up { from { transform: translateY(10px); opacity: 0 } to { transform: none; opacity: 1 } }
 .animate-fade-up { animation: fade-up .25s ease-out; }
-@media (prefers-reduced-motion: reduce) { .animate-float, .animate-fade-up, .animate-sheet { animation: none } }
+@keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-8px) } }
+.animate-bob { animation: bob 4s ease-in-out infinite; }
+@keyframes swap { from { opacity: 0; transform: scale(.9) } to { opacity: 1; transform: none } }
+.animate-swap { animation: swap .6s ease-out both; }
+@keyframes chip { from { opacity: 0; transform: translateY(8px) scale(.94) } to { opacity: 1; transform: none } }
+.animate-chip { animation: chip .5s cubic-bezier(.2,.8,.3,1.2) both; }
+@media (prefers-reduced-motion: reduce) { .animate-float, .animate-fade-up, .animate-sheet, .animate-bob, .animate-swap, .animate-chip { animation: none } }

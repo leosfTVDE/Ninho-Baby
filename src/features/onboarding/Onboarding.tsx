@@ -7,6 +7,7 @@ import { generateEnxoval } from '../../domain/enxoval'
 import { gestationAt } from '../../domain/pregnancy'
 import { uid } from '../../lib/id'
 import { StylePicker } from '../enxoval/EnxovalPage'
+import Welcome from './Welcome'
 import type { ClimateZone, EnxovalStyle, Hemisphere, Locale, Settings } from '../../domain/types'
 
 const TOTAL = 4
@@ -22,6 +23,7 @@ export default function Onboarding({ settings }: { settings: Settings }) {
   const [hemisphere, setHemisphere] = useState<Hemisphere>(settings.hemisphere)
   const [style, setStyle] = useState<EnxovalStyle>(settings.enxovalStyle ?? 'standard')
   const [busy, setBusy] = useState(false)
+  const [welcome, setWelcome] = useState(() => !new URLSearchParams(location.search).has('skipWelcome'))
 
   async function setLocale(locale: Locale) {
     await db.settings.put({
@@ -53,13 +55,15 @@ export default function Onboarding({ settings }: { settings: Settings }) {
   const g = born === 'no' && date ? gestationAt(date) : null
   const showPreview = g && g.weeks >= 4 && g.daysLeft > 0
 
+  if (welcome) return <Welcome settings={settings} onStart={() => setWelcome(false)} />
+
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pt-6 pb-8">
       <div className="flex items-center gap-3">
         <button
           type="button"
-          onClick={() => setStep(step - 1)}
-          className={cx('grid h-9 w-9 place-items-center rounded-full bg-white text-lg ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800', step === 1 && 'invisible')}
+          onClick={() => (step === 1 ? setWelcome(true) : setStep(step - 1))}
+          className={cx('grid h-9 w-9 place-items-center rounded-full bg-white text-lg ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800', false)}
           aria-label={t('common.back')}
         >‹</button>
         <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-sand-200 dark:bg-stone-800" role="progressbar" aria-valuenow={step} aria-valuemin={1} aria-valuemax={TOTAL}>

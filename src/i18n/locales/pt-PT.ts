@@ -6,6 +6,13 @@ const ptPT: Dict = {
   appTagline: 'Enxoval, roupeiro e presentes do bebé num só lugar',
   nav: { ...ptBR.nav, wardrobe: 'Roupeiro', settings: 'Definições' },
   common: { ...ptBR.common, save: 'Guardar', delete: 'Eliminar' },
+  welcome: {
+    ...ptBR.welcome, subtitle: 'O enxoval à medida, as roupinhas por fotografia e os presentes sem repetir — num só lugar.',
+    chip2b: 'identificado pela fotografia', chip3: 'Reservado pela avó', together2: 'cada um no seu telemóvel',
+    email: 'Entrar com email', soonTitle: 'Brevemente 💛',
+    soonText: 'O início de sessão para sincronizar entre os telemóveis da família está quase pronto. Por agora, tudo fica guardado neste aparelho — e não perde nada quando a conta chegar.',
+    soonInvite: 'Brevemente vão poder entrar no mesmo ninho com um convite. Por agora, cada um pode criar o seu — e a lista de presentes já pode ser partilhada pela ligação.',
+  },
   onboarding: {
     ...ptBR.onboarding, welcome: 'Bem-vindo ao Ninho Baby', intro: 'Em 1 minuto criamos um enxoval à medida do seu bebé, do clima da sua região e da época do nascimento.',
     babyName: 'Nome do bebé (ou alcunha)', born: 'O bebé já nasceu?', dueDate: 'Data prevista de parto',
