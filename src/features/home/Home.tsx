@@ -2,7 +2,10 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import { useGarments, useItems } from '../../db/hooks'
-import { Badge, Card, Progress } from '../../components/ui'
+import { Badge, Button, Card, Progress, Sheet, inputCls } from '../../components/ui'
+import { db } from '../../db/db'
+import { touch } from '../../db/hooks'
+import { recalcEnxoval } from '../../db/enxovalOps'
 import { IconAlert, IconCamera, IconList } from '../../components/icons'
 import { progress, seasonAt, thermalAt } from '../../domain/enxoval'
 import { babyRef, computeAlerts } from '../../domain/stock'
@@ -94,6 +97,7 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
   const weight = size.grams >= 1000 ? `${nf(size.grams / 1000, 1)} kg` : `${nf(Math.max(1, size.grams))} g`
   const stage = stageInfoAt(g.weeks)
   const [weeksOpen, setWeeksOpen] = useState(false)
+  const [bornOpen, setBornOpen] = useState(false)
 
   return (
     <>
@@ -138,7 +142,13 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
         <span className="mt-1.5 block text-sm font-semibold text-brand-600 dark:text-brand-400">{t('home.seeWeeks')}</span>
       </span>
     </button>
+    {g.daysLeft <= 28 && (
+      <button onClick={() => setBornOpen(true)} className="flex w-full items-center justify-between rounded-2xl bg-sage-100 px-4 py-3.5 text-left font-semibold text-sage-700 dark:bg-sage-700/25 dark:text-sage-100">
+        <span>🎉 {t('home.bornAsk', { name: baby.name })}</span><span>›</span>
+      </button>
+    )}
     <WeekByWeek open={weeksOpen} onClose={() => setWeeksOpen(false)} week={g.weeks} />
+    <BornSheet open={bornOpen} onClose={() => setBornOpen(false)} baby={baby} />
     </>
   )
 }
@@ -150,5 +160,25 @@ function BornHero({ age, days }: { age: number; days: number }) {
       <p className="font-display text-[2rem] leading-tight font-semibold">{age < 1 ? t('home.ageDays', { n: days }) : t('home.ageNow', { n: Math.floor(age) })}</p>
       <p className="mt-2 text-sm opacity-90">{t('home.currentSize', { size: sizeLabel(currentSize(age), locale) })}</p>
     </section>
+  )
+}
+
+/** "O bebê nasceu!" — records the birth date; the app switches to day-to-day mode. */
+function BornSheet({ open, onClose, baby }: { open: boolean; onClose: () => void; baby: Baby }) {
+  const { t } = useI18n()
+  const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10))
+  const [busy, setBusy] = useState(false)
+  return (
+    <Sheet open={open} onClose={onClose} title={t('home.bornTitle', { name: baby.name })}>
+      <p className="mb-4 text-sm text-stone-600 dark:text-stone-400">{t('home.bornHint')}</p>
+      <label className="mb-1.5 block text-sm font-medium">{t('onboarding.birthDate')}</label>
+      <input type="date" className={inputCls} value={date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setDate(e.target.value)} />
+      <Button className="mt-5 w-full py-3" disabled={!date || busy} onClick={async () => {
+        setBusy(true)
+        await db.babies.put(touch({ ...baby, birthDate: date }))
+        await recalcEnxoval(baby.id)
+        setBusy(false); onClose()
+      }}>{t('home.bornSave')}</Button>
+    </Sheet>
   )
 }

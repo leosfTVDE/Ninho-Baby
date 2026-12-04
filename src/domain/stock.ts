@@ -14,6 +14,8 @@ export interface StockAlert {
 }
 
 export const babyRef = (b: Baby) => b.birthDate ?? b.dueDate
+/** Born = birth date informed, or due date already passed. */
+export const isBorn = (b: Baby) => !!b.birthDate || ageInMonths(babyRef(b)) >= 0
 
 /** Clean, wearable pieces of a category in a size. */
 export function available(garments: Garment[], categoryId: string, size?: SizeCode) {

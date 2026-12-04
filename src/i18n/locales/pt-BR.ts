@@ -26,6 +26,8 @@ const ptBR = {
     pregMonth: '{n}º mês de gestação', pregWeeks: '{w} semanas e {d} dia(s)', pregWeeksExact: '{w} semanas', trimester: '{n}º trimestre', tri: '{n}º tri',
     daysLeft: 'faltam {n} dias', anyDay: 'Pode chegar a qualquer momento 💛', sizeOf: 'Do tamanho de {fruit}', approx: '~{cm} cm · ~{weight}',
     howItWorks: 'Como funciona',
+    bornAsk: '{name} já nasceu?', bornTitle: 'Bem-vindo(a), {name}! 🎉', bornSave: 'Salvar data de nascimento',
+    bornHint: 'O app passa para o modo dia a dia: idade, tamanho atual, "Usou hoje" no guarda-roupa e alertas de estoque e lavanderia.',
     weekByWeek: 'Semana a semana', weeksRange: 'Semanas {a}–{b}', youAreHere: 'vocês estão aqui', seeWeeks: 'Ver semana a semana ›',
     weekNote: 'Semanas contadas como no pré-natal (a partir da última menstruação). Cada gestação tem seu ritmo — converse sempre com seu obstetra.',
   },
@@ -80,6 +82,8 @@ const ptBR = {
     scansLeft: '{n} identificações por IA restantes este mês', offlineHint: 'Sem conexão: identificação só pela cor; escolha o tipo.',
     rotationTip: 'Dica de giro: use primeiro as peças com menos usos.', byCategory: 'Por tipo', bySize: 'Por tamanho',
     returnLaundry: 'Voltou da lavanderia',
+    subtitlePre: 'O estoque de roupinhas que vocês já têm', pieces: '{n} peça(s)', inStock: 'No estoque',
+    preBirthTip: 'Cada foto entra no estoque e já marca o item no enxoval. Quando {name} nascer, aparece o botão "Usou hoje" para controlar o uso e a lavanderia.',
   },
   condition: { new: 'Nova', good: 'Boa', worn: 'Gasta', outgrown: 'Não serve', donated: 'Doada' },
   color: {

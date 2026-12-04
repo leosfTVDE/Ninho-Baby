@@ -7,7 +7,7 @@ import { Badge, Button, Card, Chip, PageHeader, Sheet, Stepper } from '../../com
 import { IconCamera, IconPlus, IconWash } from '../../components/icons'
 import { CATEGORY_BY_ID, categoryName } from '../../domain/catalog'
 import { ageInMonths, currentSize, SIZES, sizeIndex, sizeLabel } from '../../domain/sizes'
-import { available, babyRef, rotationOrder } from '../../domain/stock'
+import { available, babyRef, isBorn, rotationOrder } from '../../domain/stock'
 import { Thumb } from './Thumb'
 import AddGarmentSheet from './AddGarmentSheet'
 import type { Baby, Garment, GarmentCondition, Settings, SizeCode } from '../../domain/types'
@@ -17,7 +17,9 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
   const [params, setParams] = useSearchParams()
   const garments = useGarments(baby.id)
   const cur = currentSize(ageInMonths(babyRef(baby)))
-  const [size, setSize] = useState<SizeCode | 'all'>(cur)
+  const born = isBorn(baby)
+  // Before birth the wardrobe is just stock: show everything, no wear/laundry tracking.
+  const [size, setSize] = useState<SizeCode | 'all'>(born ? cur : 'all')
   const [editing, setEditing] = useState<Garment | null>(null)
   const adding = params.get('add') === '1' || params.get('add') === 'manual'
 
@@ -44,7 +46,7 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
 
   return (
     <div>
-      <PageHeader title={t('wardrobe.title')} subtitle={t('wardrobe.subtitle')} />
+      <PageHeader title={t('wardrobe.title')} subtitle={born ? t('wardrobe.subtitle') : t('wardrobe.subtitlePre')} />
       <div className="mb-4 grid grid-cols-2 gap-2">
         <Button onClick={() => setParams({ add: '1' })}><IconCamera width={18} /> {t('wardrobe.addPhoto')}</Button>
         <Button variant="secondary" onClick={() => setParams({ add: 'manual' })}><IconPlus width={18} /> {t('wardrobe.addManual')}</Button>
@@ -54,12 +56,12 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
         <Chip active={size === 'all'} onClick={() => setSize('all')}>{t('common.all')}</Chip>
         {SIZES.filter((s) => s.code === cur || sizesWithItems.has(s.code) || sizeIndex(s.code) === sizeIndex(cur) + 1).map((s) => (
           <Chip key={s.code} active={size === s.code} onClick={() => setSize(s.code)}>
-            {sizeLabel(s.code, locale)}{s.code === cur ? ' •' : ''}
+            {sizeLabel(s.code, locale)}{born && s.code === cur ? ' •' : ''}
           </Chip>
         ))}
       </div>
 
-      {inLaundry > 0 && (
+      {born && inLaundry > 0 && (
         <Card className="mb-4 flex items-center justify-between gap-3">
           <span className="flex items-center gap-2 text-sm"><IconWash width={20} /> {inLaundry} {t('wardrobe.laundry').toLowerCase()}</span>
           <Button variant="ghost" onClick={laundryDone}>{t('wardrobe.returnLaundry')}</Button>
@@ -70,7 +72,11 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
         <Card className="py-10 text-center text-stone-500">{t('wardrobe.empty')}</Card>
       ) : (
         <div className="space-y-5">
-          <p className="text-xs text-stone-500">💡 {t('wardrobe.rotationTip')}</p>
+          {born ? (
+            <p className="text-xs text-stone-500">💡 {t('wardrobe.rotationTip')}</p>
+          ) : (
+            <p className="rounded-xl bg-sage-100 px-3 py-2.5 text-sm text-sage-700 dark:bg-sage-700/20 dark:text-sage-100">📦 {t('wardrobe.preBirthTip', { name: baby.name })}</p>
+          )}
           {groups.map(([catId, list]) => {
             const cat = CATEGORY_BY_ID[catId]
             const total = list.reduce((s, g) => s + g.qty, 0)
@@ -79,7 +85,7 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
               <section key={catId}>
                 <div className="mb-2 flex items-baseline justify-between">
                   <h2 className="font-semibold">{cat?.icon} {categoryName(catId, locale)}</h2>
-                  <span className="text-sm text-stone-500">{clean}/{total} {t('wardrobe.clean')}</span>
+                  <span className="text-sm text-stone-500">{born ? `${clean}/${total} ${t('wardrobe.clean')}` : t('wardrobe.pieces', { n: total })}</span>
                 </div>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {list.map((g) => (
@@ -93,15 +99,21 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
                             {g.qty > 1 && <span className="text-stone-500">×{g.qty}</span>}
                           </div>
                           <div className="mt-1 flex flex-wrap gap-1">
-                            <Badge>{t('wardrobe.uses', { n: g.useCount })}</Badge>
-                            {g.inLaundry > 0 && <Badge tone="warn">🧺 {g.inLaundry}</Badge>}
+                            {born ? <Badge>{t('wardrobe.uses', { n: g.useCount })}</Badge> : <Badge tone="sage">✓ {t('wardrobe.inStock')}</Badge>}
+                            {born && g.inLaundry > 0 && <Badge tone="warn">🧺 {g.inLaundry}</Badge>}
                             {g.condition === 'outgrown' && <Badge tone="brand">{t('condition.outgrown')}</Badge>}
                           </div>
                         </div>
                       </button>
-                      <Button variant="secondary" className="shrink-0 px-3 py-2 text-xs" onClick={() => wore(g)} disabled={g.inLaundry >= g.qty}>
-                        ✓ {t('wardrobe.wore')}
-                      </Button>
+                      {born ? (
+                        <Button variant="secondary" className="shrink-0 px-3 py-2 text-xs" onClick={() => wore(g)} disabled={g.inLaundry >= g.qty}>
+                          ✓ {t('wardrobe.wore')}
+                        </Button>
+                      ) : (
+                        <Button variant="secondary" className="shrink-0 px-3 py-2 text-xs" onClick={() => setEditing(g)}>
+                          ✏️ {t('common.edit')}
+                        </Button>
+                      )}
                     </Card>
                   ))}
                 </div>

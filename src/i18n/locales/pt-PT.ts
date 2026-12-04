@@ -13,7 +13,7 @@ const ptPT: Dict = {
     stepName: 'Como se chama o bebé?', stepNameHint: 'Pode ser uma alcunha — dá para mudar depois.', stepDate: 'Quando chega o bebé?',
     stepClimate: 'Onde vivem?', stepStyleHint: 'Pode mudar depois e ajustar artigo a artigo.',
   },
-  home: { ...ptBR.home, hello: 'Olá, família de {name}!', quickAdd: 'Fotografar peça', anyDay: 'Pode chegar a qualquer momento 💛', youAreHere: 'estão aqui',
+  home: { ...ptBR.home, hello: 'Olá, família de {name}!', quickAdd: 'Fotografar peça', anyDay: 'Pode chegar a qualquer momento 💛', youAreHere: 'estão aqui', bornHint: 'A app passa para o modo dia a dia: idade, tamanho atual, "Usou hoje" no roupeiro e alertas de stock e lavandaria.',
     weekNote: 'Semanas contadas como nas consultas pré-natais (a partir da última menstruação). Cada gravidez tem o seu ritmo — fale sempre com o seu obstetra.' },
   firstSteps: {
     ...ptBR.firstSteps, enxoval: 'Reveja o enxoval e ajuste as quantidades', photo: 'Fotografe a primeira peça de roupa', gifts: 'Partilhe a lista de presentes',
@@ -27,7 +27,8 @@ const ptPT: Dict = {
     s4t: 'Lista de presentes', s4b: 'Publique o que falta e envie pelo WhatsApp. Família e amigos reservam sem repetir presentes — sem precisar de conta.',
   },
   explain: { ...ptBR.explain, sized: '{size}: usado no {season} ({thermal}), ~{n} {months}' },
-  wardrobe: { ...ptBR.wardrobe, title: 'Roupeiro', empty: 'Ainda não há peças. Fotografe a primeira — identificamos tipo, cor e tamanho.', wore: 'Usou hoje', laundry: 'Na lavandaria', returnLaundry: 'Voltou da lavandaria' },
+  wardrobe: { ...ptBR.wardrobe, title: 'Roupeiro', empty: 'Ainda não há peças. Fotografe a primeira — identificamos tipo, cor e tamanho.', wore: 'Usou hoje', laundry: 'Na lavandaria', returnLaundry: 'Voltou da lavandaria',
+    subtitlePre: 'As roupas de bebé que já têm', preBirthTip: 'Cada fotografia entra no stock e marca o artigo no enxoval. Quando {name} nascer, aparece o botão "Usou hoje" para controlar o uso e a lavandaria.', inStock: 'Em stock' },
   color: { ...ptBR.color, brown: 'Castanho', mint: 'Verde-água', lightblue: 'Azul-claro' },
   gifts: { ...ptBR.gifts, whatsapp: 'Enviar por WhatsApp' },
   settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada vai para a nuvem.' },
