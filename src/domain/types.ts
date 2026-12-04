@@ -14,6 +14,8 @@ export type SizeCode = 'nb' | '0-3' | '3-6' | '6-9' | '9-12' | '12-18' | '18-24'
 
 export type Phase = 'maternity' | 'newborn' | 'first_months'
 export type Priority = 'essential' | 'recommended' | 'optional'
+/** Lean = minimalist list, complete = more spare pieces. */
+export type EnxovalStyle = 'lean' | 'standard' | 'complete'
 
 export type CategoryGroup =
   | 'clothing'
@@ -47,6 +49,8 @@ export interface Settings {
   activeBabyId?: string
   /** Days between laundry cycles — drives the "low stock" alert. */
   laundryEveryDays: number
+  /** Global quantity knob for the suggested enxoval (undefined = standard). */
+  enxovalStyle?: EnxovalStyle
   plan: PlanId
   onboarded: boolean
   /** Owner secret for the published gift list (kept on device). */
@@ -70,6 +74,12 @@ export interface EnxovalItem {
   phase: Phase
   priority: Priority
   targetQty: number
+  /** Latest quantity suggested by the app (kept even when the family overrides). */
+  suggestedQty?: number
+  /** True when the family chose targetQty themselves — recalculation never touches it. */
+  userSetQty?: boolean
+  /** Hidden from the checklist (suggested items are hidden, never deleted). */
+  hidden?: boolean
   manualOwned: number
   /** Show on the public gift list. */
   giftable: boolean

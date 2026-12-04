@@ -48,6 +48,10 @@ netlify/functions/
 - **Enxoval adaptativo** (`domain/enxoval.ts`): para cada tamanho (RN, P, M…) calcula a *data em que ele será usado*
   e a estação naquele período (hemisfério + zona climática) → ajusta body curto × longo, casaquinho, manta etc.
   Tamanhos maiores viram "recomendado" (compra depois / presente).
+- **Quantidades configuráveis**: cada linha guarda `suggestedQty` (o que o app sugere) e `targetQty` (o que a família quer);
+  `userSetQty` marca escolha manual, que o recálculo nunca sobrescreve. Estilo do enxoval (enxuto ×0,75 / padrão / completo ×1,35)
+  e ritmo de lavagem (±15% por dia em relação a "a cada 2 dias", só roupas) ajustam as sugestões, com teto total de ×1,75.
+  Itens sugeridos são ocultados (restauráveis), não excluídos. Mudar estilo, lavagem, clima ou data recalcula automaticamente.
 - **Adquirido = marcado à mão + peças no guarda-roupa** da mesma categoria/tamanho: fotografar uma peça já dá baixa no enxoval.
 - **Estoque/giro** (`domain/stock.ts`): `dias de cobertura = peças limpas no tamanho atual ÷ uso diário`;
   alerta se < ciclo de lavagem + 1. Alertas de "ficando pequeno" (~3 semanas antes do fim da faixa), "próximo tamanho vazio"

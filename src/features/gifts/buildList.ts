@@ -18,7 +18,7 @@ export function buildPublicList(baby: Baby, settings: Settings, items: EnxovalIt
     message,
     updatedAt: Date.now(),
     items: items
-      .filter((i) => i.giftable && !i.deletedAt)
+      .filter((i) => i.giftable && !i.deletedAt && !i.hidden)
       .map((i) => ({ i, missing: i.targetQty - ownedFor(i, garments) }))
       .filter(({ missing }) => missing > 0)
       .sort((a, b) => PRIORITY_RANK[a.i.priority] - PRIORITY_RANK[b.i.priority])

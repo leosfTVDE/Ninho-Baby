@@ -1,29 +1,79 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useI18n } from '../../i18n'
+import { useI18n, type TKey } from '../../i18n'
 import { db } from '../../db/db'
-import { touch, useGarments, useItems } from '../../db/hooks'
+import { saveSettings, touch, useGarments, useItems } from '../../db/hooks'
+import { recalcEnxoval } from '../../db/enxovalOps'
 import { Badge, Button, Card, Chip, Field, inputCls, PageHeader, Progress, Sheet, Stepper } from '../../components/ui'
 import { IconCheck, IconPlus } from '../../components/icons'
 import { CATEGORY_BY_ID, categoryName, GROUP_ORDER } from '../../domain/catalog'
-import { generateEnxoval, ownedFor, progress } from '../../domain/enxoval'
+import { explainItem, isActive, ownedFor, progress, type ExplainPart } from '../../domain/enxoval'
 import { sizeIndex, sizeLabel } from '../../domain/sizes'
 import { babyRef } from '../../domain/stock'
 import { entitlementsFor } from '../../domain/plans'
 import { uid } from '../../lib/id'
-import type { Baby, CategoryGroup, EnxovalItem, Settings } from '../../domain/types'
+import type { Baby, CategoryGroup, EnxovalItem, EnxovalStyle, Settings } from '../../domain/types'
 
 type Filter = 'all' | 'missing' | 'done'
+type T = (k: TKey, v?: Record<string, string | number>) => string
+
+/** Renders the "why this quantity" line. */
+export function explainText(parts: ExplainPart[], t: T, locale: Settings['locale']) {
+  return parts
+    .map((p) => {
+      switch (p.k) {
+        case 'sized':
+          return t('explain.sized', { size: sizeLabel(p.size, locale), season: t(`season.${p.season}`), thermal: t(`thermal.${p.thermal}`), n: p.months, months: t(p.months === 1 ? 'explain.month' : 'explain.months') })
+        case 'season':
+          return t('explain.season', { season: t(`season.${p.season}`), thermal: t(`thermal.${p.thermal}`) })
+        case 'standard':
+          return t('explain.standard')
+        case 'laundry':
+          return t('explain.laundry', { n: p.days })
+        case 'style':
+          return t('explain.style', { style: t(p.style === 'lean' ? 'enxoval.styleLean' : p.style === 'complete' ? 'enxoval.styleComplete' : 'enxoval.styleStandard').toLowerCase() })
+        case 'custom':
+          return t('explain.custom')
+      }
+    })
+    .join(' · ')
+}
+
+export function StylePicker({ value, onChange }: { value: EnxovalStyle; onChange: (s: EnxovalStyle) => void }) {
+  const { t } = useI18n()
+  const opts: { v: EnxovalStyle; label: TKey; hint: TKey; icon: string }[] = [
+    { v: 'lean', label: 'enxoval.styleLean', hint: 'enxoval.styleLeanHint', icon: '🌱' },
+    { v: 'standard', label: 'enxoval.styleStandard', hint: 'enxoval.styleStandardHint', icon: '⚖️' },
+    { v: 'complete', label: 'enxoval.styleComplete', hint: 'enxoval.styleCompleteHint', icon: '🧺' },
+  ]
+  return (
+    <div className="grid grid-cols-3 gap-2">
+      {opts.map((o) => (
+        <button key={o.v} type="button" onClick={() => onChange(o.v)}
+          className={`rounded-xl p-2.5 text-left ring-1 transition ${value === o.v ? 'bg-brand-50 ring-2 ring-brand-400 dark:bg-stone-800' : 'ring-sand-200 dark:ring-stone-700'}`}>
+          <div className="text-sm font-semibold">{o.icon} {t(o.label)}</div>
+          <div className="mt-0.5 text-[11px] leading-tight text-stone-500">{t(o.hint)}</div>
+        </button>
+      ))}
+    </div>
+  )
+}
 
 export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { t, locale } = useI18n()
   const [params, setParams] = useSearchParams()
   const filter = (params.get('f') as Filter) || 'all'
-  const items = useItems(baby.id)
+  const allItems = useItems(baby.id)
+  const items = allItems.filter(isActive)
+  const hiddenItems = allItems.filter((i) => i.hidden && !i.deletedAt)
   const garments = useGarments(baby.id)
   const [editing, setEditing] = useState<EnxovalItem | null>(null)
   const [adding, setAdding] = useState(false)
+  const [showHidden, setShowHidden] = useState(false)
+  const [toast, setToast] = useState('')
+  const style = settings.enxovalStyle ?? 'standard'
   const p = progress(items, garments)
+  const why = (it: EnxovalItem) => explainText(explainItem(it, babyRef(baby), settings.climate, settings.hemisphere, style, settings.laundryEveryDays), t, locale)
 
   const groups = useMemo(() => {
     const m = new Map<CategoryGroup, EnxovalItem[]>()
@@ -36,34 +86,48 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
     }
     for (const list of m.values()) list.sort((a, b) => a.categoryId.localeCompare(b.categoryId) || (a.size && b.size ? sizeIndex(a.size) - sizeIndex(b.size) : 0))
     return GROUP_ORDER.filter((g) => m.has(g)).map((g) => [g, m.get(g)!] as const)
-  }, [items, garments, filter])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allItems, garments, filter])
 
   async function setOwned(it: EnxovalItem, have: number) {
     const fromWardrobe = ownedFor(it, garments) - it.manualOwned
     await db.items.put(touch({ ...it, manualOwned: Math.max(0, have - fromWardrobe) }))
   }
-
+  async function setTarget(it: EnxovalItem, n: number) {
+    await db.items.put(touch({ ...it, targetQty: Math.max(1, n), userSetQty: it.suggestedQty === undefined ? true : n !== it.suggestedQty }))
+  }
+  async function resetToSuggested(it: EnxovalItem) {
+    if (it.suggestedQty) await db.items.put(touch({ ...it, targetQty: it.suggestedQty, userSetQty: false }))
+  }
+  async function changeStyle(s: EnxovalStyle) {
+    await saveSettings({ enxovalStyle: s })
+    await recalcEnxoval(baby.id)
+    flash(t('enxoval.recalculated'))
+  }
   async function regenerate() {
-    if (!confirm(t('enxoval.regenerateConfirm'))) return
-    const fresh = generateEnxoval({ babyId: baby.id, dueOrBirth: babyRef(baby), climate: settings.climate, hemisphere: settings.hemisphere })
-    const key = (i: EnxovalItem) => `${i.categoryId}|${i.size ?? ''}`
-    const old = new Map(items.filter((i) => i.source === 'suggested').map((i) => [key(i), i]))
-    await db.transaction('rw', db.items, async () => {
-      for (const o of old.values()) await db.items.delete(o.id)
-      await db.items.bulkPut(fresh.map((f) => {
-        const prev = old.get(key(f))
-        return prev ? { ...f, id: prev.id, manualOwned: prev.manualOwned, giftable: prev.giftable, url: prev.url, priceEstimate: prev.priceEstimate, notes: prev.notes } : f
-      }))
-    })
+    await recalcEnxoval(baby.id)
+    flash(t('enxoval.recalculated'))
+  }
+  function flash(msg: string) {
+    setToast(msg)
+    setTimeout(() => setToast(''), 2500)
   }
 
   return (
     <div>
-      <PageHeader title={t('enxoval.title')} subtitle={t('enxoval.subtitle')} action={<Button variant="secondary" onClick={() => setAdding(true)}><IconPlus width={18} /> </Button>} />
-      <Card className="mb-4">
-        <div className="mb-2 flex justify-between text-sm"><span>{p.owned} {t('common.of')} {p.total}</span><span className="font-semibold">{p.pct}%</span></div>
-        <Progress value={p.pct} />
+      <PageHeader title={t('enxoval.title')} subtitle={t('enxoval.subtitle')} action={<Button variant="secondary" onClick={() => setAdding(true)} aria-label={t('enxoval.addCustom')}><IconPlus width={18} /></Button>} />
+
+      <Card className="mb-4 space-y-3">
+        <div>
+          <div className="mb-2 flex justify-between text-sm"><span>{p.owned} {t('common.of')} {p.total}</span><span className="font-semibold">{p.pct}%</span></div>
+          <Progress value={p.pct} />
+        </div>
+        <div>
+          <p className="mb-2 text-sm font-medium">{t('enxoval.style')}</p>
+          <StylePicker value={style} onChange={changeStyle} />
+        </div>
       </Card>
+
       <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {(['all', 'missing', 'done'] as Filter[]).map((f) => (
           <Chip key={f} active={filter === f} onClick={() => setParams(f === 'all' ? {} : { f })}>
@@ -81,27 +145,42 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
                 const owned = ownedFor(it, garments)
                 const done = owned >= it.targetQty
                 const cat = CATEGORY_BY_ID[it.categoryId]
+                const fromWardrobe = owned - it.manualOwned
+                const changed = it.suggestedQty !== undefined && it.suggestedQty > 0 && it.targetQty !== it.suggestedQty
                 return (
-                  <div key={it.id} className="flex items-center gap-3 px-4 py-3">
+                  <div key={it.id} className="flex gap-3 px-3 py-3 sm:px-4">
                     <button
                       aria-label="toggle"
                       onClick={() => setOwned(it, done ? 0 : it.targetQty)}
-                      className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ring-2 ${done ? 'bg-sage-500 text-white ring-sage-500' : 'ring-sand-200 dark:ring-stone-700'}`}
+                      className={`mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full ring-2 ${done ? 'bg-sage-500 text-white ring-sage-500' : 'ring-sand-200 dark:ring-stone-700'}`}
                     >
                       {done && <IconCheck width={16} height={16} />}
                     </button>
                     <button className="min-w-0 flex-1 text-left" onClick={() => setEditing(it)}>
-                      <div className={`truncate font-medium ${done ? 'text-stone-400 line-through' : ''}`}>
+                      <div className={`font-medium leading-snug ${done ? 'text-stone-400 line-through' : ''}`}>
                         <span className="mr-1">{cat?.icon ?? '•'}</span>
                         {it.label ?? categoryName(it.categoryId, locale)}
                         {it.size && <span className="ml-1.5 text-stone-500">· {sizeLabel(it.size, locale)}</span>}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap gap-1.5">
+                      <p className="mt-0.5 line-clamp-2 text-xs text-stone-500">{why(it)}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <Badge tone={it.priority === 'essential' ? 'brand' : 'neutral'}>{t(`priority.${it.priority}`)}</Badge>
-                        {owned - it.manualOwned > 0 && <Badge tone="sage">{t('enxoval.inWardrobe', { n: owned - it.manualOwned })}</Badge>}
+                        <span className="text-xs text-stone-500">{t('enxoval.have', { n: owned })}{cat?.unit ? ` ${cat.unit[locale]}` : ''}</span>
+                        {fromWardrobe > 0 && <Badge tone="sage">{t('enxoval.inWardrobe', { n: fromWardrobe })}</Badge>}
                       </div>
                     </button>
-                    <span className="shrink-0 text-sm tabular-nums text-stone-500">{owned}/{it.targetQty}{cat?.unit ? ` ${cat.unit[locale]}` : ''}</span>
+                    <div className="flex shrink-0 flex-col items-end gap-1">
+                      <div className="inline-flex items-center rounded-lg ring-1 ring-sand-200 dark:ring-stone-700">
+                        <button type="button" aria-label="-" className="px-2.5 py-1 text-lg leading-none" onClick={() => setTarget(it, it.targetQty - 1)}>−</button>
+                        <span className="min-w-6 text-center text-sm font-semibold tabular-nums">{it.targetQty}</span>
+                        <button type="button" aria-label="+" className="px-2.5 py-1 text-lg leading-none" onClick={() => setTarget(it, it.targetQty + 1)}>+</button>
+                      </div>
+                      {changed && (
+                        <button type="button" onClick={() => resetToSuggested(it)} className="text-[11px] text-brand-600 underline-offset-2 hover:underline dark:text-brand-400" title={t('enxoval.resetSuggested')}>
+                          ↺ {t('enxoval.suggested', { n: it.suggestedQty! })}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )
               })}
@@ -110,34 +189,64 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
         ))}
       </div>
 
+      {hiddenItems.length > 0 && (
+        <div className="mt-6">
+          <button className="text-sm text-stone-500 underline-offset-2 hover:underline" onClick={() => setShowHidden(!showHidden)}>
+            {t('enxoval.hidden', { n: hiddenItems.length })} · {showHidden ? t('enxoval.hideHidden') : t('enxoval.showHidden')}
+          </button>
+          {showHidden && (
+            <Card className="mt-2 divide-y divide-sand-100 p-0 dark:divide-stone-800">
+              {hiddenItems.map((it) => (
+                <div key={it.id} className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
+                  <span className="text-stone-500">{CATEGORY_BY_ID[it.categoryId]?.icon} {it.label ?? categoryName(it.categoryId, locale)}{it.size && ` · ${sizeLabel(it.size, locale)}`}</span>
+                  <Button variant="ghost" className="px-2 py-1" onClick={() => db.items.put(touch({ ...it, hidden: false }))}>{t('enxoval.restore')}</Button>
+                </div>
+              ))}
+            </Card>
+          )}
+        </div>
+      )}
+
       <div className="mt-8 text-center">
         <Button variant="ghost" onClick={regenerate}>{t('enxoval.regenerate')}</Button>
       </div>
 
-      {editing && <EditItem item={editing} owned={ownedFor(editing, garments)} onClose={() => setEditing(null)} onOwned={(n) => setOwned(editing, n)} settings={settings} />}
-      <AddCustom open={adding} onClose={() => setAdding(false)} baby={baby} count={items.filter((i) => i.source === 'custom').length} settings={settings} />
+      {toast && <div className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-sm rounded-xl bg-ink-900 px-4 py-3 text-center text-sm text-white shadow-lg md:bottom-8">{toast}</div>}
+
+      {editing && <EditItem item={editing} owned={ownedFor(editing, garments)} why={why(editing)} onClose={() => setEditing(null)} onOwned={(n) => setOwned(editing, n)} settings={settings} />}
+      <AddCustom open={adding} onClose={() => setAdding(false)} baby={baby} count={allItems.filter((i) => i.source === 'custom' && !i.deletedAt).length} settings={settings} />
     </div>
   )
 }
 
-function EditItem({ item, owned, onClose, onOwned, settings }: { item: EnxovalItem; owned: number; onClose: () => void; onOwned: (n: number) => void; settings: Settings }) {
+function EditItem({ item, owned, why, onClose, onOwned, settings }: { item: EnxovalItem; owned: number; why: string; onClose: () => void; onOwned: (n: number) => void; settings: Settings }) {
   const { t, locale } = useI18n()
   const [d, setD] = useState(item)
   const [have, setHave] = useState(owned)
   async function save() {
-    await db.items.put(touch(d))
+    const userSetQty = d.targetQty !== item.targetQty ? (d.suggestedQty === undefined ? true : d.targetQty !== d.suggestedQty) : d.userSetQty
+    await db.items.put(touch({ ...d, userSetQty }))
     if (have !== owned) await onOwned(have)
     onClose()
   }
-  async function remove() {
-    await db.items.put(touch({ ...d, deletedAt: Date.now() }))
+  async function hideOrDelete() {
+    await db.items.put(touch(item.source === 'custom' ? { ...d, deletedAt: Date.now() } : { ...d, hidden: true }))
     onClose()
   }
   return (
     <Sheet open onClose={onClose} title={`${d.label ?? categoryName(d.categoryId, locale)} ${d.size ? '· ' + sizeLabel(d.size, locale) : ''}`}>
       <div className="space-y-4">
+        <div className="rounded-xl bg-sand-100 p-3 text-sm dark:bg-stone-800">
+          <p className="font-medium">{t('enxoval.why')}</p>
+          <p className="mt-0.5 text-stone-600 dark:text-stone-400">{why}</p>
+          {!!d.suggestedQty && d.targetQty !== d.suggestedQty && (
+            <button className="mt-2 text-sm font-medium text-brand-600 dark:text-brand-400" onClick={() => setD({ ...d, targetQty: d.suggestedQty!, userSetQty: false })}>
+              ↺ {t('enxoval.resetSuggested')} ({d.suggestedQty})
+            </button>
+          )}
+        </div>
+        <div className="flex items-center justify-between"><span className="text-sm font-medium">{t('enxoval.want')}</span><Stepper value={d.targetQty} min={1} onChange={(v) => setD({ ...d, targetQty: v })} /></div>
         <div className="flex items-center justify-between"><span className="text-sm font-medium">{t('enxoval.done')}</span><Stepper value={have} onChange={setHave} /></div>
-        <div className="flex items-center justify-between"><span className="text-sm font-medium">{t('common.qty')}</span><Stepper value={d.targetQty} min={1} onChange={(v) => setD({ ...d, targetQty: v })} /></div>
         <label className="flex items-center justify-between gap-3 text-sm font-medium">
           {t('enxoval.giftable')}
           <input type="checkbox" className="h-5 w-5 accent-brand-500" checked={d.giftable} onChange={(e) => setD({ ...d, giftable: e.target.checked })} />
@@ -145,7 +254,7 @@ function EditItem({ item, owned, onClose, onOwned, settings }: { item: EnxovalIt
         <Field label={t('enxoval.link')}><input className={inputCls} type="url" inputMode="url" value={d.url ?? ''} onChange={(e) => setD({ ...d, url: e.target.value || undefined })} placeholder="https://" /></Field>
         <Field label={`${t('enxoval.price')} (${settings.currency})`}><input className={inputCls} type="number" inputMode="decimal" min={0} step="0.01" value={d.priceEstimate ?? ''} onChange={(e) => setD({ ...d, priceEstimate: e.target.value ? Number(e.target.value) : undefined })} /></Field>
         <div className="flex gap-2 pt-2">
-          <Button variant="secondary" onClick={remove} className="text-red-600">{t('common.delete')}</Button>
+          <Button variant="secondary" onClick={hideOrDelete} className="text-red-600">{item.source === 'custom' ? t('common.delete') : t('enxoval.hide')}</Button>
           <Button className="flex-1" onClick={save}>{t('common.save')}</Button>
         </div>
       </div>
@@ -161,7 +270,7 @@ function AddCustom({ open, onClose, baby, count, settings }: { open: boolean; on
   async function add() {
     if (!label.trim() || count >= limit) return
     const now = Date.now()
-    await db.items.put({ id: uid(), babyId: baby.id, categoryId: 'custom', label: label.trim(), phase: 'newborn', priority: 'recommended', targetQty: qty, manualOwned: 0, giftable: true, source: 'custom', createdAt: now, updatedAt: now })
+    await db.items.put({ id: uid(), babyId: baby.id, categoryId: 'custom', label: label.trim(), phase: 'newborn', priority: 'recommended', targetQty: qty, userSetQty: true, manualOwned: 0, giftable: true, source: 'custom', createdAt: now, updatedAt: now })
     setLabel(''); setQty(1); onClose()
   }
   return (

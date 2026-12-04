@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n'
 import { db } from '../../db/db'
 import { saveSettings, touch } from '../../db/hooks'
+import { recalcEnxoval } from '../../db/enxovalOps'
 import { Badge, Button, Card, Field, inputCls, PageHeader, Segmented, Stepper } from '../../components/ui'
 import { entitlementsFor, MONETIZATION_ENABLED, PRICING } from '../../domain/plans'
 import { money } from '../../lib/format'
@@ -42,7 +43,7 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
         {!b.birthDate && (
           <Button variant="secondary" onClick={() => setB({ ...b, birthDate: new Date().toISOString().slice(0, 10) })}>👶 {t('onboarding.born')} → {t('onboarding.yes')}</Button>
         )}
-        <Button onClick={() => db.babies.put(touch(b))} disabled={JSON.stringify(b) === JSON.stringify(baby)}>{t('common.save')}</Button>
+        <Button onClick={async () => { await db.babies.put(touch(b)); await recalcEnxoval(b.id) }} disabled={JSON.stringify(b) === JSON.stringify(baby)}>{t('common.save')}</Button>
       </Card>
 
       <Card className="space-y-4">
@@ -58,13 +59,13 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
           <Segmented value={settings.theme} onChange={(theme) => saveSettings({ theme })} options={[{ value: 'system', label: t('settings.themeSystem') }, { value: 'light', label: t('settings.themeLight') }, { value: 'dark', label: t('settings.themeDark') }]} />
         </Field>
         <Field label={t('onboarding.climate')}>
-          <select className={inputCls} value={settings.climate} onChange={(e) => saveSettings({ climate: e.target.value as ClimateZone })}>
+          <select className={inputCls} value={settings.climate} onChange={async (e) => { await saveSettings({ climate: e.target.value as ClimateZone }); await recalcEnxoval(baby.id) }}>
             {(['tropical', 'temperate', 'cold'] as ClimateZone[]).map((c) => <option key={c} value={c}>{t(`climate.${c}`)}</option>)}
           </select>
         </Field>
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-medium">{t('settings.laundry')}</span>
-          <span className="flex items-center gap-2"><Stepper value={settings.laundryEveryDays} min={1} onChange={(n) => saveSettings({ laundryEveryDays: n })} /> <span className="text-sm">{t('settings.days')}</span></span>
+          <span className="flex items-center gap-2"><Stepper value={settings.laundryEveryDays} min={1} onChange={async (n) => { await saveSettings({ laundryEveryDays: n }); await recalcEnxoval(baby.id) }} /> <span className="text-sm">{t('settings.days')}</span></span>
         </div>
       </Card>
 

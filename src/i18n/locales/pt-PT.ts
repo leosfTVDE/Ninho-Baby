@@ -12,6 +12,7 @@ const ptPT: Dict = {
     south: 'Sul (Brasil…)', north: 'Norte (Portugal, Europa…)',
   },
   home: { ...ptBR.home, hello: 'Olá, família de {name}!', quickAdd: 'Fotografar peça' },
+  explain: { ...ptBR.explain, sized: '{size}: usado no {season} ({thermal}), ~{n} {months}' },
   wardrobe: { ...ptBR.wardrobe, title: 'Roupeiro', empty: 'Ainda não há peças. Fotografe a primeira — identificamos tipo, cor e tamanho.', wore: 'Usou hoje', laundry: 'Na lavandaria', returnLaundry: 'Voltou da lavandaria' },
   color: { ...ptBR.color, brown: 'Castanho', mint: 'Verde-água', lightblue: 'Azul-claro' },
   gifts: { ...ptBR.gifts, whatsapp: 'Enviar por WhatsApp' },

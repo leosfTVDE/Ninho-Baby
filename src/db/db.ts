@@ -43,6 +43,7 @@ export function defaultSettings(): Settings {
     climate: locale === 'pt-BR' ? 'tropical' : 'temperate',
     theme: 'system',
     laundryEveryDays: 2,
+    enxovalStyle: 'standard',
     plan: 'free',
     onboarded: false,
     photoScansThisMonth: 0,

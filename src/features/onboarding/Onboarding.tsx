@@ -4,7 +4,8 @@ import { useI18n } from '../../i18n'
 import { Button, Card, Field, inputCls, Segmented } from '../../components/ui'
 import { generateEnxoval } from '../../domain/enxoval'
 import { uid } from '../../lib/id'
-import type { ClimateZone, Hemisphere, Locale, Settings } from '../../domain/types'
+import { StylePicker } from '../enxoval/EnxovalPage'
+import type { ClimateZone, EnxovalStyle, Hemisphere, Locale, Settings } from '../../domain/types'
 
 export default function Onboarding({ settings }: { settings: Settings }) {
   const { t } = useI18n()
@@ -13,6 +14,7 @@ export default function Onboarding({ settings }: { settings: Settings }) {
   const [date, setDate] = useState('')
   const [climate, setClimate] = useState<ClimateZone>(settings.climate)
   const [hemisphere, setHemisphere] = useState<Hemisphere>(settings.hemisphere)
+  const [style, setStyle] = useState<EnxovalStyle>(settings.enxovalStyle ?? 'standard')
   const [busy, setBusy] = useState(false)
 
   async function setLocale(locale: Locale) {
@@ -31,8 +33,8 @@ export default function Onboarding({ settings }: { settings: Settings }) {
     const babyId = uid()
     await db.transaction('rw', db.babies, db.items, db.settings, async () => {
       await db.babies.put({ id: babyId, name: name.trim(), dueDate: date, birthDate: born === 'yes' ? date : undefined, createdAt: now, updatedAt: now })
-      await db.items.bulkPut(generateEnxoval({ babyId, dueOrBirth: date, climate, hemisphere }))
-      await db.settings.put({ ...settings, climate, hemisphere, activeBabyId: babyId, onboarded: true })
+      await db.items.bulkPut(generateEnxoval({ babyId, dueOrBirth: date, climate, hemisphere, style, laundryEveryDays: settings.laundryEveryDays }))
+      await db.settings.put({ ...settings, climate, hemisphere, enxovalStyle: style, activeBabyId: babyId, onboarded: true })
     })
   }
 
@@ -73,6 +75,9 @@ export default function Onboarding({ settings }: { settings: Settings }) {
           </Field>
           <Field label={t('onboarding.hemisphere')}>
             <Segmented value={hemisphere} onChange={setHemisphere} options={[{ value: 'south', label: t('onboarding.south') }, { value: 'north', label: t('onboarding.north') }]} />
+          </Field>
+          <Field label={t('onboarding.style')}>
+            <StylePicker value={style} onChange={setStyle} />
           </Field>
           <Button className="w-full py-3 text-base" disabled={busy}>{t('onboarding.create')}</Button>
         </form>
