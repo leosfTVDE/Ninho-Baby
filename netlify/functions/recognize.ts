@@ -54,36 +54,56 @@ export default async (req: Request) => {
   const image = body.image?.replace(/^data:image\/\w+;base64,/, '')
   if (!image || image.length > MAX_B64) return Response.json({ error: 'invalid_image' }, { status: 400 })
 
-  const client = new Anthropic() // credentials injected by Netlify AI Gateway
+  const client = new Anthropic() // usa ANTHROPIC_API_KEY do projeto (ou o AI Gateway da Netlify)
+  const primary = process.env.NINHO_VISION_MODEL || 'claude-haiku-5-5'
+  const fallback = process.env.NINHO_VISION_FALLBACK_MODEL || 'claude-sonnet-5-5'
+  const minConfidence = Number(process.env.NINHO_MIN_CONFIDENCE || 0.6)
+
   try {
-    const res = await client.messages.create({
-      model: process.env.NINHO_VISION_MODEL || 'claude-opus-5-5',
-      max_tokens: 4000,
-      system: SYSTEM,
-      output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      messages: [
-        {
-          role: 'user',
-          content: [
-            { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
-            { type: 'text', text: 'Classify this item.' },
-          ],
-        },
-      ],
-    })
-    // Custo real por foto: veja nos logs da função (Netlify → Logs → Functions → recognize)
-    console.log(JSON.stringify({ evt: 'recognize_usage', model: res.model, input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens }))
-    if (res.stop_reason === 'refusal') return Response.json({ error: 'refused' }, { status: 422 })
-    const text = res.content.find((b) => b.type === 'text')
-    if (!text || text.type !== 'text') return Response.json({ error: 'empty' }, { status: 502 })
-    const out = JSON.parse(text.text)
-    return Response.json({ ...out, categoryId: out.categoryId === 'other' ? 'body_short' : out.categoryId, rawCategory: out.categoryId, usage: { model: res.model, input: res.usage.input_tokens, output: res.usage.output_tokens } })
+    let r = await classify(client, primary, image)
+    // Haiku é ~20x mais barato; só pagamos o Sonnet nas fotos difíceis.
+    if (fallback && fallback !== primary && (r.refused || (r.out?.confidence ?? 0) < minConfidence)) {
+      const second = await classify(client, fallback, image)
+      if (!second.refused && (r.refused || (second.out?.confidence ?? 0) >= (r.out?.confidence ?? 0))) r = { ...second, usage: [...r.usage, ...second.usage] }
+      else r = { ...r, usage: [...r.usage, ...second.usage] }
+    }
+    // Custo real por foto: Netlify → Logs → Functions → recognize
+    console.log(JSON.stringify({ evt: 'recognize_usage', calls: r.usage, confidence: r.out?.confidence }))
+    if (r.refused || !r.out) return Response.json({ error: 'refused' }, { status: 422 })
+    const out = r.out
+    return Response.json({ ...out, categoryId: out.categoryId === 'other' ? 'body_short' : out.categoryId, rawCategory: out.categoryId, usage: r.usage })
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return Response.json({ error: 'rate_limited' }, { status: 429 })
     if (e instanceof Anthropic.APIError) return Response.json({ error: 'upstream', status: e.status }, { status: 502 })
     console.error('recognize failed', e)
     return Response.json({ error: 'ai_unavailable' }, { status: 503 })
   }
+}
+
+type Usage = { model: string; input: number; output: number }
+type Classified = { out?: { categoryId: string; confidence: number } & Record<string, unknown>; refused: boolean; usage: Usage[] }
+
+async function classify(client: Anthropic, model: string, image: string): Promise<Classified> {
+  const res = await client.messages.create({
+    model,
+    max_tokens: 4000,
+    system: SYSTEM,
+    output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } },
+          { type: 'text', text: 'Classify this item.' },
+        ],
+      },
+    ],
+  })
+  const usage = [{ model: res.model, input: res.usage.input_tokens, output: res.usage.output_tokens }]
+  if (res.stop_reason === 'refusal') return { refused: true, usage }
+  const text = res.content.find((b) => b.type === 'text')
+  if (!text || text.type !== 'text') return { refused: true, usage }
+  return { out: JSON.parse(text.text), refused: false, usage }
 }
 
 export const config: Config = { path: '/api/recognize' }

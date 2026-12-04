@@ -86,10 +86,11 @@ Câmbio aproximado: US$ 1 ≈ R$ 5,50 ≈ € 0,90 (verifique o câmbio do dia).
 
 | Modelo (`NINHO_VISION_MODEL`) | Preço (entrada/saída por 1M tokens) | Por foto | 300 fotos (1 enxoval) |
 |---|---|---|---|
-| `claude-opus-5-5` (padrão) | US$ 4 / US$ 20 | ~US$ 0,013 · R$ 0,07 · € 0,012 | ~US$ 3,90 · R$ 21 |
+| `claude-opus-5-5` | US$ 4 / US$ 20 | ~US$ 0,013 · R$ 0,07 · € 0,012 | ~US$ 3,90 · R$ 21 |
 | `claude-sonnet-5-5` | US$ 2 / US$ 10 | ~US$ 0,0066 · R$ 0,036 · € 0,006 | ~US$ 2,00 · R$ 11 |
-| `claude-haiku-5-5` | US$ 0,10 / US$ 0,50 | ~US$ 0,0003 · R$ 0,002 | ~US$ 0,10 · R$ 0,55 |
+| `claude-haiku-5-5` (padrão) | US$ 0,10 / US$ 0,50 | ~US$ 0,0003 · R$ 0,002 | ~US$ 0,10 · R$ 0,55 |
 
+Estratégia atual: Haiku 5.5 analisa; se a confiança < 0,6 (`NINHO_MIN_CONFIDENCE`), a foto é reanalisada pelo Sonnet 5.5 (`NINHO_VISION_FALLBACK_MODEL`).
 O número real de cada foto é registrado nos logs da função `recognize` (`recognize_usage`). Pelo Netlify AI Gateway o preço é o mesmo
 do provedor, cobrado em créditos (US$ 1 = 180 créditos).
 
