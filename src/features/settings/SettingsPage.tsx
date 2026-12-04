@@ -1,0 +1,94 @@
+import { useEffect, useState } from 'react'
+import { useI18n } from '../../i18n'
+import { db } from '../../db/db'
+import { saveSettings, touch } from '../../db/hooks'
+import { Badge, Button, Card, Field, inputCls, PageHeader, Segmented, Stepper } from '../../components/ui'
+import { PLANS, PRICING } from '../../domain/plans'
+import { money } from '../../lib/format'
+import type { Baby, ClimateZone, Currency, Locale, Settings } from '../../domain/types'
+
+type BIPEvent = Event & { prompt: () => Promise<void> }
+
+export default function SettingsPage({ baby, settings }: { baby: Baby; settings: Settings }) {
+  const { t, locale } = useI18n()
+  const [install, setInstall] = useState<BIPEvent | null>(null)
+  const [b, setB] = useState(baby)
+  useEffect(() => {
+    const h = (e: Event) => { e.preventDefault(); setInstall(e as BIPEvent) }
+    window.addEventListener('beforeinstallprompt', h)
+    return () => window.removeEventListener('beforeinstallprompt', h)
+  }, [])
+  const price = PRICING[settings.currency]
+
+  async function exportData() {
+    const [babies, items, garments] = await Promise.all([db.babies.toArray(), db.items.toArray(), db.garments.toArray()])
+    const data = { exportedAt: new Date().toISOString(), babies, items, garments: garments.map(({ photo, ...g }) => ({ ...g, hasPhoto: !!photo })) }
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }))
+    a.download = `ninho-${new Date().toISOString().slice(0, 10)}.json`
+    a.click()
+  }
+
+  return (
+    <div className="space-y-4">
+      <PageHeader title={t('settings.title')} />
+
+      <Card className="space-y-4">
+        <h2 className="font-semibold">{t('settings.baby')}</h2>
+        <Field label={t('onboarding.babyName')}><input className={inputCls} value={b.name} onChange={(e) => setB({ ...b, name: e.target.value })} /></Field>
+        <Field label={b.birthDate ? t('onboarding.birthDate') : t('onboarding.dueDate')}>
+          <input type="date" className={inputCls} value={b.birthDate ?? b.dueDate} onChange={(e) => setB(b.birthDate ? { ...b, birthDate: e.target.value } : { ...b, dueDate: e.target.value })} />
+        </Field>
+        {!b.birthDate && (
+          <Button variant="secondary" onClick={() => setB({ ...b, birthDate: new Date().toISOString().slice(0, 10) })}>👶 {t('onboarding.born')} → {t('onboarding.yes')}</Button>
+        )}
+        <Button onClick={() => db.babies.put(touch(b))} disabled={JSON.stringify(b) === JSON.stringify(baby)}>{t('common.save')}</Button>
+      </Card>
+
+      <Card className="space-y-4">
+        <Field label={t('settings.language')}>
+          <Segmented value={settings.locale} onChange={(l: Locale) => saveSettings({ locale: l })} options={[{ value: 'pt-BR', label: 'PT-BR' }, { value: 'pt-PT', label: 'PT-PT' }, { value: 'en', label: 'EN' }]} />
+        </Field>
+        <Field label={t('settings.currency')}>
+          <select className={inputCls} value={settings.currency} onChange={(e) => saveSettings({ currency: e.target.value as Currency })}>
+            {(['BRL', 'EUR', 'USD', 'GBP'] as Currency[]).map((c) => <option key={c}>{c}</option>)}
+          </select>
+        </Field>
+        <Field label={t('settings.theme')}>
+          <Segmented value={settings.theme} onChange={(theme) => saveSettings({ theme })} options={[{ value: 'system', label: t('settings.themeSystem') }, { value: 'light', label: t('settings.themeLight') }, { value: 'dark', label: t('settings.themeDark') }]} />
+        </Field>
+        <Field label={t('onboarding.climate')}>
+          <select className={inputCls} value={settings.climate} onChange={(e) => saveSettings({ climate: e.target.value as ClimateZone })}>
+            {(['tropical', 'temperate', 'cold'] as ClimateZone[]).map((c) => <option key={c} value={c}>{t(`climate.${c}`)}</option>)}
+          </select>
+        </Field>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-medium">{t('settings.laundry')}</span>
+          <span className="flex items-center gap-2"><Stepper value={settings.laundryEveryDays} min={1} onChange={(n) => saveSettings({ laundryEveryDays: n })} /> <span className="text-sm">{t('settings.days')}</span></span>
+        </div>
+      </Card>
+
+      <Card className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">{t('settings.plan')}</h2>
+          <Badge tone={settings.plan === 'pro' ? 'sage' : 'neutral'}>{settings.plan === 'pro' ? t('settings.pro') : t('settings.free')}</Badge>
+        </div>
+        {settings.plan === 'free' && (
+          <>
+            <p className="text-sm text-stone-600 dark:text-stone-400">{t('settings.proPitch')}</p>
+            <p className="text-sm font-semibold">{money(price.monthly, settings.currency, locale)}{t('settings.perMonth')} · {money(price.yearly, settings.currency, locale)}{t('settings.perYear')}</p>
+            <Button className="w-full" onClick={() => { saveSettings({ plan: 'pro' }); alert(t('settings.proSoon')) }}>{t('settings.upgrade')}</Button>
+          </>
+        )}
+        <p className="text-xs text-stone-500">{t('settings.aiScans')}: {PLANS[settings.plan].aiScansPerMonth} {t('settings.perMonthLong')} · {PLANS[settings.plan].maxGarments === Infinity ? '∞' : PLANS[settings.plan].maxGarments} {t('common.pieces')}</p>
+      </Card>
+
+      <Card className="space-y-2">
+        {install && <Button variant="secondary" className="w-full" onClick={() => install.prompt()}>📲 {t('settings.install')}</Button>}
+        <Button variant="secondary" className="w-full" onClick={exportData} disabled={!PLANS[settings.plan].exportData}>{t('settings.export')} {!PLANS[settings.plan].exportData && '· Pro'}</Button>
+        <Button variant="ghost" className="w-full text-red-600" onClick={async () => { if (confirm(t('settings.resetConfirm'))) { await db.delete(); location.href = '/' } }}>{t('settings.reset')}</Button>
+        <p className="pt-2 text-center text-xs text-stone-500">{t('settings.privacy')}</p>
+      </Card>
+    </div>
+  )
+}

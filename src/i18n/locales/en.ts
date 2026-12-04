@@ -1,0 +1,80 @@
+import type { Dict } from './pt-BR'
+
+const en: Dict = {
+  appTagline: "Your baby's registry, wardrobe and gift list in one place",
+  nav: { home: 'Home', enxoval: 'Checklist', wardrobe: 'Wardrobe', gifts: 'Gifts', settings: 'Settings' },
+  common: {
+    save: 'Save', cancel: 'Cancel', delete: 'Delete', add: 'Add', close: 'Close', next: 'Continue', back: 'Back',
+    loading: 'Loading…', of: 'of', pieces: 'pieces', size: 'Size', qty: 'Quantity', all: 'All', copy: 'Copy', copied: 'Copied!',
+    edit: 'Edit', optional: 'optional', share: 'Share',
+  },
+  onboarding: {
+    welcome: 'Welcome to Ninho', intro: "In one minute we'll build a checklist tailored to your baby, your local climate and the birth season.",
+    babyName: "Baby's name (or nickname)", babyNamePh: 'e.g. Olivia', born: 'Has the baby arrived?', yes: 'Yes', no: 'Not yet',
+    dueDate: 'Due date', birthDate: 'Birth date', climate: "What's the climate where you live?",
+    hemisphere: 'Hemisphere', south: 'Southern (Brazil, Australia…)', north: 'Northern (US, UK, Europe…)', create: 'Build my checklist',
+  },
+  climate: { tropical: 'Warm all year', temperate: 'Distinct seasons', cold: 'Cold most of the year' },
+  thermal: { hot: 'warm', mild: 'mild', cold: 'cold' },
+  season: { summer: 'summer', autumn: 'autumn', winter: 'winter', spring: 'spring' },
+  home: {
+    hello: "Hi, {name}'s family!", weeksLeft: '{n} weeks to go', ageNow: '{n} months old', ageDays: '{n} days old',
+    enxovalProgress: 'Checklist ready', essentialsMissing: '{n} essentials missing', alerts: 'Alerts', noAlerts: 'All good here ✨',
+    quickAdd: 'Snap a piece', quickList: "See what's missing", birthSeason: 'Due in {season} ({thermal})', currentSize: 'Current size: {size}',
+  },
+  alerts: {
+    low_stock: '{cat} ({size}): only {n} day(s) of clean stock',
+    outgrowing: 'Size {size} is getting small (~{n} days)',
+    next_size_empty: 'Almost nothing in size {size} yet ({n} pieces)',
+    outgrown_pieces: '{n} pieces no longer fit — store, donate or sell?',
+  },
+  enxoval: {
+    title: 'Checklist', subtitle: 'Suggestions adjusted to climate and the season each size is worn', missing: 'Missing', done: 'Complete',
+    filterAll: 'All', filterMissing: 'Missing', filterDone: 'Got it', addCustom: 'Custom item', customName: 'Item name',
+    regenerate: 'Recalculate suggestions', regenerateConfirm: 'Recalculate suggestions? Custom items and counts you marked are kept.',
+    inWardrobe: '{n} in wardrobe', giftable: 'Show on gift list', link: 'Store link (optional)', price: 'Estimated price',
+    reserved: '{n} reserved',
+  },
+  priority: { essential: 'Essential', recommended: 'Recommended', optional: 'Optional' },
+  phase: { maternity: 'Hospital', newborn: 'Newborn', first_months: 'First months' },
+  group: { maternity_bag: 'Hospital bag', clothing: 'Clothing', sleep: 'Sleep', bath_hygiene: 'Bath & hygiene', feeding: 'Feeding', outings: 'On the go', room: 'Nursery' },
+  wardrobe: {
+    title: 'Wardrobe', subtitle: 'Stock, rotation and sizes', addPhoto: 'Take photo', addManual: 'Add without photo',
+    empty: "No pieces yet. Snap the first one — we'll detect type, color and size.", wore: 'Worn today',
+    laundry: 'In laundry', clean: 'clean', uses: '{n} wears', outgrown: 'Outgrown', donate: 'Donated',
+    analyzing: 'Analyzing…', aiFailed: "Couldn't identify automatically. Adjust below.",
+    aiOk: 'Identified ({pct}% confidence). Check and save.', category: 'Item type', color: 'Color', brand: 'Brand',
+    condition: 'Condition', saveAndNext: 'Save & snap another', limitReached: 'Free plan limit reached.',
+    scansLeft: '{n} AI scans left this month', offlineHint: 'Offline: color only; pick the type.',
+    rotationTip: 'Rotation tip: wear the least-used pieces first.', byCategory: 'By type', bySize: 'By size',
+    returnLaundry: 'Back from laundry',
+  },
+  condition: { new: 'New', good: 'Good', worn: 'Worn', outgrown: 'Outgrown', donated: 'Donated' },
+  color: {
+    white: 'White', cream: 'Cream', grey: 'Grey', black: 'Black', pink: 'Pink', red: 'Red', orange: 'Orange', yellow: 'Yellow',
+    green: 'Green', mint: 'Mint', blue: 'Blue', lightblue: 'Light blue', navy: 'Navy', purple: 'Purple', lilac: 'Lilac',
+    brown: 'Brown', beige: 'Beige', multicolor: 'Multicolor',
+  },
+  gifts: {
+    title: 'Gift list', subtitle: 'Family and friends reserve without duplicates',
+    intro: "Pick what goes on the list. The link shows only what's still missing and updates as you buy things.",
+    message: 'Note for guests', messagePh: 'Thank you for being part of this! 💛', publish: 'Publish / update link',
+    published: 'List published!', publishError: "Couldn't publish right now. Try again (needs internet).",
+    link: 'List link', itemsOn: '{n} items on the list', whatsapp: 'Send on WhatsApp', reservations: 'Reservations',
+    noReservations: 'No reservations yet.', shareText: "Here's {name}'s gift list on Ninho 💛",
+  },
+  public: {
+    title: "{name}'s gift list", arriving: 'Due: {date}', reserve: "I'll give this", yourName: 'Your name',
+    msg: 'Message (optional)', confirm: 'Confirm', thanks: 'Reserved! Thank you 💛', taken: 'Someone just reserved this item.',
+    stillNeeded: '{n} still needed', allReserved: 'Reserved', buy: 'View in store', notFound: 'List not found.',
+    madeWith: "Made with Ninho — organize your baby's essentials",
+  },
+  settings: {
+    title: 'Settings', language: 'Language', currency: 'Currency', theme: 'Theme', themeSystem: 'Automatic', themeLight: 'Light', themeDark: 'Dark',
+    laundry: 'I do laundry every', days: 'days', baby: 'Baby', plan: 'Plan', free: 'Free', pro: 'Ninho Pro',
+    proPitch: 'Unlimited AI photo scans, full stock alerts, multiple babies and export.', upgrade: 'Get Pro',
+    proSoon: "Payments are coming soon — we've enabled a Pro trial for you.", export: 'Export data (JSON)', reset: 'Delete all data',
+    resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list goes to the cloud.',
+  },
+}
+export default en

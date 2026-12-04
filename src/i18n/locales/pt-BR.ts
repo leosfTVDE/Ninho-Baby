@@ -1,0 +1,83 @@
+const ptBR = {
+  appTagline: 'Enxoval, guarda-roupa e presentes do bebê num só lugar',
+  nav: { home: 'Início', enxoval: 'Enxoval', wardrobe: 'Guarda-roupa', gifts: 'Presentes', settings: 'Ajustes' },
+  common: {
+    save: 'Salvar', cancel: 'Cancelar', delete: 'Excluir', add: 'Adicionar', close: 'Fechar', next: 'Continuar', back: 'Voltar',
+    loading: 'Carregando…', of: 'de', pieces: 'peças', size: 'Tamanho', qty: 'Quantidade', all: 'Todos', copy: 'Copiar', copied: 'Copiado!',
+    edit: 'Editar', optional: 'opcional', share: 'Compartilhar',
+  },
+  onboarding: {
+    welcome: 'Bem-vindo ao Ninho', intro: 'Em 1 minuto montamos um enxoval sob medida para o seu bebê, o clima da sua região e a época do nascimento.',
+    babyName: 'Nome do bebê (ou apelido)', babyNamePh: 'Ex.: Helena', born: 'O bebê já nasceu?', yes: 'Sim', no: 'Ainda não',
+    dueDate: 'Data prevista do parto', birthDate: 'Data de nascimento', climate: 'Como é o clima onde vocês moram?',
+    hemisphere: 'Hemisfério', south: 'Sul (Brasil…)', north: 'Norte (Portugal, EUA, Europa…)', create: 'Criar meu enxoval',
+  },
+  climate: { tropical: 'Quente o ano todo', temperate: 'Estações bem definidas', cold: 'Frio na maior parte do ano' },
+  thermal: { hot: 'calor', mild: 'meia-estação', cold: 'frio' },
+  season: { summer: 'verão', autumn: 'outono', winter: 'inverno', spring: 'primavera' },
+  home: {
+    hello: 'Olá, família de {name}!', weeksLeft: '{n} semanas para a chegada', ageNow: '{n} meses de vida', ageDays: '{n} dias de vida',
+    enxovalProgress: 'Enxoval pronto', essentialsMissing: '{n} essenciais faltando', alerts: 'Alertas', noAlerts: 'Tudo em ordem por aqui ✨',
+    quickAdd: 'Fotografar peça', quickList: 'Ver o que falta', birthSeason: 'Nascimento previsto no {season} ({thermal})',
+    currentSize: 'Tamanho atual: {size}',
+  },
+  alerts: {
+    low_stock: '{cat} ({size}): só {n} dia(s) de estoque limpo',
+    outgrowing: 'Tamanho {size} está ficando pequeno (~{n} dias)',
+    next_size_empty: 'Quase nada no tamanho {size} ainda ({n} peças)',
+    outgrown_pieces: '{n} peças já não servem — guardar, doar ou vender?',
+  },
+  enxoval: {
+    title: 'Enxoval', subtitle: 'Sugestões ajustadas ao clima e à época de cada tamanho', missing: 'Faltam', done: 'Completo',
+    filterAll: 'Tudo', filterMissing: 'Faltando', filterDone: 'Adquirido', addCustom: 'Item personalizado', customName: 'Nome do item',
+    regenerate: 'Recalcular sugestões', regenerateConfirm: 'Recalcular as sugestões? Itens personalizados e quantidades já marcadas são mantidos.',
+    inWardrobe: '{n} no guarda-roupa', giftable: 'Mostrar na lista de presentes', link: 'Link da loja (opcional)', price: 'Preço estimado',
+    reserved: '{n} reservado(s)',
+  },
+  priority: { essential: 'Essencial', recommended: 'Recomendado', optional: 'Opcional' },
+  phase: { maternity: 'Maternidade', newborn: 'Recém-nascido', first_months: 'Primeiros meses' },
+  group: {
+    maternity_bag: 'Mala da maternidade', clothing: 'Roupinhas', sleep: 'Sono', bath_hygiene: 'Banho e higiene',
+    feeding: 'Alimentação', outings: 'Passeio', room: 'Quarto',
+  },
+  wardrobe: {
+    title: 'Guarda-roupa', subtitle: 'Estoque, giro e tamanhos', addPhoto: 'Tirar foto', addManual: 'Cadastrar sem foto',
+    empty: 'Nenhuma peça ainda. Fotografe a primeira — a gente identifica tipo, cor e tamanho.', wore: 'Usou hoje',
+    laundry: 'Na lavanderia', clean: 'limpas', uses: '{n} usos', outgrown: 'Não serve mais', donate: 'Doado',
+    analyzing: 'Analisando a peça…', aiFailed: 'Não consegui identificar automaticamente. Ajuste abaixo.',
+    aiOk: 'Identificado ({pct}% de confiança). Confira e salve.', category: 'Tipo de peça', color: 'Cor', brand: 'Marca',
+    condition: 'Estado', saveAndNext: 'Salvar e fotografar outra', limitReached: 'Limite do plano grátis atingido.',
+    scansLeft: '{n} identificações por IA restantes este mês', offlineHint: 'Sem conexão: identificação só pela cor; escolha o tipo.',
+    rotationTip: 'Dica de giro: use primeiro as peças com menos usos.', byCategory: 'Por tipo', bySize: 'Por tamanho',
+    returnLaundry: 'Voltou da lavanderia',
+  },
+  condition: { new: 'Nova', good: 'Boa', worn: 'Gasta', outgrown: 'Não serve', donated: 'Doada' },
+  color: {
+    white: 'Branco', cream: 'Creme', grey: 'Cinza', black: 'Preto', pink: 'Rosa', red: 'Vermelho', orange: 'Laranja', yellow: 'Amarelo',
+    green: 'Verde', mint: 'Verde-água', blue: 'Azul', lightblue: 'Azul-claro', navy: 'Azul-marinho', purple: 'Roxo', lilac: 'Lilás',
+    brown: 'Marrom', beige: 'Bege', multicolor: 'Colorido',
+  },
+  gifts: {
+    title: 'Lista de presentes', subtitle: 'Família e amigos reservam sem repetir presente',
+    intro: 'Escolha o que entra na lista. O link mostra só o que ainda falta e atualiza quando vocês compram algo.',
+    message: 'Recado para os convidados', messagePh: 'Obrigado por fazer parte desse momento! 💛', publish: 'Publicar / atualizar link',
+    published: 'Lista publicada!', publishError: 'Não foi possível publicar agora. Tente de novo (precisa de internet).',
+    link: 'Link da lista', itemsOn: '{n} itens na lista', whatsapp: 'Enviar no WhatsApp', reservations: 'Reservas',
+    noReservations: 'Nenhuma reserva ainda.', shareText: 'Montamos a lista de presentes de {name} no Ninho 💛',
+  },
+  public: {
+    title: 'Lista de presentes de {name}', arriving: 'Chegada prevista: {date}', reserve: 'Vou dar este', yourName: 'Seu nome',
+    msg: 'Recado (opcional)', confirm: 'Confirmar reserva', thanks: 'Reservado! Obrigado 💛', taken: 'Alguém acabou de reservar este item.',
+    stillNeeded: 'Ainda faltam {n}', allReserved: 'Já reservado', buy: 'Ver na loja', notFound: 'Lista não encontrada.',
+    madeWith: 'Feito com Ninho — organize o enxoval do seu bebê',
+  },
+  settings: {
+    title: 'Ajustes', language: 'Idioma', currency: 'Moeda', theme: 'Tema', themeSystem: 'Automático', themeLight: 'Claro', themeDark: 'Escuro',
+    laundry: 'Lavo roupa a cada', days: 'dias', baby: 'Bebê', plan: 'Plano', free: 'Grátis', pro: 'Ninho Pro',
+    proPitch: 'IA ilimitada nas fotos, alertas completos de estoque, vários bebês e exportação.', upgrade: 'Quero o Pro',
+    proSoon: 'Pagamentos chegam em breve — ativamos o Pro de teste para você.', export: 'Exportar dados (JSON)', reset: 'Apagar todos os dados',
+    resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada vai para a nuvem.',
+  },
+}
+export default ptBR
+export type Dict = typeof ptBR

@@ -1,0 +1,93 @@
+import { useEffect } from 'react'
+import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { I18nProvider, useI18n } from './i18n'
+import { useActiveBaby, useSettings } from './db/hooks'
+import { IconGear, IconGift, IconHome, IconList, IconShirt } from './components/icons'
+import { cx } from './components/ui'
+import Onboarding from './features/onboarding/Onboarding'
+import Home from './features/home/Home'
+import EnxovalPage from './features/enxoval/EnxovalPage'
+import WardrobePage from './features/wardrobe/WardrobePage'
+import GiftsPage from './features/gifts/GiftsPage'
+import PublicGiftList from './features/gifts/PublicGiftList'
+import SettingsPage from './features/settings/SettingsPage'
+import type { Settings } from './domain/types'
+
+function useTheme(theme: Settings['theme'] | undefined) {
+  useEffect(() => {
+    const mq = matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => document.documentElement.classList.toggle('dark', theme === 'dark' || ((theme ?? 'system') === 'system' && mq.matches))
+    apply()
+    mq.addEventListener('change', apply)
+    return () => mq.removeEventListener('change', apply)
+  }, [theme])
+}
+
+export default function App() {
+  const settings = useSettings()
+  const baby = useActiveBaby()
+  const { pathname } = useLocation()
+  useTheme(settings?.theme)
+  useEffect(() => { if (settings) document.documentElement.lang = settings.locale }, [settings?.locale])
+
+  // Public gift list: no account, no onboarding, guest's own language.
+  if (pathname.startsWith('/l/')) {
+    return (
+      <Routes>
+        <Route path="/l/:slug" element={<PublicGiftList />} />
+      </Routes>
+    )
+  }
+
+  if (!settings || baby === undefined) return <div className="grid min-h-screen place-items-center text-stone-400">…</div>
+
+  return (
+    <I18nProvider locale={settings.locale}>
+      {!settings.onboarded || !baby ? (
+        <Onboarding settings={settings} />
+      ) : (
+        <Shell>
+          <Routes>
+            <Route path="/" element={<Home baby={baby} settings={settings} />} />
+            <Route path="/enxoval" element={<EnxovalPage baby={baby} settings={settings} />} />
+            <Route path="/guarda-roupa" element={<WardrobePage baby={baby} settings={settings} />} />
+            <Route path="/presentes" element={<GiftsPage baby={baby} settings={settings} />} />
+            <Route path="/ajustes" element={<SettingsPage baby={baby} settings={settings} />} />
+            <Route path="*" element={<Home baby={baby} settings={settings} />} />
+          </Routes>
+        </Shell>
+      )}
+    </I18nProvider>
+  )
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n()
+  const links = [
+    { to: '/', label: t('nav.home'), Icon: IconHome },
+    { to: '/enxoval', label: t('nav.enxoval'), Icon: IconList },
+    { to: '/guarda-roupa', label: t('nav.wardrobe'), Icon: IconShirt },
+    { to: '/presentes', label: t('nav.gifts'), Icon: IconGift },
+    { to: '/ajustes', label: t('nav.settings'), Icon: IconGear },
+  ]
+  return (
+    <div className="mx-auto flex min-h-screen max-w-5xl">
+      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-1 p-5 md:flex">
+        <div className="mb-6 flex items-center gap-2 text-xl font-bold"><img src="/favicon.svg" alt="" className="h-8 w-8" /> Ninho</div>
+        {links.map(({ to, label, Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium', isActive ? 'bg-brand-50 text-brand-700 dark:bg-stone-800 dark:text-brand-400' : 'text-stone-600 hover:bg-sand-100 dark:text-stone-400 dark:hover:bg-stone-900')}>
+            <Icon /> {label}
+          </NavLink>
+        ))}
+      </aside>
+      <main className="safe-top w-full min-w-0 px-4 pb-28 pt-6 md:px-8 md:pb-10">{children}</main>
+      <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sand-200 bg-sand-50/95 backdrop-blur md:hidden dark:border-stone-800 dark:bg-stone-950/95">
+        {links.map(({ to, label, Icon }) => (
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium', isActive ? 'text-brand-600 dark:text-brand-400' : 'text-stone-500')}>
+            <Icon /> {label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
