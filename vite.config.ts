@@ -22,7 +22,7 @@ export default defineConfig({
         display: 'standalone',
         orientation: 'portrait',
         background_color: '#fbf8f4',
-        theme_color: '#e07a5f',
+        theme_color: '#81b29a',
         lang: 'pt-BR',
         categories: ['lifestyle', 'productivity', 'shopping'],
         icons: [
