@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useI18n, type TKey } from '../../i18n'
 import { db } from '../../db/db'
@@ -66,6 +66,7 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
   const allItems = useItems(baby.id)
   const items = allItems.filter(isActive)
   const hiddenItems = allItems.filter((i) => i.hidden && !i.deletedAt)
+  useEffect(() => { if (!settings.enxovalVisited) saveSettings({ enxovalVisited: true }) }, [settings.enxovalVisited])
   const garments = useGarments(baby.id)
   const [editing, setEditing] = useState<EnxovalItem | null>(null)
   const [adding, setAdding] = useState(false)

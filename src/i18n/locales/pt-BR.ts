@@ -11,6 +11,9 @@ const ptBR = {
     babyName: 'Nome do bebê (ou apelido)', babyNamePh: 'Ex.: Helena', born: 'O bebê já nasceu?', yes: 'Sim', no: 'Ainda não',
     dueDate: 'Data prevista do parto', birthDate: 'Data de nascimento', climate: 'Como é o clima onde vocês moram?',
     hemisphere: 'Hemisfério', style: 'Como vocês querem o enxoval?', south: 'Sul (Brasil…)', north: 'Norte (Portugal, EUA, Europa…)', create: 'Criar meu enxoval',
+    step: 'Etapa {n} de {total}', stepName: 'Como o bebê se chama?', stepNameHint: 'Pode ser um apelido — dá para trocar depois.',
+    stepDate: 'Quando o bebê chega?', stepClimate: 'Onde vocês moram?', stepClimateHint: 'Assim o enxoval acompanha o clima de cada estação.',
+    stepStyleHint: 'Dá para mudar depois e ajustar item por item.', preview: 'Hoje: semana {w} — {m}º mês de gestação 💛',
   },
   climate: { tropical: 'Quente o ano todo', temperate: 'Estações bem definidas', cold: 'Frio na maior parte do ano' },
   thermal: { hot: 'calor', mild: 'meia-estação', cold: 'frio' },
@@ -20,6 +23,21 @@ const ptBR = {
     enxovalProgress: 'Enxoval pronto', essentialsMissing: '{n} essenciais faltando', alerts: 'Alertas', noAlerts: 'Tudo em ordem por aqui ✨',
     quickAdd: 'Fotografar peça', quickList: 'Ver o que falta', birthSeason: 'Nascimento previsto no {season} ({thermal})',
     currentSize: 'Tamanho atual: {size}',
+    pregMonth: '{n}º mês de gestação', pregWeeks: '{w} semanas e {d} dia(s)', pregWeeksExact: '{w} semanas', trimester: '{n}º trimestre', tri: '{n}º tri',
+    daysLeft: 'faltam {n} dias', anyDay: 'Pode chegar a qualquer momento 💛', sizeOf: 'Do tamanho de {fruit}', approx: '~{cm} cm · ~{weight}',
+    howItWorks: 'Como funciona',
+  },
+  firstSteps: {
+    title: 'Primeiros passos', count: '{n} de {total}', hide: 'Ocultar',
+    enxoval: 'Revise o enxoval e ajuste as quantidades', photo: 'Fotografe a primeira roupinha', gifts: 'Compartilhe a lista de presentes',
+    install: 'Instale o app na tela inicial', installIos: 'No iPhone: toque em Compartilhar ⬆️ e depois em "Adicionar à Tela de Início".',
+  },
+  tour: {
+    skip: 'Pular', next: 'Próximo', start: 'Começar',
+    s1t: 'Seu enxoval, sob medida', s1b: 'A lista é montada pelo clima de onde vocês moram e pela estação em que cada tamanho vai ser usado. Vocês ajustam tudo: quantidades, itens e estilo.',
+    s2t: 'Fotografe as roupinhas', s2b: 'Tire uma foto e a IA identifica tipo, tamanho e cor. A peça entra no guarda-roupa e já marca o enxoval como adquirido.',
+    s3t: 'Dia a dia sem sustos', s3b: 'Toque em "Usou hoje" e o app sabe o que está limpo, avisa quando faltam peças e quando um tamanho está ficando pequeno.',
+    s4t: 'Lista de presentes', s4b: 'Publique o que falta e mande pelo WhatsApp. Família e amigos reservam sem repetir presente — sem precisar de conta.',
   },
   alerts: {
     low_stock: '{cat} ({size}): só {n} dia(s) de estoque limpo',
@@ -86,7 +104,7 @@ const ptBR = {
     laundry: 'Lavo roupa a cada', days: 'dias', baby: 'Bebê', plan: 'Plano', free: 'Grátis', pro: 'Ninho Baby Pro',
     proPitch: 'IA ilimitada nas fotos, alertas completos de estoque, vários bebês e exportação.', upgrade: 'Quero o Pro',
     proSoon: 'Pagamentos chegam em breve — ativamos o Pro de teste para você.', export: 'Exportar dados (JSON)', reset: 'Apagar todos os dados',
-    resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada vai para a nuvem.',
+    resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', howItWorks: 'Como funciona o app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada vai para a nuvem.',
   },
 }
 export default ptBR

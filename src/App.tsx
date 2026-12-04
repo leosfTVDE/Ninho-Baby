@@ -1,7 +1,8 @@
 import { useEffect } from 'react'
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { I18nProvider, useI18n } from './i18n'
-import { useActiveBaby, useSettings } from './db/hooks'
+import { saveSettings, useActiveBaby, useSettings } from './db/hooks'
+import HowItWorks from './features/help/HowItWorks'
 import { IconGear, IconGift, IconHome, IconList, IconShirt } from './components/icons'
 import { cx } from './components/ui'
 import Onboarding from './features/onboarding/Onboarding'
@@ -55,6 +56,7 @@ export default function App() {
             <Route path="/ajustes" element={<SettingsPage baby={baby} settings={settings} />} />
             <Route path="*" element={<Home baby={baby} settings={settings} />} />
           </Routes>
+          <TourGate settings={settings} />
         </Shell>
       )}
     </I18nProvider>
@@ -89,5 +91,19 @@ function Shell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
     </div>
+  )
+}
+
+/** Shows "Como funciona" once after onboarding, and whenever ?tour=1 is in the URL. */
+function TourGate({ settings }: { settings: Settings }) {
+  const [params, setParams] = useSearchParams()
+  if (settings.seenTour && !params.has('tour')) return null
+  return (
+    <HowItWorks
+      onClose={() => {
+        if (!settings.seenTour) saveSettings({ seenTour: true })
+        if (params.has('tour')) { params.delete('tour'); setParams(params, { replace: true }) }
+      }}
+    />
   )
 }

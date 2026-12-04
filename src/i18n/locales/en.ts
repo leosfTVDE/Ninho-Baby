@@ -13,6 +13,9 @@ const en: Dict = {
     babyName: "Baby's name (or nickname)", babyNamePh: 'e.g. Olivia', born: 'Has the baby arrived?', yes: 'Yes', no: 'Not yet',
     dueDate: 'Due date', birthDate: 'Birth date', climate: "What's the climate where you live?",
     hemisphere: 'Hemisphere', style: 'What kind of checklist do you want?', south: 'Southern (Brazil, Australia…)', north: 'Northern (US, UK, Europe…)', create: 'Build my checklist',
+    step: 'Step {n} of {total}', stepName: "What's the baby's name?", stepNameHint: 'A nickname is fine — you can change it later.',
+    stepDate: 'When is the baby arriving?', stepClimate: 'Where do you live?', stepClimateHint: 'So the checklist follows the weather of each season.',
+    stepStyleHint: 'You can change it later and adjust item by item.', preview: 'Today: week {w} — month {m} of pregnancy 💛',
   },
   climate: { tropical: 'Warm all year', temperate: 'Distinct seasons', cold: 'Cold most of the year' },
   thermal: { hot: 'warm', mild: 'mild', cold: 'cold' },
@@ -21,6 +24,21 @@ const en: Dict = {
     hello: "Hi, {name}'s family!", weeksLeft: '{n} weeks to go', ageNow: '{n} months old', ageDays: '{n} days old',
     enxovalProgress: 'Checklist ready', essentialsMissing: '{n} essentials missing', alerts: 'Alerts', noAlerts: 'All good here ✨',
     quickAdd: 'Snap a piece', quickList: "See what's missing", birthSeason: 'Due in {season} ({thermal})', currentSize: 'Current size: {size}',
+    pregMonth: 'Month {n} of pregnancy', pregWeeks: '{w} weeks and {d} day(s)', pregWeeksExact: '{w} weeks', trimester: 'Trimester {n}', tri: 'T{n}',
+    daysLeft: '{n} days to go', anyDay: 'Could arrive any day now 💛', sizeOf: 'About the size of {fruit}', approx: '~{cm} cm · ~{weight}',
+    howItWorks: 'How it works',
+  },
+  firstSteps: {
+    title: 'First steps', count: '{n} of {total}', hide: 'Hide',
+    enxoval: 'Review the checklist and tweak quantities', photo: 'Snap the first piece of clothing', gifts: 'Share the gift list',
+    install: 'Add the app to your home screen', installIos: 'On iPhone: tap Share ⬆️, then "Add to Home Screen".',
+  },
+  tour: {
+    skip: 'Skip', next: 'Next', start: "Let's go",
+    s1t: 'A checklist made for you', s1b: "Built from your local climate and the season each size will be worn in. You can tweak everything: quantities, items and style.",
+    s2t: 'Snap the clothes', s2b: 'Take a photo and AI identifies type, size and colour. The piece joins the wardrobe and ticks the checklist.',
+    s3t: 'Calm day-to-day', s3b: 'Tap "Worn today" and the app knows what is clean, warns when you are running low and when a size is getting small.',
+    s4t: 'Gift list', s4b: 'Publish what is missing and share it on WhatsApp. Friends and family reserve gifts with no duplicates — no account needed.',
   },
   alerts: {
     low_stock: '{cat} ({size}): only {n} day(s) of clean stock',
@@ -84,7 +102,7 @@ const en: Dict = {
     laundry: 'I do laundry every', days: 'days', baby: 'Baby', plan: 'Plan', free: 'Free', pro: 'Ninho Baby Pro',
     proPitch: 'Unlimited AI photo scans, full stock alerts, multiple babies and export.', upgrade: 'Get Pro',
     proSoon: "Payments are coming soon — we've enabled a Pro trial for you.", export: 'Export data (JSON)', reset: 'Delete all data',
-    resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list goes to the cloud.',
+    resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', howItWorks: 'How the app works', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list goes to the cloud.',
   },
 }
 export default en

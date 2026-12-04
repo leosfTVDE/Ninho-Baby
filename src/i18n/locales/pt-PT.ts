@@ -10,12 +10,25 @@ const ptPT: Dict = {
     ...ptBR.onboarding, welcome: 'Bem-vindo ao Ninho Baby', intro: 'Em 1 minuto criamos um enxoval à medida do seu bebé, do clima da sua região e da época do nascimento.',
     babyName: 'Nome do bebé (ou alcunha)', born: 'O bebé já nasceu?', dueDate: 'Data prevista de parto',
     south: 'Sul (Brasil…)', north: 'Norte (Portugal, Europa…)',
+    stepName: 'Como se chama o bebé?', stepNameHint: 'Pode ser uma alcunha — dá para mudar depois.', stepDate: 'Quando chega o bebé?',
+    stepClimate: 'Onde vivem?', stepStyleHint: 'Pode mudar depois e ajustar artigo a artigo.',
   },
-  home: { ...ptBR.home, hello: 'Olá, família de {name}!', quickAdd: 'Fotografar peça' },
+  home: { ...ptBR.home, hello: 'Olá, família de {name}!', quickAdd: 'Fotografar peça', anyDay: 'Pode chegar a qualquer momento 💛' },
+  firstSteps: {
+    ...ptBR.firstSteps, enxoval: 'Reveja o enxoval e ajuste as quantidades', photo: 'Fotografe a primeira peça de roupa', gifts: 'Partilhe a lista de presentes',
+    install: 'Instale a app no ecrã principal', installIos: 'No iPhone: toque em Partilhar ⬆️ e depois em "Adicionar ao ecrã principal".',
+  },
+  tour: {
+    ...ptBR.tour, skip: 'Saltar', next: 'Seguinte',
+    s1t: 'O seu enxoval, à medida', s1b: 'A lista é feita a partir do clima onde vivem e da estação em que cada tamanho vai ser usado. Podem ajustar tudo: quantidades, artigos e estilo.',
+    s2t: 'Fotografe as roupas', s2b: 'Tire uma fotografia e a IA identifica tipo, tamanho e cor. A peça entra no roupeiro e marca o enxoval como adquirido.',
+    s3t: 'Dia a dia sem sustos', s3b: 'Toque em "Usou hoje" e a app sabe o que está limpo, avisa quando faltam peças e quando um tamanho está a ficar pequeno.',
+    s4t: 'Lista de presentes', s4b: 'Publique o que falta e envie pelo WhatsApp. Família e amigos reservam sem repetir presentes — sem precisar de conta.',
+  },
   explain: { ...ptBR.explain, sized: '{size}: usado no {season} ({thermal}), ~{n} {months}' },
   wardrobe: { ...ptBR.wardrobe, title: 'Roupeiro', empty: 'Ainda não há peças. Fotografe a primeira — identificamos tipo, cor e tamanho.', wore: 'Usou hoje', laundry: 'Na lavandaria', returnLaundry: 'Voltou da lavandaria' },
   color: { ...ptBR.color, brown: 'Castanho', mint: 'Verde-água', lightblue: 'Azul-claro' },
   gifts: { ...ptBR.gifts, whatsapp: 'Enviar por WhatsApp' },
-  settings: { ...ptBR.settings, title: 'Definições', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada vai para a nuvem.' },
+  settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada vai para a nuvem.' },
 }
 export default ptPT

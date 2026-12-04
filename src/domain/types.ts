@@ -53,6 +53,11 @@ export interface Settings {
   enxovalStyle?: EnxovalStyle
   plan: PlanId
   onboarded: boolean
+  /** "Como funciona" tour already shown. */
+  seenTour?: boolean
+  /** First-steps checklist on Home. */
+  enxovalVisited?: boolean
+  firstStepsDismissed?: boolean
   /** Owner secret for the published gift list (kept on device). */
   giftListSlug?: string
   giftListToken?: string
