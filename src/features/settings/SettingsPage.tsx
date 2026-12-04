@@ -11,6 +11,8 @@ import type { Baby, ClimateZone, Currency, Locale, Settings } from '../../domain
 
 type BIPEvent = Event & { prompt: () => Promise<void> }
 
+import { logout } from '../../lib/auth'
+
 export default function SettingsPage({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { t, locale } = useI18n()
   const [install, setInstall] = useState<BIPEvent | null>(null)
@@ -34,6 +36,15 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
   return (
     <div className="space-y-4">
       <PageHeader title={t('settings.title')} />
+
+      <Card className="flex items-center gap-3">
+        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-700 dark:bg-brand-700/30 dark:text-brand-100">{(localStorage.getItem('ninho.auth.email') ?? '?')[0].toUpperCase()}</div>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-stone-500">{t('auth.account')}</p>
+          <p className="truncate font-medium">{localStorage.getItem('ninho.auth.email')}</p>
+        </div>
+        <Button variant="secondary" onClick={() => { if (confirm(t('auth.logoutConfirm'))) logout() }}>{t('auth.logout')}</Button>
+      </Card>
 
       <Card className="space-y-4">
         <h2 className="font-semibold">{t('settings.baby')}</h2>

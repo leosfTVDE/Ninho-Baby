@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { I18nProvider, useI18n } from './i18n'
 import { saveSettings, useActiveBaby, useSettings } from './db/hooks'
@@ -6,6 +6,9 @@ import HowItWorks from './features/help/HowItWorks'
 import { IconGear, IconGift, IconHome, IconList, IconShirt } from './components/icons'
 import { cx } from './components/ui'
 import Onboarding from './features/onboarding/Onboarding'
+import Welcome from './features/onboarding/Welcome'
+import AuthScreen, { type AuthMode } from './features/auth/AuthScreen'
+import { useAuth } from './lib/auth'
 import Home from './features/home/Home'
 import EnxovalPage from './features/enxoval/EnxovalPage'
 import WardrobePage from './features/wardrobe/WardrobePage'
@@ -28,6 +31,8 @@ export default function App() {
   const settings = useSettings()
   const baby = useActiveBaby()
   const { pathname } = useLocation()
+  const auth = useAuth()
+  const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   useTheme(settings?.theme)
   useEffect(() => { if (settings) document.documentElement.lang = settings.locale }, [settings?.locale])
 
@@ -40,11 +45,22 @@ export default function App() {
     )
   }
 
-  if (!settings || baby === undefined) return <div className="grid min-h-screen place-items-center text-stone-400">…</div>
+  if (!settings || baby === undefined || auth.status === 'loading') return <div className="grid min-h-screen place-items-center text-stone-400">…</div>
 
   return (
     <I18nProvider locale={settings.locale}>
-      {!settings.onboarded || !baby ? (
+      {auth.status === 'recovery' ? (
+        <AuthScreen mode="newPassword" />
+      ) : auth.status === 'out' ? (
+        settings.onboarded && baby ? (
+          // People who used the app before accounts existed: their data stays on this phone.
+          <AuthScreen mode="signup" existing key="existing" />
+        ) : authMode ? (
+          <AuthScreen mode={authMode} onBack={() => setAuthMode(null)} key={authMode} />
+        ) : (
+          <Welcome settings={settings} onStart={() => setAuthMode('signup')} onLogin={() => setAuthMode('login')} />
+        )
+      ) : !settings.onboarded || !baby ? (
         <Onboarding settings={settings} />
       ) : (
         <Shell>

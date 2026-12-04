@@ -261,7 +261,7 @@ function EditItem({ item, owned, why, onClose, onOwned, settings }: { item: Enxo
           {t('enxoval.giftable')}
           <input type="checkbox" className="h-5 w-5 accent-brand-500" checked={d.giftable} onChange={(e) => setD({ ...d, giftable: e.target.checked })} />
         </label>
-        <Field label={t('enxoval.link')}><input className={inputCls} type="url" inputMode="url" value={d.url ?? ''} onChange={(e) => setD({ ...d, url: e.target.value || undefined })} placeholder="https://" /></Field>
+        <Field label={t('enxoval.link')} hint={t('enxoval.linkHint')}><input className={inputCls} type="url" inputMode="url" value={d.url ?? ''} onChange={(e) => setD({ ...d, url: e.target.value || undefined })} placeholder="https://" /></Field>
         <Field label={`${t('enxoval.price')} (${settings.currency})`}><input className={inputCls} type="number" inputMode="decimal" min={0} step="0.01" value={d.priceEstimate ?? ''} onChange={(e) => setD({ ...d, priceEstimate: e.target.value ? Number(e.target.value) : undefined })} /></Field>
         <div className="flex gap-2 pt-2">
           <Button variant="secondary" onClick={hideOrDelete} className="text-red-600">{item.source === 'custom' ? t('common.delete') : t('enxoval.hide')}</Button>
