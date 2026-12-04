@@ -78,3 +78,23 @@ netlify/functions/
 
 - Limite de IA é contado no aparelho (MVP). Antes de abrir ao público: rate limit por IP na Netlify e contagem por conta.
 - Modelo de visão configurável por `NINHO_VISION_MODEL` (padrão `claude-opus-5-5`). Para reduzir custo em escala, testar `claude-haiku-5-5`.
+
+## Custo da IA por foto (estimativa, dez/2026)
+
+Base: foto reduzida para 768 px (~600 tokens de imagem) + instruções ≈ **1.300 tokens de entrada**; resposta JSON + raciocínio curto ≈ **400 tokens de saída**.
+Câmbio aproximado: US$ 1 ≈ R$ 5,50 ≈ € 0,90 (verifique o câmbio do dia).
+
+| Modelo (`NINHO_VISION_MODEL`) | Preço (entrada/saída por 1M tokens) | Por foto | 300 fotos (1 enxoval) |
+|---|---|---|---|
+| `claude-opus-5-5` (padrão) | US$ 4 / US$ 20 | ~US$ 0,013 · R$ 0,07 · € 0,012 | ~US$ 3,90 · R$ 21 |
+| `claude-sonnet-5-5` | US$ 2 / US$ 10 | ~US$ 0,0066 · R$ 0,036 · € 0,006 | ~US$ 2,00 · R$ 11 |
+| `claude-haiku-5-5` | US$ 0,10 / US$ 0,50 | ~US$ 0,0003 · R$ 0,002 | ~US$ 0,10 · R$ 0,55 |
+
+O número real de cada foto é registrado nos logs da função `recognize` (`recognize_usage`). Pelo Netlify AI Gateway o preço é o mesmo
+do provedor, cobrado em créditos (US$ 1 = 180 créditos).
+
+## Produção
+
+- Site: https://ninho-baby.netlify.app (projeto `ninho-baby`, time leonardospinasse)
+- Produção pública; deploy previews protegidos por login do time Netlify.
+- Fase de validação: `MONETIZATION_ENABLED = false` em `src/domain/plans.ts` (tudo liberado).
