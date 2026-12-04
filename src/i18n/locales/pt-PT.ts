@@ -31,6 +31,9 @@ const ptPT: Dict = {
     subtitlePre: 'As roupas de bebé que já têm', preBirthTip: 'Cada fotografia entra no stock e marca o artigo no enxoval. Quando {name} nascer, aparece o botão "Usou hoje" para controlar o uso e a lavandaria.', inStock: 'Em stock' },
   color: { ...ptBR.color, brown: 'Castanho', mint: 'Verde-água', lightblue: 'Azul-claro' },
   gifts: { ...ptBR.gifts, whatsapp: 'Enviar por WhatsApp' },
+  public: { ...ptBR.public, step1: 'Escolha os presentes', cartTitle: 'O seu presente 🎁', nameHint: 'Para a família saber quem vai oferecer',
+    error: 'Não foi possível enviar agora. Verifique a ligação e tente novamente.', sentText: 'A família de {baby} já recebeu a sua escolha:',
+    partial: 'Enquanto escolhia, outra pessoa reservou parte destes artigos:' },
   settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada vai para a nuvem.' },
 }
 export default ptPT

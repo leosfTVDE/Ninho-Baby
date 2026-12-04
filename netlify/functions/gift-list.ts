@@ -6,6 +6,7 @@ import type { Config, Context } from '@netlify/functions'
  *  GET  /api/lists/:slug          → public snapshot + reservation COUNTS (names hidden: surprise!)
  *  GET  /api/lists/:slug?owner=1  → with Bearer token: reservations with names/messages
  *  PUT  /api/lists/:slug          → owner publishes snapshot (Bearer token; first PUT claims the slug)
+ *  POST /api/lists/:slug/checkout → guest sends a whole cart (several items) in one go.
  *  POST /api/lists/:slug/reserve  → guest reserves N units; each unit is an atomic
  *                                   `onlyIfNew` slot, so two guests can never take the same unit.
  */
@@ -83,6 +84,34 @@ export default async (req: Request, ctx: Context) => {
     }
     if (!taken) return Response.json({ error: 'already_reserved' }, { status: 409 })
     return Response.json({ ok: true, reservation: { itemId: item.id, name, qty: taken, message: slot.message, at: slot.at } })
+  }
+
+  // Cart checkout: one guest, several items, one message. Each unit is still an atomic slot.
+  if (req.method === 'POST' && action === 'checkout') {
+    const body = (await req.json().catch(() => null)) as { name?: string; message?: string; lines?: { itemId?: string; qty?: number }[] } | null
+    const name = body?.name?.trim().slice(0, 60)
+    const lines = Array.isArray(body?.lines) ? body.lines.slice(0, 100) : []
+    if (!name || !lines.length) return Response.json({ error: 'invalid' }, { status: 400 })
+    const list = (await s.get(`${slug}/list`, { type: 'json' })) as { items: { id: string; missing: number }[] } | null
+    if (!list) return Response.json({ error: 'not_found' }, { status: 404 })
+    const order = crypto.randomUUID()
+    const at = Date.now()
+    const message = body?.message?.slice(0, 280)
+    const results: { itemId: string; requested: number; taken: number }[] = []
+    for (const line of lines) {
+      const item = list.items.find((i) => i.id === line.itemId)
+      const qty = Math.max(1, Math.min(20, Math.floor(line.qty ?? 1)))
+      if (!item) { results.push({ itemId: String(line.itemId), requested: qty, taken: 0 }); continue }
+      const slot: Slot = { itemId: item.id, name, message, at, group: `${order}:${item.id}` }
+      let taken = 0
+      for (let i = 0; i < item.missing && taken < qty; i++) {
+        const r = await s.setJSON(`${slug}/res/${item.id}/${i}`, slot, { onlyIfNew: true })
+        if (r.modified) taken++
+      }
+      results.push({ itemId: item.id, requested: qty, taken })
+    }
+    if (!results.some((r) => r.taken > 0)) return Response.json({ error: 'already_reserved', results }, { status: 409 })
+    return Response.json({ ok: true, results })
   }
 
   return new Response('Method not allowed', { status: 405 })

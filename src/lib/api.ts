@@ -43,6 +43,14 @@ export async function reserveGift(slug: string, r: Omit<Reservation, 'at'>) {
   }))
 }
 
+export interface CheckoutResult { itemId: string; requested: number; taken: number }
+export async function checkoutGifts(slug: string, body: { name: string; message?: string; lines: { itemId: string; qty: number }[] }) {
+  const res = await fetch(`/api/lists/${slug}/checkout`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  const data = (await res.json().catch(() => ({}))) as { ok?: boolean; results?: CheckoutResult[] }
+  if (!res.ok && res.status !== 409) throw new Error(`checkout_${res.status}`)
+  return data.results ?? []
+}
+
 export async function fetchGiftListAsOwner(slug: string, token: string) {
   return json<{ list: PublicGiftList; reservations: Reservation[] }>(
     await fetch(`/api/lists/${slug}?owner=1`, { headers: { authorization: `Bearer ${token}` } }),
