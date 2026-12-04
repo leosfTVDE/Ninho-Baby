@@ -13,8 +13,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Ninho — enxoval do bebê',
-        short_name: 'Ninho',
+        name: 'Ninho Baby — enxoval do bebê',
+        short_name: 'Ninho Baby',
         description: 'Enxoval inteligente, guarda-roupa do bebê e lista de presentes compartilhada.',
         id: '/',
         start_url: '/',

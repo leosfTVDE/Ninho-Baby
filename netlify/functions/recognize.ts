@@ -71,11 +71,13 @@ export default async (req: Request) => {
         },
       ],
     })
+    // Custo real por foto: veja nos logs da função (Netlify → Logs → Functions → recognize)
+    console.log(JSON.stringify({ evt: 'recognize_usage', model: res.model, input_tokens: res.usage.input_tokens, output_tokens: res.usage.output_tokens }))
     if (res.stop_reason === 'refusal') return Response.json({ error: 'refused' }, { status: 422 })
     const text = res.content.find((b) => b.type === 'text')
     if (!text || text.type !== 'text') return Response.json({ error: 'empty' }, { status: 502 })
     const out = JSON.parse(text.text)
-    return Response.json({ ...out, categoryId: out.categoryId === 'other' ? 'body_short' : out.categoryId, rawCategory: out.categoryId })
+    return Response.json({ ...out, categoryId: out.categoryId === 'other' ? 'body_short' : out.categoryId, rawCategory: out.categoryId, usage: { model: res.model, input: res.usage.input_tokens, output: res.usage.output_tokens } })
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return Response.json({ error: 'rate_limited' }, { status: 429 })
     if (e instanceof Anthropic.APIError) return Response.json({ error: 'upstream', status: e.status }, { status: 502 })

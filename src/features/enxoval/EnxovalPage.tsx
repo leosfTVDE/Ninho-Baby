@@ -9,7 +9,7 @@ import { CATEGORY_BY_ID, categoryName, GROUP_ORDER } from '../../domain/catalog'
 import { generateEnxoval, ownedFor, progress } from '../../domain/enxoval'
 import { sizeIndex, sizeLabel } from '../../domain/sizes'
 import { babyRef } from '../../domain/stock'
-import { PLANS } from '../../domain/plans'
+import { entitlementsFor } from '../../domain/plans'
 import { uid } from '../../lib/id'
 import type { Baby, CategoryGroup, EnxovalItem, Settings } from '../../domain/types'
 
@@ -157,7 +157,7 @@ function AddCustom({ open, onClose, baby, count, settings }: { open: boolean; on
   const { t } = useI18n()
   const [label, setLabel] = useState('')
   const [qty, setQty] = useState(1)
-  const limit = PLANS[settings.plan].maxCustomItems
+  const limit = entitlementsFor(settings.plan).maxCustomItems
   async function add() {
     if (!label.trim() || count >= limit) return
     const now = Date.now()

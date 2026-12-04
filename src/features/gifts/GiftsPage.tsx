@@ -42,7 +42,7 @@ export default function GiftsPage({ baby, settings }: { baby: Baby; settings: Se
 
   async function share() {
     const text = `${t('gifts.shareText', { name: baby.name })}\n${url}`
-    if (navigator.share) await navigator.share({ title: 'Ninho', text, url }).catch(() => {})
+    if (navigator.share) await navigator.share({ title: 'Ninho Baby', text, url }).catch(() => {})
     else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1500) }
   }
 

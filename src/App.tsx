@@ -73,7 +73,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex min-h-screen max-w-5xl">
       <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col gap-1 p-5 md:flex">
-        <div className="mb-6 flex items-center gap-2 text-xl font-bold"><img src="/favicon.svg" alt="" className="h-8 w-8" /> Ninho</div>
+        <div className="mb-6 flex items-center gap-2 text-xl font-bold"><img src="/favicon.svg" alt="" className="h-8 w-8" /> Ninho Baby</div>
         {links.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium', isActive ? 'bg-brand-50 text-brand-700 dark:bg-stone-800 dark:text-brand-400' : 'text-stone-600 hover:bg-sand-100 dark:text-stone-400 dark:hover:bg-stone-900')}>
             <Icon /> {label}

@@ -7,7 +7,7 @@ const ptPT: Dict = {
   nav: { ...ptBR.nav, wardrobe: 'Roupeiro', settings: 'Definições' },
   common: { ...ptBR.common, save: 'Guardar', delete: 'Eliminar' },
   onboarding: {
-    ...ptBR.onboarding, welcome: 'Bem-vindo ao Ninho', intro: 'Em 1 minuto criamos um enxoval à medida do seu bebé, do clima da sua região e da época do nascimento.',
+    ...ptBR.onboarding, welcome: 'Bem-vindo ao Ninho Baby', intro: 'Em 1 minuto criamos um enxoval à medida do seu bebé, do clima da sua região e da época do nascimento.',
     babyName: 'Nome do bebé (ou alcunha)', born: 'O bebé já nasceu?', dueDate: 'Data prevista de parto',
     south: 'Sul (Brasil…)', north: 'Norte (Portugal, Europa…)',
   },

@@ -7,7 +7,7 @@ import { progress, seasonAt, thermalAt } from '../../domain/enxoval'
 import { babyRef, computeAlerts } from '../../domain/stock'
 import { ageInMonths, currentSize, sizeLabel } from '../../domain/sizes'
 import { categoryName } from '../../domain/catalog'
-import { PLANS } from '../../domain/plans'
+import { entitlementsFor } from '../../domain/plans'
 import type { Baby, Settings } from '../../domain/types'
 
 export default function Home({ baby, settings }: { baby: Baby; settings: Settings }) {
@@ -20,7 +20,7 @@ export default function Home({ baby, settings }: { baby: Baby; settings: Setting
   const days = Math.floor(age * 30.4375)
   const born = !!baby.birthDate || age >= 0
   let alerts = computeAlerts(baby, garments, settings.laundryEveryDays)
-  if (PLANS[settings.plan].stockAlerts === 'basic') alerts = alerts.slice(0, 3)
+  if (entitlementsFor(settings.plan).stockAlerts === 'basic') alerts = alerts.slice(0, 3)
   const birthDate = new Date(ref + 'T12:00:00')
   const season = seasonAt(birthDate, settings.hemisphere)
   const thermal = thermalAt(birthDate, settings.climate, settings.hemisphere)

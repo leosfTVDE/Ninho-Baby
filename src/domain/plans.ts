@@ -22,6 +22,14 @@ export const PLANS: Record<PlanId, Entitlements> = {
 
 export type Feature = keyof Entitlements
 
+/**
+ * Fase de validação: tudo liberado (inclusive IA) para todos.
+ * Quando a monetização for decidida, mude para true — limites e tela de planos voltam.
+ */
+export const MONETIZATION_ENABLED = false
+
+export const entitlementsFor = (plan: PlanId): Entitlements => (MONETIZATION_ENABLED ? PLANS[plan] : PLANS.pro)
+
 /** Price points to validate later with experiments (localized display). */
 export const PRICING = {
   BRL: { monthly: 12.9, yearly: 79.9 },

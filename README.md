@@ -1,4 +1,4 @@
-# Ninho 🪺 (`ninho.baby`)
+# Ninho Baby 🪺 (`ninho.baby`)
 
 PWA de enxoval inteligente, guarda-roupa do bebê com reconhecimento por foto e lista de presentes compartilhada.
 pt-BR · pt-PT · en. Arquitetura e roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

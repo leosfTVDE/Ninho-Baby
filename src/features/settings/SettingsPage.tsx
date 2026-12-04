@@ -3,7 +3,7 @@ import { useI18n } from '../../i18n'
 import { db } from '../../db/db'
 import { saveSettings, touch } from '../../db/hooks'
 import { Badge, Button, Card, Field, inputCls, PageHeader, Segmented, Stepper } from '../../components/ui'
-import { PLANS, PRICING } from '../../domain/plans'
+import { entitlementsFor, MONETIZATION_ENABLED, PRICING } from '../../domain/plans'
 import { money } from '../../lib/format'
 import type { Baby, ClimateZone, Currency, Locale, Settings } from '../../domain/types'
 
@@ -68,7 +68,7 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
         </div>
       </Card>
 
-      <Card className="space-y-3">
+      {MONETIZATION_ENABLED && <Card className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">{t('settings.plan')}</h2>
           <Badge tone={settings.plan === 'pro' ? 'sage' : 'neutral'}>{settings.plan === 'pro' ? t('settings.pro') : t('settings.free')}</Badge>
@@ -80,12 +80,12 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
             <Button className="w-full" onClick={() => { saveSettings({ plan: 'pro' }); alert(t('settings.proSoon')) }}>{t('settings.upgrade')}</Button>
           </>
         )}
-        <p className="text-xs text-stone-500">{t('settings.aiScans')}: {PLANS[settings.plan].aiScansPerMonth} {t('settings.perMonthLong')} · {PLANS[settings.plan].maxGarments === Infinity ? '∞' : PLANS[settings.plan].maxGarments} {t('common.pieces')}</p>
-      </Card>
+        <p className="text-xs text-stone-500">{t('settings.aiScans')}: {entitlementsFor(settings.plan).aiScansPerMonth} {t('settings.perMonthLong')} · {entitlementsFor(settings.plan).maxGarments === Infinity ? '∞' : entitlementsFor(settings.plan).maxGarments} {t('common.pieces')}</p>
+      </Card>}
 
       <Card className="space-y-2">
         {install && <Button variant="secondary" className="w-full" onClick={() => install.prompt()}>📲 {t('settings.install')}</Button>}
-        <Button variant="secondary" className="w-full" onClick={exportData} disabled={!PLANS[settings.plan].exportData}>{t('settings.export')} {!PLANS[settings.plan].exportData && '· Pro'}</Button>
+        <Button variant="secondary" className="w-full" onClick={exportData} disabled={!entitlementsFor(settings.plan).exportData}>{t('settings.export')}</Button>
         <Button variant="ghost" className="w-full text-red-600" onClick={async () => { if (confirm(t('settings.resetConfirm'))) { await db.delete(); location.href = '/' } }}>{t('settings.reset')}</Button>
         <p className="pt-2 text-center text-xs text-stone-500">{t('settings.privacy')}</p>
       </Card>

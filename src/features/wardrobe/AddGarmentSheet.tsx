@@ -7,7 +7,7 @@ import { IconCamera, IconSparkle } from '../../components/icons'
 import { CATALOG, CATEGORY_BY_ID } from '../../domain/catalog'
 import { currentSize, ageInMonths, parseSizeTag, SIZES, sizeLabel } from '../../domain/sizes'
 import { babyRef } from '../../domain/stock'
-import { PLANS } from '../../domain/plans'
+import { entitlementsFor, MONETIZATION_ENABLED } from '../../domain/plans'
 import { blobToBase64, COLOR_KEYS, dominantColor, nearestColorName, resizeImage } from '../../lib/image'
 import { recognizeGarment } from '../../lib/api'
 import { monthKey } from '../../lib/format'
@@ -34,7 +34,7 @@ export default function AddGarmentSheet({ open, onClose, baby, settings, garment
 }) {
   const { t, locale } = useI18n()
   const fileRef = useRef<HTMLInputElement>(null)
-  const ent = PLANS[settings.plan]
+  const ent = entitlementsFor(settings.plan)
   const scansUsed = settings.photoScansMonth === monthKey() ? settings.photoScansThisMonth : 0
   const scansLeft = Math.max(0, ent.aiScansPerMonth - scansUsed)
   const fresh = (): Draft => ({ categoryId: 'body_short', size: currentSize(ageInMonths(babyRef(baby))), qty: 1, condition: 'new' })
@@ -97,7 +97,7 @@ export default function AddGarmentSheet({ open, onClose, baby, settings, garment
         {status === 'ok' && <p className="text-sm text-sage-700 dark:text-sage-100">✨ {t('wardrobe.aiOk', { pct: Math.round((d.aiConfidence ?? 0) * 100) })}</p>}
         {status === 'failed' && <p className="text-sm text-amber-700 dark:text-amber-300">{scansLeft <= 0 ? t('wardrobe.limitReached') + ' ' : ''}{t('wardrobe.aiFailed')}</p>}
         {status === 'offline' && <p className="text-sm text-amber-700 dark:text-amber-300">{t('wardrobe.offlineHint')}</p>}
-        {status === 'idle' && <p className="text-xs text-stone-500">{t('wardrobe.scansLeft', { n: scansLeft })}</p>}
+        {status === 'idle' && MONETIZATION_ENABLED && <p className="text-xs text-stone-500">{t('wardrobe.scansLeft', { n: scansLeft })}</p>}
 
         <Field label={t('wardrobe.category')}>
           <div className="flex flex-wrap gap-2">
