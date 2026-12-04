@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { db } from '../../db/db'
 import { useI18n } from '../../i18n'
 import { Button, cx, inputCls, Segmented } from '../../components/ui'
-import { PregnancyIllustration } from '../../components/PregnancyIllustration'
+import { FetusArt } from '../../components/FetusArt'
 import { generateEnxoval } from '../../domain/enxoval'
 import { gestationAt } from '../../domain/pregnancy'
 import { uid } from '../../lib/id'
@@ -99,7 +99,7 @@ export default function Onboarding({ settings }: { settings: Settings }) {
             {showPreview && (
               <div className="animate-fade-up mt-6 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 p-3 pl-4 text-white">
                 <p className="font-display flex-1 text-lg leading-snug">{t('onboarding.preview', { w: g.weeks, m: g.month })}</p>
-                <PregnancyIllustration week={g.weeks} className="h-28 w-20 shrink-0" />
+                <FetusArt week={g.weeks} className="h-20 w-20 shrink-0 drop-shadow-md" />
               </div>
             )}
           </>

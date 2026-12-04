@@ -4,7 +4,6 @@ import { useI18n } from '../../i18n'
 import { useGarments, useItems } from '../../db/hooks'
 import { Badge, Card, Progress } from '../../components/ui'
 import { IconAlert, IconCamera, IconList } from '../../components/icons'
-import { PregnancyIllustration } from '../../components/PregnancyIllustration'
 import { progress, seasonAt, thermalAt } from '../../domain/enxoval'
 import { babyRef, computeAlerts } from '../../domain/stock'
 import { ageInMonths, currentSize, sizeLabel } from '../../domain/sizes'
@@ -98,7 +97,7 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
 
   return (
     <>
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 p-5 pr-2 text-white shadow-lg">
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 p-5 pr-3 text-white shadow-lg">
       <div className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 rounded-full bg-white/10" />
       <div className="relative flex items-stretch gap-1">
         <div className="min-w-0 flex-1 py-1">
@@ -113,7 +112,7 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
           </div>
         </div>
         <button onClick={() => setWeeksOpen(true)} className="shrink-0 self-center" aria-label={t('home.weekByWeek')}>
-          <PregnancyIllustration week={g.weeks} className="h-56 w-[7.5rem] drop-shadow-sm" />
+          <FetusArt week={g.weeks} className="animate-float h-36 w-36 drop-shadow-lg" />
         </button>
       </div>
 
@@ -132,7 +131,6 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
     </section>
 
     <button onClick={() => setWeeksOpen(true)} className="flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
-      <FetusArt week={g.weeks} className="h-24 w-24 shrink-0" />
       <span className="min-w-0">
         <span className="block text-xs font-semibold tracking-wide text-brand-600 uppercase dark:text-brand-400">{t('home.weeksRange', { a: stage.from, b: stage.to })}</span>
         <span className="font-display block text-lg leading-snug font-semibold">{stage.title[locale]}</span>
