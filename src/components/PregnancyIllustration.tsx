@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { fetusSvgInner } from './fetusArt'
+import { fetusImage } from './fetusArt'
 
 /**
  * Side profile of the mother with a round "window" into the womb.
@@ -13,7 +13,7 @@ export function PregnancyIllustration({ week, className }: { week: number; class
   const B = 4 + 38 * Math.pow(p, 1.15) // bump depth in px
 
   // Window into the womb: readable even in early weeks, grows with the bump.
-  const r = 17 + 0.4 * B
+  const r = 18 + 0.42 * B
   const cx = 92 + 0.55 * B
   const cy = 155
 
@@ -37,7 +37,7 @@ export function PregnancyIllustration({ week, className }: { week: number; class
       {/* womb window with the stage-accurate baby */}
       <circle cx={cx} cy={cy} r={r + 2.5} fill="#fde6da" opacity=".6" />
       <g className="animate-float">
-        <svg x={cx - r} y={cy - r} width={r * 2} height={r * 2} viewBox="0 0 120 120" dangerouslySetInnerHTML={{ __html: fetusSvgInner(w) }} />
+        <image href={fetusImage(w)} x={cx - r} y={cy - r} width={r * 2} height={r * 2} />
       </g>
     </svg>
   )
