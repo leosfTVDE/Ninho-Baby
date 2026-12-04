@@ -13,7 +13,8 @@ const ptPT: Dict = {
     stepName: 'Como se chama o bebé?', stepNameHint: 'Pode ser uma alcunha — dá para mudar depois.', stepDate: 'Quando chega o bebé?',
     stepClimate: 'Onde vivem?', stepStyleHint: 'Pode mudar depois e ajustar artigo a artigo.',
   },
-  home: { ...ptBR.home, hello: 'Olá, família de {name}!', quickAdd: 'Fotografar peça', anyDay: 'Pode chegar a qualquer momento 💛' },
+  home: { ...ptBR.home, hello: 'Olá, família de {name}!', quickAdd: 'Fotografar peça', anyDay: 'Pode chegar a qualquer momento 💛', youAreHere: 'estão aqui',
+    weekNote: 'Semanas contadas como nas consultas pré-natais (a partir da última menstruação). Cada gravidez tem o seu ritmo — fale sempre com o seu obstetra.' },
   firstSteps: {
     ...ptBR.firstSteps, enxoval: 'Reveja o enxoval e ajuste as quantidades', photo: 'Fotografe a primeira peça de roupa', gifts: 'Partilhe a lista de presentes',
     install: 'Instale a app no ecrã principal', installIos: 'No iPhone: toque em Partilhar ⬆️ e depois em "Adicionar ao ecrã principal".',

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
 import { useGarments, useItems } from '../../db/hooks'
@@ -9,7 +10,9 @@ import { babyRef, computeAlerts } from '../../domain/stock'
 import { ageInMonths, currentSize, sizeLabel } from '../../domain/sizes'
 import { categoryName } from '../../domain/catalog'
 import { entitlementsFor } from '../../domain/plans'
-import { gestationAt, sizeAtWeek } from '../../domain/pregnancy'
+import { gestationAt, sizeAtWeek, stageInfoAt } from '../../domain/pregnancy'
+import { FetusArt } from '../../components/FetusArt'
+import WeekByWeek from './WeekByWeek'
 import type { Baby, Settings } from '../../domain/types'
 import FirstSteps from './FirstSteps'
 
@@ -90,8 +93,11 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
   const thermal = thermalAt(due, settings.climate, settings.hemisphere)
   const nf = (n: number, d = 0) => n.toLocaleString(locale, { maximumFractionDigits: d })
   const weight = size.grams >= 1000 ? `${nf(size.grams / 1000, 1)} kg` : `${nf(Math.max(1, size.grams))} g`
+  const stage = stageInfoAt(g.weeks)
+  const [weeksOpen, setWeeksOpen] = useState(false)
 
   return (
+    <>
     <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 p-5 pr-2 text-white shadow-lg">
       <div className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 rounded-full bg-white/10" />
       <div className="relative flex items-stretch gap-1">
@@ -106,7 +112,9 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
             {g.weeks >= 8 && <p className="mt-0.5 text-xs opacity-90">{t('home.approx', { cm: nf(size.cm, size.cm < 10 ? 1 : 0), weight })}</p>}
           </div>
         </div>
-        <PregnancyIllustration week={g.weeks} className="h-56 w-[7.5rem] shrink-0 self-center drop-shadow-sm" />
+        <button onClick={() => setWeeksOpen(true)} className="shrink-0 self-center" aria-label={t('home.weekByWeek')}>
+          <PregnancyIllustration week={g.weeks} className="h-56 w-[7.5rem] drop-shadow-sm" />
+        </button>
       </div>
 
       <div className="relative mt-4 pr-3">
@@ -122,6 +130,18 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
         </p>
       </div>
     </section>
+
+    <button onClick={() => setWeeksOpen(true)} className="flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
+      <FetusArt week={g.weeks} className="h-24 w-24 shrink-0" />
+      <span className="min-w-0">
+        <span className="block text-xs font-semibold tracking-wide text-brand-600 uppercase dark:text-brand-400">{t('home.weeksRange', { a: stage.from, b: stage.to })}</span>
+        <span className="font-display block text-lg leading-snug font-semibold">{stage.title[locale]}</span>
+        <span className="mt-0.5 block text-sm leading-snug text-stone-600 dark:text-stone-400">{stage.text[locale]}</span>
+        <span className="mt-1.5 block text-sm font-semibold text-brand-600 dark:text-brand-400">{t('home.seeWeeks')}</span>
+      </span>
+    </button>
+    <WeekByWeek open={weeksOpen} onClose={() => setWeeksOpen(false)} week={g.weeks} />
+    </>
   )
 }
 

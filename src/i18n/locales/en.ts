@@ -27,6 +27,8 @@ const en: Dict = {
     pregMonth: 'Month {n} of pregnancy', pregWeeks: '{w} weeks and {d} day(s)', pregWeeksExact: '{w} weeks', trimester: 'Trimester {n}', tri: 'T{n}',
     daysLeft: '{n} days to go', anyDay: 'Could arrive any day now 💛', sizeOf: 'About the size of {fruit}', approx: '~{cm} cm · ~{weight}',
     howItWorks: 'How it works',
+    weekByWeek: 'Week by week', weeksRange: 'Weeks {a}–{b}', youAreHere: 'you are here', seeWeeks: 'See week by week ›',
+    weekNote: 'Weeks counted as in prenatal care (from the last period). Every pregnancy has its own pace — always talk to your doctor or midwife.',
   },
   firstSteps: {
     title: 'First steps', count: '{n} of {total}', hide: 'Hide',

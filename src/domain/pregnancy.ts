@@ -68,3 +68,87 @@ export function sizeAtWeek(week: number): SizeRef {
   for (const s of SIZE_BY_WEEK) if (s.week <= week) best = s
   return best
 }
+
+export interface StageInfo { id: string; from: number; to: number; title: L10n; text: L10n }
+
+/** What happens in each phase (gestational weeks, counted like the due date). */
+export const STAGE_INFO: StageInfo[] = [
+  {
+    id: 'zygote', from: 1, to: 2,
+    title: { 'pt-BR': 'Fecundação', 'pt-PT': 'Fecundação', en: 'Fertilisation' },
+    text: {
+      'pt-BR': 'Óvulo e espermatozoide se encontram: uma única célula com todo o DNA do bebê.',
+      'pt-PT': 'Óvulo e espermatozoide encontram-se: uma única célula com todo o ADN do bebé.',
+      en: 'Egg and sperm meet: a single cell carrying all of the baby’s DNA.',
+    },
+  },
+  {
+    id: 'blastocyst', from: 3, to: 4,
+    title: { 'pt-BR': 'Implantação', 'pt-PT': 'Implantação', en: 'Implantation' },
+    text: {
+      'pt-BR': 'As células se multiplicam sem parar e o embrião se aninha no útero.',
+      'pt-PT': 'As células multiplicam-se sem parar e o embrião aninha-se no útero.',
+      en: 'Cells keep dividing and the embryo nestles into the uterus.',
+    },
+  },
+  {
+    id: 'embryo', from: 5, to: 6,
+    title: { 'pt-BR': 'O coração começa a bater', 'pt-PT': 'O coração começa a bater', en: 'The heart starts beating' },
+    text: {
+      'pt-BR': 'Forma-se o tubo neural (futuro cérebro e coluna) e o coraçãozinho dá as primeiras batidas.',
+      'pt-PT': 'Forma-se o tubo neural (futuro cérebro e coluna) e o coraçãozinho dá as primeiras batidas.',
+      en: 'The neural tube (future brain and spine) forms and the tiny heart starts to beat.',
+    },
+  },
+  {
+    id: 'limbs', from: 7, to: 8,
+    title: { 'pt-BR': 'Bracinhos e perninhas', 'pt-PT': 'Bracinhos e perninhas', en: 'Arms and legs' },
+    text: {
+      'pt-BR': 'Braços e pernas surgem como pequenos remos; os dedinhos começam a se desenhar.',
+      'pt-PT': 'Braços e pernas surgem como pequenos remos; os dedinhos começam a desenhar-se.',
+      en: 'Arms and legs appear as tiny paddles; fingers and toes start to take shape.',
+    },
+  },
+  {
+    id: 'fetus', from: 9, to: 13,
+    title: { 'pt-BR': 'Agora é um feto', 'pt-PT': 'Agora é um feto', en: 'Now a fetus' },
+    text: {
+      'pt-BR': 'Os órgãos principais estão formados, os dedos se separam e o bebê já se mexe (você ainda não sente).',
+      'pt-PT': 'Os órgãos principais estão formados, os dedos separam-se e o bebé já se mexe (ainda não se sente).',
+      en: 'Major organs are formed, fingers separate and the baby already moves (you can’t feel it yet).',
+    },
+  },
+  {
+    id: 'growing', from: 14, to: 21,
+    title: { 'pt-BR': 'Caretas e primeiros chutes', 'pt-PT': 'Caretas e primeiros pontapés', en: 'Faces and first kicks' },
+    text: {
+      'pt-BR': 'Chupa o dedo, faz caretas e, por volta de 18–20 semanas, a mãe começa a sentir os movimentos.',
+      'pt-PT': 'Chucha no dedo, faz caretas e, por volta das 18–20 semanas, a mãe começa a sentir os movimentos.',
+      en: 'Sucks a thumb, pulls faces, and around 18–20 weeks mum starts to feel the movements.',
+    },
+  },
+  {
+    id: 'chubby', from: 22, to: 29,
+    title: { 'pt-BR': 'Ouve a sua voz', 'pt-PT': 'Ouve a sua voz', en: 'Hears your voice' },
+    text: {
+      'pt-BR': 'Reconhece sons e vozes, abre os olhos (~26–28 semanas) e começa a ganhar gordurinha.',
+      'pt-PT': 'Reconhece sons e vozes, abre os olhos (~26–28 semanas) e começa a ganhar gordurinha.',
+      en: 'Recognises sounds and voices, opens the eyes (~26–28 weeks) and starts gaining baby fat.',
+    },
+  },
+  {
+    id: 'headdown', from: 30, to: 40,
+    title: { 'pt-BR': 'Preparando para nascer', 'pt-PT': 'A preparar-se para nascer', en: 'Getting ready for birth' },
+    text: {
+      'pt-BR': 'Ganha peso rápido, os pulmões amadurecem e, em geral, vira de cabeça para baixo até ~36 semanas.',
+      'pt-PT': 'Ganha peso depressa, os pulmões amadurecem e, em geral, vira de cabeça para baixo até às ~36 semanas.',
+      en: 'Gains weight fast, the lungs mature and the baby usually turns head-down by ~36 weeks.',
+    },
+  },
+]
+
+export function stageInfoAt(week: number): StageInfo {
+  let s = STAGE_INFO[0]
+  for (const st of STAGE_INFO) if (st.from <= Math.max(1, week)) s = st
+  return s
+}

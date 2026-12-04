@@ -26,6 +26,8 @@ const ptBR = {
     pregMonth: '{n}º mês de gestação', pregWeeks: '{w} semanas e {d} dia(s)', pregWeeksExact: '{w} semanas', trimester: '{n}º trimestre', tri: '{n}º tri',
     daysLeft: 'faltam {n} dias', anyDay: 'Pode chegar a qualquer momento 💛', sizeOf: 'Do tamanho de {fruit}', approx: '~{cm} cm · ~{weight}',
     howItWorks: 'Como funciona',
+    weekByWeek: 'Semana a semana', weeksRange: 'Semanas {a}–{b}', youAreHere: 'vocês estão aqui', seeWeeks: 'Ver semana a semana ›',
+    weekNote: 'Semanas contadas como no pré-natal (a partir da última menstruação). Cada gestação tem seu ritmo — converse sempre com seu obstetra.',
   },
   firstSteps: {
     title: 'Primeiros passos', count: '{n} de {total}', hide: 'Ocultar',
