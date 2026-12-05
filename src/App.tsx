@@ -7,6 +7,7 @@ import { IconGear, IconGift, IconHome, IconList, IconShirt } from './components/
 import { cx } from './components/ui'
 import Onboarding from './features/onboarding/Onboarding'
 import Welcome from './features/onboarding/Welcome'
+import { PullToRefresh } from './components/PullToRefresh'
 import AuthScreen, { type AuthMode } from './features/auth/AuthScreen'
 import { useAuth } from './lib/auth'
 import Home from './features/home/Home'
@@ -104,6 +105,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           </NavLink>
         ))}
       </aside>
+      <PullToRefresh />
       <main className="safe-top w-full min-w-0 px-4 pb-28 pt-6 md:px-8 md:pb-10">{children}</main>
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sand-200 bg-sand-50/95 backdrop-blur md:hidden dark:border-stone-800 dark:bg-stone-950/95">
         {links.map(({ to, label, Icon }) => (

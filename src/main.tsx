@@ -5,6 +5,9 @@ import App from './App'
 import '@fontsource-variable/fraunces/wght.css'
 import '@fontsource-variable/fraunces/wght-italic.css'
 import './index.css'
+import { startUpdates } from './lib/update'
+
+startUpdates()
 
 // Home-screen icon saved from a family link but opened at "/" (older iPhones): go back to that baby's page.
 {
