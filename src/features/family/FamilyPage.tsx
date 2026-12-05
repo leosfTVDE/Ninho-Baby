@@ -1,3 +1,4 @@
+import { HelpButton } from '../../components/HelpButton'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
@@ -28,7 +29,7 @@ export default function FamilyPage({ baby, settings }: { baby: Baby; settings: S
       </button>
 
       <Card className="space-y-2">
-        <h2 className="font-semibold">{f('modeTitle')}</h2>
+        <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{f('modeTitle')}</h2><HelpButton topic="familyMode" locale={locale} /></div>
         {([['both', 'modeBoth', 'modeBothHint'], ['whatsapp', 'modeWa', 'modeWaHint'], ['link', 'modeLink', 'modeLinkHint']] as [FamilyMode, FKey, FKey][]).map(([m, t, h]) => (
           <button key={m} onClick={() => save({ mode: m })} className={cx('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ring-2', p.mode === m ? 'bg-sage-50 ring-sage-500 dark:bg-sage-700/20' : 'ring-sand-200 dark:ring-stone-700')}>
             <span className={cx('grid h-5 w-5 shrink-0 place-items-center rounded-full ring-2', p.mode === m ? 'ring-sage-600' : 'ring-stone-300')}>{p.mode === m && <span className="h-2.5 w-2.5 rounded-full bg-sage-600" />}</span>
@@ -78,7 +79,7 @@ function MessageCard({ baby, p, save }: { baby: Baby; p: FamilyPrefs; save: (x: 
 
   return (
     <Card className="space-y-3">
-      <h2 className="font-semibold">{f('msgTitle')}</h2>
+      <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{f('msgTitle')}</h2><HelpButton topic="familyMessage" locale={locale} /></div>
       <div>
         <p className="mb-1.5 text-sm font-medium">{f('tone')}</p>
         <div className="flex flex-wrap gap-2">
@@ -148,7 +149,7 @@ function LinksCard({ baby, settings, p, save }: { baby: Baby; settings: Settings
   return (
     <Card className="space-y-3">
       <div>
-        <h2 className="font-semibold">{f('linksTitle')}</h2>
+        <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{f('linksTitle')}</h2><HelpButton topic="familyLinks" locale={locale} /></div>
         <p className="text-sm text-stone-500">{f('linksHint')}</p>
       </div>
       {offline && <p className="rounded-xl bg-amber-50 p-2.5 text-xs text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">{f('offline')}</p>}
@@ -250,7 +251,7 @@ function DatesCard({ p, save }: { p: FamilyPrefs; save: (x: Partial<FamilyPrefs>
   const b = p.builtins
   return (
     <Card className="space-y-3">
-      <h2 className="font-semibold">{f('datesTitle')}</h2>
+      <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{f('datesTitle')}</h2><HelpButton topic="familyDates" locale={locale} /></div>
       <p className="text-sm font-medium text-stone-500">{f('builtIn')}</p>
       <Toggle on={b.birth} onChange={(v) => save({ builtins: { ...b, birth: v } })} label={f('bBirth')} />
       <Toggle on={b.months} onChange={(v) => save({ builtins: { ...b, months: v } })} label={f('bMonths')} />

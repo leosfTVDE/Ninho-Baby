@@ -1,3 +1,4 @@
+import { HelpButton } from '../../components/HelpButton'
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n'
 import { saveSettings, useGarments, useItems } from '../../db/hooks'
@@ -11,7 +12,7 @@ import type { Baby, Reservation, Settings } from '../../domain/types'
 const MSG_KEY = 'ninho.giftMessage'
 
 export default function GiftsPage({ baby, settings }: { baby: Baby; settings: Settings }) {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const items = useItems(baby.id)
   const garments = useGarments(baby.id)
   const [message, setMessage] = useState(() => localStorage.getItem(MSG_KEY) ?? '')
@@ -51,7 +52,7 @@ export default function GiftsPage({ baby, settings }: { baby: Baby; settings: Se
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('gifts.title')} subtitle={t('gifts.subtitle')} />
+      <PageHeader help={<HelpButton topic="gifts" locale={locale} />} title={t('gifts.title')} subtitle={t('gifts.subtitle')} />
       <Card className="space-y-4">
         <p className="text-sm text-stone-600 dark:text-stone-400">{t('gifts.intro')}</p>
         <Field label={t('gifts.message')}>

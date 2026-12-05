@@ -103,11 +103,11 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   )
 }
 
-export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
+export function PageHeader({ title, subtitle, action, help }: { title: string; subtitle?: string; action?: ReactNode; help?: ReactNode }) {
   return (
     <header className="mb-5 flex items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+        <div className="flex flex-wrap items-center gap-2"><h1 className="text-2xl font-bold tracking-tight">{title}</h1>{help}</div>
         {subtitle && <p className="text-sm text-stone-500 dark:text-stone-400">{subtitle}</p>}
       </div>
       {action}

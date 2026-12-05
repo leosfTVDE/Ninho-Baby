@@ -1,3 +1,4 @@
+import { HelpButton } from '../../components/HelpButton'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useI18n, type TKey } from '../../i18n'
@@ -116,7 +117,7 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
 
   return (
     <div>
-      <PageHeader title={t('enxoval.title')} subtitle={t('enxoval.subtitle')} action={<Button variant="secondary" onClick={() => setAdding(true)} aria-label={t('enxoval.addCustom')}><IconPlus width={18} /></Button>} />
+      <PageHeader help={<HelpButton topic="enxoval" locale={locale} />} title={t('enxoval.title')} subtitle={t('enxoval.subtitle')} action={<Button variant="secondary" onClick={() => setAdding(true)} aria-label={t('enxoval.addCustom')}><IconPlus width={18} /></Button>} />
 
       <Card className="mb-4 space-y-3">
         <div>

@@ -1,3 +1,4 @@
+import { HelpButton } from '../../components/HelpButton'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useI18n } from '../../i18n'
@@ -36,7 +37,7 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
 
   return (
     <div className="space-y-4">
-      <PageHeader title={t('settings.title')} />
+      <PageHeader help={<HelpButton topic="settings" locale={locale} />} title={t('settings.title')} />
 
       <Card className="flex items-center gap-3">
         <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand-100 text-lg font-bold text-brand-700 dark:bg-brand-700/30 dark:text-brand-100">{(localStorage.getItem('ninho.auth.email') ?? '?')[0].toUpperCase()}</div>

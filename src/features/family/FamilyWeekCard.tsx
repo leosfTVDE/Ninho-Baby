@@ -1,3 +1,4 @@
+import { HelpButton } from '../../components/HelpButton'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
@@ -48,6 +49,7 @@ export default function FamilyWeekCard({ baby, settings }: { baby: Baby; setting
           <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase dark:text-brand-400">{ft(locale, 'cardTitle')}</p>
           <p className="font-display text-lg leading-snug font-semibold">{title}</p>
         </div>
+        <HelpButton topic="familyCard" locale={locale} compact className="ml-auto self-start" />
       </div>
       <p className="mt-3 rounded-xl bg-[#dcf8c6] p-3 text-sm leading-snug text-stone-800 dark:bg-sage-700/30 dark:text-stone-100">{text}</p>
       <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">

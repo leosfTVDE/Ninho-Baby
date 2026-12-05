@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { fetusImage } from '../../components/fetusArt'
 import { cx } from '../../components/ui'
+import { HelpButton } from '../../components/HelpButton'
 import { monthsBetween, monthsLabel, newsAt, type FamilySnapshot } from '../../domain/family'
 import { gestationAt, sizeAtWeek } from '../../domain/pregnancy'
 import type { Locale } from '../../domain/types'
@@ -58,7 +59,7 @@ function View({ s }: { s: FamilySnapshot }) {
 
   return (
     <div className="mx-auto min-h-screen max-w-md bg-sand-50 px-4 pb-10 pt-6 text-stone-800 dark:bg-stone-950 dark:text-stone-100">
-      <p className="text-center text-sm font-semibold text-brand-600 dark:text-brand-400">{s.emoji} {s.linkName}</p>
+      <div className="flex items-center justify-center gap-2"><p className="text-sm font-semibold text-brand-600 dark:text-brand-400">{s.emoji} {s.linkName}</p><HelpButton topic="publicFamily" locale={loc} /></div>
       <h1 className="mt-1 text-center font-display text-3xl font-semibold">{f('pubOf', { nome: s.babyName })}</h1>
 
       <section className="mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-400 via-brand-500 to-brand-700 p-6 text-center text-white shadow-lg">

@@ -1,3 +1,4 @@
+import { HelpButton } from '../../components/HelpButton'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useI18n } from '../../i18n'
@@ -46,7 +47,7 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
 
   return (
     <div>
-      <PageHeader title={t('wardrobe.title')} subtitle={born ? t('wardrobe.subtitle') : t('wardrobe.subtitlePre')} />
+      <PageHeader help={<HelpButton topic="wardrobe" locale={locale} />} title={t('wardrobe.title')} subtitle={born ? t('wardrobe.subtitle') : t('wardrobe.subtitlePre')} />
       <div className="mb-4 grid grid-cols-2 gap-2">
         <Button onClick={() => setParams({ add: '1' })}><IconCamera width={18} /> {t('wardrobe.addPhoto')}</Button>
         <Button variant="secondary" onClick={() => setParams({ add: 'manual' })}><IconPlus width={18} /> {t('wardrobe.addManual')}</Button>
