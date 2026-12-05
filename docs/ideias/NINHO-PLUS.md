@@ -1,5 +1,7 @@
 # Ninho+ — ideias guardadas (não aplicado)
 
+> **Status (05/12/2026):** "Família que acompanha" (cartão semanal pro WhatsApp, links da família com aviso semanal, tons de mensagem, datas especiais) **já está no ar** — Ajustes → Família que acompanha.
+
 ## 1. Família que acompanha ⭐ (aprovada pelo dono para o Ninho+)
 ![Família que acompanha](familia-que-acompanha.png)
 
