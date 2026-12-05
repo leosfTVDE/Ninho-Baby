@@ -41,3 +41,12 @@ Configuração ![](familia-4-configuracao.png):
 - **Mensagem editável** com tons prontos (neutro, com fé, divertido, só o meu), variáveis {semana} {fruta} {novidade} {faltam} e "algo diferente só esta semana".
 - **Datas especiais** prontas (nascimento, mesversários, faltam 30/7 dias) + criadas pela mãe (batizado, chá de bebê, ultrassom, promessa…), cada uma com mensagem própria.
 - Controle do que a família vê (feto, tamanho, lista de presentes) e botão para desativar o link.
+
+## Marketing: "A família longe, perto da gestação"
+
+Público: brasileiros que vivem fora (Portugal é o maior grupo na Europa), com avós, tios e amigos no Brasil, e também famílias que moram em cidades diferentes.
+- Mensagem: "Vocês estão longe, mas a vovó acompanha cada semana."
+- Conteúdo: histórias reais de casais imigrantes (começar pelo nosso), vídeo da vovó recebendo o aviso, a reação ao "Nasceu!".
+- Onde divulgar: grupos e páginas de brasileiros em Portugal/Europa/EUA, consulados, comunidades de imigrantes e influenciadoras brasileiras que moram fora.
+- Crescimento natural: cada mãe convida de 4 a 8 familiares, que veem a marca "Ninho Baby" toda semana (amigas grávidas viram usuárias).
+- Detalhes: fuso horário do aviso por familiar, idioma por familiar (pt-BR/pt-PT/en).
