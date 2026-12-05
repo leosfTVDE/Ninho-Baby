@@ -54,6 +54,6 @@ const ptPT: Dict = {
   public: { ...ptBR.public, step1: 'Escolha os presentes', cartTitle: 'O seu presente 🎁', nameHint: 'Para a família saber quem vai oferecer',
     error: 'Não foi possível enviar agora. Verifique a ligação e tente novamente.', sentText: 'A família de {baby} já recebeu a sua escolha:',
     partial: 'Enquanto escolhia, outra pessoa reservou parte destes artigos:' },
-  settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada vai para a nuvem.' },
+  settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada e as ligações da família (nome e semana do bebé) vão para a nuvem.' },
 }
 export default ptPT

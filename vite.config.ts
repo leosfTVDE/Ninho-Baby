@@ -36,15 +36,21 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+        globIgnores: ['sobre/**', 'push-sw.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/sobre/],
-        globIgnores: ['sobre/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/api/lists/'),
             handler: 'NetworkFirst',
             options: { cacheName: 'gift-lists', networkTimeoutSeconds: 4 },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/api/family/') && !url.pathname.endsWith('/manifest'),
+            handler: 'NetworkFirst',
+            options: { cacheName: 'family-links', networkTimeoutSeconds: 4 },
           },
         ],
       },

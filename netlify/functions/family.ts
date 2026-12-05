@@ -1,0 +1,133 @@
+import type { Config, Context } from '@netlify/functions'
+import { eventsOn, lt, type FamilySnapshot } from '../../src/domain/family'
+import { fetusImage } from '../../src/components/fetusArt'
+import { gestationAt } from '../../src/domain/pregnancy'
+import { familyStore, localNow, sendPush, sha256, type StoredSub } from '../lib/push'
+
+/**
+ * "Acompanhe o bebê" family links.
+ *  GET    /api/family/:slug                → public snapshot (404 unknown, 410 disabled)
+ *  GET    /api/family/:slug?owner=1        → + subscriber count (Bearer owner token)
+ *  PUT    /api/family/:slug                → owner publishes snapshot (first PUT claims the slug)
+ *  DELETE /api/family/:slug                → owner disables the link
+ *  POST   /api/family/:slug/subscribe      → relative opts in to weekly notices { subscription, tz }
+ *  POST   /api/family/:slug/unsubscribe    → { endpoint }
+ *  GET    /api/family/:slug/manifest       → per-link web manifest (home-screen icon opens this page)
+ *  GET    /api/family/key                  → VAPID public key
+ */
+const SLUG = /^[a-z0-9]{8,32}$/
+const bearer = (req: Request) => req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
+const noStore = { 'cache-control': 'no-store' }
+
+async function subsOf(slug: string) {
+  const s = familyStore()
+  const { blobs } = await s.list({ prefix: `subs/${slug}/` })
+  return blobs.map((b) => b.key)
+}
+
+async function isOwner(slug: string, req: Request) {
+  const hash = await familyStore().get(`owner/${slug}`, { type: 'text' })
+  return !!hash && hash === (await sha256(bearer(req)))
+}
+
+export default async (req: Request, ctx: Context) => {
+  const { slug, action } = ctx.params as { slug: string; action?: string }
+  const s = familyStore()
+
+  if (slug === 'key' && req.method === 'GET') {
+    return Response.json({ key: process.env.VAPID_PUBLIC_KEY ?? null }, { headers: noStore })
+  }
+  if (!SLUG.test(slug)) return Response.json({ error: 'bad_slug' }, { status: 400 })
+
+  if (req.method === 'GET' && action === 'manifest') {
+    const snap = (await s.get(`snap/${slug}`, { type: 'json' })) as FamilySnapshot | null
+    const name = snap ? `${snap.babyName} · Ninho Baby` : 'Ninho Baby'
+    return Response.json({
+      id: `/f/${slug}`, name, short_name: snap?.babyName ?? 'Ninho Baby', start_url: `/f/${slug}`, scope: `/f/${slug}`,
+      display: 'standalone', background_color: '#fbf8f4', theme_color: '#e07a5f', lang: snap?.locale ?? 'pt-BR',
+      icons: [
+        { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    }, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=300' } })
+  }
+
+  if (req.method === 'GET' && !action) {
+    const snap = (await s.get(`snap/${slug}`, { type: 'json' })) as (FamilySnapshot & { disabled?: boolean }) | null
+    if (!snap) return Response.json({ error: 'not_found' }, { status: 404 })
+    if (snap.disabled) return Response.json({ error: 'disabled' }, { status: 410 })
+    const owner = new URL(req.url).searchParams.get('owner') && (await isOwner(slug, req))
+    return Response.json(owner ? { snap, subscribers: (await subsOf(slug)).length } : { snap }, { headers: noStore })
+  }
+
+  if (req.method === 'PUT' && !action) {
+    const token = bearer(req)
+    if (token.length < 24) return Response.json({ error: 'unauthorized' }, { status: 401 })
+    const hash = await sha256(token)
+    const claim = await s.set(`owner/${slug}`, hash, { onlyIfNew: true })
+    if (!claim.modified && (await s.get(`owner/${slug}`, { type: 'text' })) !== hash) return Response.json({ error: 'forbidden' }, { status: 403 })
+    const body = (await req.json().catch(() => null)) as FamilySnapshot | null
+    if (!body?.babyName || !/^\d{4}-\d{2}-\d{2}$/.test(body.dueDate ?? '') || !Array.isArray(body.dates) || body.dates.length > 100) {
+      return Response.json({ error: 'invalid' }, { status: 400 })
+    }
+    const prev = (await s.get(`snap/${slug}`, { type: 'json' })) as FamilySnapshot | null
+    const snap: FamilySnapshot = { ...body, slug, babyName: body.babyName.slice(0, 60), message: body.message?.slice(0, 500), updatedAt: Date.now() }
+    await s.setJSON(`snap/${slug}`, snap)
+
+    // Birth: tell everyone right away (once).
+    let notified = 0
+    if (snap.birthDate && !prev?.birthDate && snap.builtins.birth) {
+      const keys = await subsOf(slug)
+      await Promise.allSettled(keys.map(async (k) => {
+        const sub = (await s.get(k, { type: 'json' })) as StoredSub | null
+        if (!sub || sub.sent.includes('birth')) return
+        const ok = await sendPush(sub.sub, { title: lt('bornTitle', snap.locale, { nome: snap.babyName }), body: lt('bornBody', snap.locale), url: `/f/${slug}`, tag: `${slug}-birth` })
+        if (!ok) return s.delete(k)
+        notified++
+        await s.setJSON(k, { ...sub, sent: [...sub.sent, 'birth'] })
+      }))
+    }
+    return Response.json({ ok: true, notified })
+  }
+
+  if (req.method === 'DELETE' && !action) {
+    if (!(await isOwner(slug, req))) return Response.json({ error: 'forbidden' }, { status: 403 })
+    const snap = await s.get(`snap/${slug}`, { type: 'json' })
+    await s.setJSON(`snap/${slug}`, { ...(snap as object), disabled: true })
+    for (const k of await subsOf(slug)) await s.delete(k)
+    return Response.json({ ok: true })
+  }
+
+  if (req.method === 'POST' && action === 'subscribe') {
+    const snap = (await s.get(`snap/${slug}`, { type: 'json' })) as (FamilySnapshot & { disabled?: boolean }) | null
+    if (!snap || snap.disabled) return Response.json({ error: 'not_found' }, { status: 404 })
+    const body = (await req.json().catch(() => null)) as { subscription?: StoredSub['sub']; tz?: string } | null
+    const sub = body?.subscription
+    if (!sub?.endpoint || !/^https:\/\//.test(sub.endpoint) || !sub.keys?.p256dh || !sub.keys?.auth) return Response.json({ error: 'invalid' }, { status: 400 })
+    const tz = (body?.tz ?? 'UTC').slice(0, 64)
+    const key = `subs/${slug}/${(await sha256(sub.endpoint)).slice(0, 32)}`
+    const existing = (await s.get(key, { type: 'json' })) as StoredSub | null
+    // Don't re-send what the person can already see on the page today.
+    const { date } = localNow(tz)
+    const today = eventsOn(snap, date).map((e) => e.key)
+    const sent = [...new Set([...(existing?.sent ?? []), ...today, ...(snap.birthDate ? ['birth'] : [])])]
+    await s.setJSON(key, { sub, tz, since: existing?.since ?? Date.now(), sent } satisfies StoredSub)
+    if (!existing) {
+      const week = snap.birthDate ? 30 : gestationAt(snap.dueDate).weeks
+      await sendPush(sub, { title: lt('welcomeTitle', snap.locale), body: lt('welcomeBody', snap.locale, { nome: snap.babyName }), url: `/f/${slug}`, image: fetusImage(week), tag: `${slug}-welcome` })
+    }
+    return Response.json({ ok: true })
+  }
+
+  if (req.method === 'POST' && action === 'unsubscribe') {
+    const body = (await req.json().catch(() => null)) as { endpoint?: string } | null
+    if (!body?.endpoint) return Response.json({ error: 'invalid' }, { status: 400 })
+    await s.delete(`subs/${slug}/${(await sha256(body.endpoint)).slice(0, 32)}`)
+    return Response.json({ ok: true })
+  }
+
+  return new Response('Method not allowed', { status: 405 })
+}
+
+export const config: Config = { path: ['/api/family/:slug', '/api/family/:slug/:action'] }

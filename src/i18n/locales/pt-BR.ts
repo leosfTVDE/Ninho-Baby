@@ -150,7 +150,7 @@ const ptBR = {
     laundry: 'Lavo roupa a cada', days: 'dias', baby: 'Bebê', plan: 'Plano', free: 'Grátis', pro: 'Ninho Baby Pro',
     proPitch: 'IA ilimitada nas fotos, alertas completos de estoque, vários bebês e exportação.', upgrade: 'Quero o Pro',
     proSoon: 'Pagamentos chegam em breve — ativamos o Pro de teste para você.', export: 'Exportar dados (JSON)', reset: 'Apagar todos os dados',
-    resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', howItWorks: 'Como funciona o app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada vai para a nuvem.',
+    resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', howItWorks: 'Como funciona o app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada e os links da família (nome e semana do bebê) vão para a nuvem.',
   },
 }
 export default ptBR

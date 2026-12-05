@@ -17,6 +17,7 @@ import { FetusArt } from '../../components/FetusArt'
 import WeekByWeek from './WeekByWeek'
 import type { Baby, Settings } from '../../domain/types'
 import FirstSteps from './FirstSteps'
+import FamilyWeekCard from '../family/FamilyWeekCard'
 
 export default function Home({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { t, locale } = useI18n()
@@ -41,6 +42,8 @@ export default function Home({ baby, settings }: { baby: Baby; settings: Setting
       </div>
 
       {born ? <BornHero age={age} days={days} /> : <PregnancyHero baby={baby} settings={settings} />}
+
+      <FamilyWeekCard baby={baby} settings={settings} />
 
       <FirstSteps settings={settings} garmentsCount={garments.length} />
 

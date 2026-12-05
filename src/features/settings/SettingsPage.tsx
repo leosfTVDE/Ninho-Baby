@@ -7,6 +7,7 @@ import { recalcEnxoval } from '../../db/enxovalOps'
 import { Badge, Button, Card, Field, inputCls, PageHeader, Segmented, Stepper } from '../../components/ui'
 import { entitlementsFor, MONETIZATION_ENABLED, PRICING } from '../../domain/plans'
 import { money } from '../../lib/format'
+import { ft } from '../family/strings'
 import type { Baby, ClimateZone, Currency, Locale, Settings } from '../../domain/types'
 
 type BIPEvent = Event & { prompt: () => Promise<void> }
@@ -45,6 +46,12 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
         </div>
         <Button variant="secondary" onClick={() => { if (confirm(t('auth.logoutConfirm'))) logout() }}>{t('auth.logout')}</Button>
       </Card>
+
+      <Link to="/familia" className="flex items-center gap-3 rounded-2xl bg-sage-50 p-4 ring-1 ring-sage-200 dark:bg-sage-700/20 dark:ring-sage-700">
+        <span className="text-2xl">👨‍👩‍👧</span>
+        <span className="min-w-0 flex-1"><span className="block font-semibold">{ft(settings.locale, 'settingsCard')}</span><span className="block text-xs text-stone-500">{ft(settings.locale, 'settingsCardHint')}</span></span>
+        <span className="text-stone-400">›</span>
+      </Link>
 
       <Card className="space-y-4">
         <h2 className="font-semibold">{t('settings.baby')}</h2>

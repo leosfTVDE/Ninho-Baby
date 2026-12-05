@@ -148,7 +148,7 @@ const en: Dict = {
     laundry: 'I do laundry every', days: 'days', baby: 'Baby', plan: 'Plan', free: 'Free', pro: 'Ninho Baby Pro',
     proPitch: 'Unlimited AI photo scans, full stock alerts, multiple babies and export.', upgrade: 'Get Pro',
     proSoon: "Payments are coming soon — we've enabled a Pro trial for you.", export: 'Export data (JSON)', reset: 'Delete all data',
-    resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', howItWorks: 'How the app works', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list goes to the cloud.',
+    resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', howItWorks: 'How the app works', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list and family links (baby’s name and week) go to the cloud.',
   },
 }
 export default en

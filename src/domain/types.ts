@@ -61,6 +61,8 @@ export interface Settings {
   /** Owner secret for the published gift list (kept on device). */
   giftListSlug?: string
   giftListToken?: string
+  /** "Família que acompanha" (WhatsApp card + family links). */
+  family?: import('./family').FamilyPrefs
   photoScansThisMonth: number
   photoScansMonth: string // YYYY-MM
 }

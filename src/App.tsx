@@ -14,6 +14,9 @@ import EnxovalPage from './features/enxoval/EnxovalPage'
 import WardrobePage from './features/wardrobe/WardrobePage'
 import GiftsPage from './features/gifts/GiftsPage'
 import PublicGiftList from './features/gifts/PublicGiftList'
+import PublicFamily from './features/family/PublicFamily'
+import FamilyPage from './features/family/FamilyPage'
+import { useFamilySync } from './features/family/sync'
 import SettingsPage from './features/settings/SettingsPage'
 import type { Settings } from './domain/types'
 
@@ -37,10 +40,11 @@ export default function App() {
   useEffect(() => { if (settings) document.documentElement.lang = settings.locale }, [settings?.locale])
 
   // Public gift list: no account, no onboarding, guest's own language.
-  if (pathname.startsWith('/l/')) {
+  if (pathname.startsWith('/l/') || pathname.startsWith('/f/')) {
     return (
       <Routes>
         <Route path="/l/:slug" element={<PublicGiftList />} />
+        <Route path="/f/:slug" element={<PublicFamily />} />
       </Routes>
     )
   }
@@ -70,9 +74,11 @@ export default function App() {
             <Route path="/guarda-roupa" element={<WardrobePage baby={baby} settings={settings} />} />
             <Route path="/presentes" element={<GiftsPage baby={baby} settings={settings} />} />
             <Route path="/ajustes" element={<SettingsPage baby={baby} settings={settings} />} />
+            <Route path="/familia" element={<FamilyPage baby={baby} settings={settings} />} />
             <Route path="*" element={<Home baby={baby} settings={settings} />} />
           </Routes>
           <TourGate settings={settings} />
+          <FamilySync baby={baby} settings={settings} />
         </Shell>
       )}
     </I18nProvider>
@@ -122,4 +128,10 @@ function TourGate({ settings }: { settings: Settings }) {
       }}
     />
   )
+}
+
+/** Keeps the family links' public snapshots up to date (logged-in only). */
+function FamilySync({ baby, settings }: { baby: import('./domain/types').Baby; settings: Settings }) {
+  useFamilySync(baby, settings)
+  return null
 }
