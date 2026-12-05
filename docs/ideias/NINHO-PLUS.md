@@ -53,6 +53,8 @@ Público: brasileiros que vivem fora (Portugal é o maior grupo na Europa), com 
 
 ## Vários links da família (sem limite de pessoas)
 
+![](familia-5-links.png)
+
 - Não há limite de pessoas: o link pode ser aberto por quantos familiares quiserem; o grupo comum do WhatsApp aceita até ~1.000 pessoas. (O limite de 8 era só do WhatsApp automático pago, descartado.)
 - Em **Ajustes → Família → Links**, a mãe cria vários links, cada um com nome e ícone: sugestões prontas **"Família da mãe"**, **"Família do pai"** e **"Amigos"**, e pode criar outros (ex.: "Igreja", "Trabalho").
 - Cada link tem: recado próprio, o que mostra (feto, tamanho, lista de presentes, datas especiais), idioma e fuso, contador de quantas pessoas ativaram o aviso, e botões **Enviar no WhatsApp**, **Copiar**, **Desativar/Gerar novo**.
