@@ -25,6 +25,8 @@ Adaptação para a stack real do Ninho (não use Firebase/Firestore):
 ## Estado atual (decidido pelo dono)
 - Gateway: **Stripe** (conta em Portugal). Foco inicial no Brasil: **Pix + cartão** em BRL;
   outras moedas (EUR/USD/GBP) com cartão. Kiwify/Cakto ficaram de fora.
+- Preço BR aprovado: **R$ 19,90/mês e R$ 99,90/ano** (dez/2026, com base em Gravidez+, Engravidei, amma, Papai).
+- Pix só pelo Stripe por enquanto. Se o volume de Pix crescer e houver CNPJ no Brasil, avaliar Asaas só para Pix (cartão segue no Stripe).
 - Assinatura **mensal e anual**, preços de `PRICING` (`src/domain/plans.ts`), criados na hora
   (`price_data`), sem cadastrar preço no painel.
 - Pix recorrente = **Pix Automático** (`payment_method_options.pix.mandate_options`,

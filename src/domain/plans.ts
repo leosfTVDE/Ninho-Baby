@@ -32,7 +32,7 @@ export const entitlementsFor = (plan: PlanId): Entitlements => (MONETIZATION_ENA
 
 /** Price points to validate later with experiments (localized display). */
 export const PRICING = {
-  BRL: { monthly: 12.9, yearly: 79.9 },
+  BRL: { monthly: 19.9, yearly: 99.9 },
   EUR: { monthly: 3.99, yearly: 24.99 },
   USD: { monthly: 4.99, yearly: 29.99 },
   GBP: { monthly: 3.99, yearly: 24.99 },
