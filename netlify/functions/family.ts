@@ -62,6 +62,14 @@ export default async (req: Request, ctx: Context) => {
       rec.sent = rec.birthDate ? [`m${Math.max(0, monthsSince(rec.birthDate, date))}`] : [`w${g.weeks}`]
     }
     await s.setJSON(key, rec)
+    if (!prev) {
+      const W = {
+        'pt-BR': ['Lembrete ativado ✓', 'No dia em que a semana de {nome} mudar, às 8h, avisamos vocês para enviar ou mudar a mensagem.'],
+        'pt-PT': ['Lembrete ativado ✓', 'No dia em que a semana de {nome} mudar, às 8h, avisamos-vos para enviar ou mudar a mensagem.'],
+        en: ['Reminder on ✓', 'On the day {nome}’s week changes, at 8am, we’ll remind you to send or change the message.'],
+      }[rec.locale]
+      await sendPush(rec.sub, { title: W[0], body: W[1].replace('{nome}', rec.babyName), url: '/familia#mensagem', tag: 'parent-welcome' })
+    }
     return Response.json({ ok: true })
   }
   if (!SLUG.test(slug)) return Response.json({ error: 'bad_slug' }, { status: 400 })
