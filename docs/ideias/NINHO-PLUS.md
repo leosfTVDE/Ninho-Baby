@@ -1,0 +1,30 @@
+# Ninho+ — ideias guardadas (não aplicado)
+
+## 1. Família que acompanha ⭐ (aprovada pelo dono para o Ninho+)
+![Família que acompanha](familia-que-acompanha.png)
+
+- O casal cadastra quem acompanha a gravidez: nome + WhatsApp (ou e-mail). Ex.: Vovó Lúcia, Vovô João, Vó Rosa, Tia Carol.
+- A cada **semana nova** (e em marcos: mês novo, trimestre, "Nasceu!"), cada pessoa recebe uma mensagem personalizada:
+  imagem da fase do bebê + tamanho comparado a uma fruta + o que mudou ("já abre os olhos, reconhece a voz da mamãe") + quantos dias faltam.
+- Botões na mensagem: **💌 Mandar carinho** (a resposta aparece no app dos pais) e **🎁 Ver presentes** (abre a lista).
+- Os pais veem "Carinhos da família", quem leu, e podem anexar uma foto da barriga na próxima mensagem.
+- Continua depois do nascimento ("Helena fez 3 meses!") — segura o cliente após o parto, ponto fraco do Enxovaly.
+- **Plano:** grátis = 1 pessoa; **Ninho+ = família ilimitada + fotos na mensagem**.
+- **Envio:** fase 1 grátis = app gera a mensagem com imagem e o casal envia com 1 toque pelo próprio WhatsApp / e-mail automático.
+  Fase 2 = WhatsApp Business API (automático, custo de centavos por mensagem).
+- Concorrência: BabyBloom, Pregnancy+, Cubtale deixam a família entrar no app; nenhum encontrado envia a semana para os avós pelo WhatsApp. Enxovaly não tem.
+
+## 2. Assinatura Ninho+ (proposta)
+![Telas de monetização](monetizacao-telas.png)
+
+- Grátis: enxoval, gestação, lista de presentes básica, 15 fotos com IA/mês.
+- Ninho+: sincronização com parceiro e avós, IA ilimitada, lista de presentes completa (presente em dinheiro), alertas de tamanho, cupons de parceiros, Família que acompanha ilimitada.
+- Preço: referência Enxovaly = R$ 34,90/mês ou R$ 99,90/ano, sem versão grátis (~US$ 8 mil MRR, nov/2026).
+  Sugestão: pagamento único "gravidez inteira" R$ 79,90–99,90 (€19,99–24,99) + mensal R$ 9,90 (€2,99), 7 dias grátis.
+
+## 3. Outras receitas e diferenciais
+- Afiliados no botão "Comprar" (3–8%).
+- Presente em dinheiro em cotas (Pix / MB Way), taxa ~3,5%.
+- Parcerias: lojas de bebê (destaque + desconto + kit da estação) e farmácias (mala da maternidade, clube das fraldas, amostras). Sempre identificadas como parceria.
+- Pós-nascimento: alertas de tamanho, brechó entre mães para revender roupinhas, orçamento do enxoval com alerta de promoção.
+- Diferenciais atuais: IA que reconhece a roupa pela foto, lista de presentes como carrinho, gestação semana a semana, PWA sem instalar, Portugal + Brasil, plano grátis real.
