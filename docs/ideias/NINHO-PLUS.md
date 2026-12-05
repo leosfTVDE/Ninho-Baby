@@ -28,3 +28,16 @@
 - Parcerias: lojas de bebê (destaque + desconto + kit da estação) e farmácias (mala da maternidade, clube das fraldas, amostras). Sempre identificadas como parceria.
 - Pós-nascimento: alertas de tamanho, brechó entre mães para revender roupinhas, orçamento do enxoval com alerta de promoção.
 - Diferenciais atuais: IA que reconhece a roupa pela foto, lista de presentes como carrinho, gestação semana a semana, PWA sem instalar, Portugal + Brasil, plano grátis real.
+
+## Família que acompanha — versão grátis (decidido em 05/12/2026)
+
+WhatsApp automático pela API **não** fica mais barato em grupo (a Meta cobra por pessoa do grupo, limite de 8 e exige conta oficial). Por isso, duas formas sem custo, configuráveis em **Ajustes → Família** (grupo, link ou os dois):
+
+1. **Botão "Enviar pra família"** — o app monta o card da semana (imagem do feto + fruta + novidade) e lembra a mãe; ela envia com 1 toque no grupo da família que já tem. ![](familia-1-botao-whatsapp.png)
+2. **Link "Acompanhe o bebê"** (`ninhobaby.app/f/<id>`) — página só leitura, com prévia no WhatsApp. O familiar toca em "Me avise toda semana" e recebe **notificação do celular** (web push), não do WhatsApp. No iPhone precisa "Adicionar à Tela de Início" uma vez (regra da Apple). ![](familia-2-link.png) ![](familia-3-como-recebe-link.png)
+
+Configuração ![](familia-4-configuracao.png):
+- Mostrar a **imagem do feto** da semana (já existe em `/public/fetus`).
+- **Mensagem editável** com tons prontos (neutro, com fé, divertido, só o meu), variáveis {semana} {fruta} {novidade} {faltam} e "algo diferente só esta semana".
+- **Datas especiais** prontas (nascimento, mesversários, faltam 30/7 dias) + criadas pela mãe (batizado, chá de bebê, ultrassom, promessa…), cada uma com mensagem própria.
+- Controle do que a família vê (feto, tamanho, lista de presentes) e botão para desativar o link.
