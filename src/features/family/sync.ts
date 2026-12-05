@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { defaultFamilyPrefs, type FamilyLink, type FamilyPrefs, type FamilySnapshot } from '../../domain/family'
 import { saveSettings } from '../../db/hooks'
-import { publishFamily } from '../../lib/familyApi'
+import { publishFamily, refreshParent } from '../../lib/familyApi'
 import type { Baby, Settings } from '../../domain/types'
 
 export const prefsOf = (s: Settings): FamilyPrefs => ({ ...defaultFamilyPrefs(), ...s.family })
@@ -50,7 +50,12 @@ export async function syncFamilyLinks(baby: Baby, settings: Settings) {
   return !failed
 }
 
+export const parentInfo = (baby: Baby, settings: Settings) => ({ babyName: baby.name, dueDate: baby.dueDate, birthDate: baby.birthDate, locale: settings.locale, mode: prefsOf(settings).mode })
+
 export function useFamilySync(baby: Baby | null | undefined, settings: Settings | undefined) {
+  useEffect(() => {
+    if (baby && settings) refreshParent(parentInfo(baby, settings)).catch(() => {})
+  }, [baby, settings])
   useEffect(() => {
     if (!baby || !settings?.family?.links.length) return
     const run = () => { syncFamilyLinks(baby, settings) }

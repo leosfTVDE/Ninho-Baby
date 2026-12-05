@@ -1,8 +1,8 @@
 import type { Config, Context } from '@netlify/functions'
-import { eventsOn, lt, type FamilySnapshot } from '../../src/domain/family'
+import { eventsOn, lt, monthsBetween as monthsSince, type FamilySnapshot } from '../../src/domain/family'
 import { fetusImage } from '../../src/domain/fetusStages'
 import { gestationAt } from '../../src/domain/pregnancy'
-import { familyStore, localNow, sendPush, sha256, type StoredSub } from '../lib/push'
+import { familyStore, localNow, sendPush, sha256, type ParentReminder, type StoredSub } from '../lib/push'
 
 /**
  * "Acompanhe o bebê" family links.
@@ -36,6 +36,33 @@ export default async (req: Request, ctx: Context) => {
 
   if (slug === 'key' && req.method === 'GET') {
     return Response.json({ key: process.env.VAPID_PUBLIC_KEY ?? null }, { headers: noStore })
+  }
+  // Parents' own reminder: /api/family/parent/subscribe | /api/family/parent/unsubscribe
+  if (slug === 'parent' && req.method === 'POST') {
+    const body = (await req.json().catch(() => null)) as (Partial<ParentReminder> & { subscription?: ParentReminder['sub']; endpoint?: string }) | null
+    const endpoint = body?.subscription?.endpoint ?? body?.endpoint
+    if (!endpoint || !/^https:\/\//.test(endpoint)) return Response.json({ error: 'invalid' }, { status: 400 })
+    const key = `parent/${(await sha256(endpoint)).slice(0, 32)}`
+    if (action === 'unsubscribe') { await s.delete(key); return Response.json({ ok: true }) }
+    if (action !== 'subscribe' || !body?.subscription) return Response.json({ error: 'invalid' }, { status: 400 })
+    const iso = /^\d{4}-\d{2}-\d{2}$/
+    if (!body.dueDate || !iso.test(body.dueDate) || (body.birthDate && !iso.test(body.birthDate))) return Response.json({ error: 'invalid' }, { status: 400 })
+    const prev = (await s.get(key, { type: 'json' })) as ParentReminder | null
+    const rec: ParentReminder = {
+      sub: body.subscription, tz: String(body.tz || 'UTC').slice(0, 64), babyName: String(body.babyName || '').slice(0, 60),
+      dueDate: body.dueDate, birthDate: body.birthDate || undefined,
+      locale: body.locale === 'en' || body.locale === 'pt-PT' ? body.locale : 'pt-BR',
+      mode: body.mode === 'whatsapp' || body.mode === 'link' ? body.mode : 'both',
+      since: prev?.since ?? Date.now(), sent: prev?.sent ?? [],
+    }
+    // Don't remind about the week that is already running when they turn it on.
+    if (!prev) {
+      const { date } = localNow(rec.tz)
+      const g = gestationAt(rec.dueDate, new Date(date + 'T12:00:00Z'))
+      rec.sent = rec.birthDate ? [`m${Math.max(0, monthsSince(rec.birthDate, date))}`] : [`w${g.weeks}`]
+    }
+    await s.setJSON(key, rec)
+    return Response.json({ ok: true })
   }
   if (!SLUG.test(slug)) return Response.json({ error: 'bad_slug' }, { status: 400 })
 

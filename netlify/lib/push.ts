@@ -27,7 +27,21 @@ export function vapidReady() {
   return true
 }
 
-export interface PushPayload { title: string; body: string; url: string; image?: string; tag?: string }
+export interface PushAction { action: string; title: string; url?: string }
+export interface PushPayload { title: string; body: string; url: string; image?: string; tag?: string; actions?: PushAction[] }
+
+/** The parents' own weekly reminder ("send or edit this week's message"). */
+export interface ParentReminder {
+  sub: webpush.PushSubscription
+  tz: string
+  babyName: string
+  dueDate: string
+  birthDate?: string
+  locale: 'pt-BR' | 'pt-PT' | 'en'
+  mode: 'both' | 'whatsapp' | 'link'
+  since: number
+  sent: string[]
+}
 
 /** Returns false when the subscription is gone (should be deleted). */
 export async function sendPush(sub: webpush.PushSubscription, p: PushPayload): Promise<boolean> {

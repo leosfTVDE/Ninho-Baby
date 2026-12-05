@@ -169,6 +169,29 @@ export const HELP = {
       app: ['With links, notifies at 9am in each person’s time zone.', 'With WhatsApp, has the card ready on Home every week.'],
     },
   },
+  familyReminder: {
+    'pt-BR': {
+      title: 'Lembrete para vocês',
+      how: 'Um aviso só para os pais, no dia em que a semana muda (ou no mesversário), às 8h: uma hora antes de a família receber o aviso dela.',
+      you: ['Ative "Me lembrar toda semana" e permita as notificações.', 'No Android e no computador, a notificação tem botões: "Enviar agora" abre o cartão para mandar no grupo e "Modificar" abre a mensagem para editar.', 'No iPhone não há botões: tocar na notificação abre direto a mensagem da semana, que também tem o botão de enviar.', 'Para ignorar, é só deslizar a notificação.'],
+      app: ['Calcula sozinho o dia em que cada semana começa.', 'Se você mudar a data do parto ou marcar o nascimento, o lembrete se ajusta.', 'Depois do nascimento, lembra nos mesversários.'],
+      tip: 'Mudou a mensagem antes das 9h? A família já recebe o texto novo.',
+    },
+    'pt-PT': {
+      title: 'Lembrete para vocês',
+      how: 'Um aviso só para os pais, no dia em que a semana muda (ou no mêsversário), às 8h: uma hora antes de a família receber o aviso dela.',
+      you: ['Ative "Lembrar-me todas as semanas" e permita as notificações.', 'No Android e no computador, a notificação tem botões: "Enviar agora" abre o cartão para enviar no grupo e "Modificar" abre a mensagem para editar.', 'No iPhone não há botões: tocar na notificação abre logo a mensagem da semana, que também tem o botão de enviar.', 'Para ignorar, basta deslizar a notificação.'],
+      app: ['Calcula sozinha o dia em que cada semana começa.', 'Se mudar a data do parto ou marcar o nascimento, o lembrete ajusta-se.', 'Depois do nascimento, lembra nos mêsversários.'],
+      tip: 'Mudou a mensagem antes das 9h? A família já recebe o texto novo.',
+    },
+    en: {
+      title: 'Reminder for you',
+      how: 'A notice just for the parents on the day the week changes (or the monthly birthday), at 8am: one hour before family gets theirs.',
+      you: ['Turn on "Remind me every week" and allow notifications.', 'On Android and computers the notice has buttons: "Send now" opens the card to post in the group and "Edit" opens the message.', 'On iPhone there are no buttons: tapping opens this week’s message, which also has a send button.', 'To ignore it, just swipe it away.'],
+      app: ['Works out the day each week starts.', 'If you change the due date or mark the birth, the reminder adjusts.', 'After birth, reminds you on monthly birthdays.'],
+      tip: 'Changed the message before 9am? Family gets the new text.',
+    },
+  },
   familyMessage: {
     'pt-BR': {
       title: 'Mensagem da semana',

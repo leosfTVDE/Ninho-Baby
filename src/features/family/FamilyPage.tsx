@@ -7,9 +7,10 @@ import { fetusImage } from '../../components/fetusArt'
 import { templateFor, weeklyText, weekVars, type FamilyLink, type FamilyMode, type FamilyPrefs, type FamilyTone, type SpecialDate } from '../../domain/family'
 import { gestationAt } from '../../domain/pregnancy'
 import { slug as makeSlug, uid } from '../../lib/id'
-import { disableFamily, fetchFamilyOwner } from '../../lib/familyApi'
+import { disableFamily, fetchFamilyOwner, isIOS, isStandalone, parentReminderOn, pushSupported, subscribeParent, unsubscribeParent } from '../../lib/familyApi'
+import { weekShare } from './FamilyWeekCard'
 import { ft, type FKey } from './strings'
-import { familyUrl, prefsOf, saveFamily, syncFamilyLinks } from './sync'
+import { familyUrl, parentInfo, prefsOf, saveFamily, syncFamilyLinks } from './sync'
 import type { Baby, Locale, Settings } from '../../domain/types'
 
 export default function FamilyPage({ baby, settings }: { baby: Baby; settings: Settings }) {
@@ -38,7 +39,8 @@ export default function FamilyPage({ baby, settings }: { baby: Baby; settings: S
         ))}
       </Card>
 
-      <MessageCard baby={baby} p={p} save={save} />
+      <ReminderCard baby={baby} settings={settings} />
+      <MessageCard baby={baby} settings={settings} p={p} save={save} />
       {p.mode !== 'whatsapp' && <LinksCard baby={baby} settings={settings} p={p} save={save} />}
       <DatesCard p={p} save={save} />
 
@@ -58,8 +60,44 @@ export default function FamilyPage({ baby, settings }: { baby: Baby; settings: S
   )
 }
 
-function MessageCard({ baby, p, save }: { baby: Baby; p: FamilyPrefs; save: (x: Partial<FamilyPrefs>) => void }) {
+function ReminderCard({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { locale } = useI18n()
+  const f = (k: FKey) => ft(locale, k)
+  const [on, setOn] = useState(parentReminderOn)
+  const [msg, setMsg] = useState<string | null>(null)
+  const needInstall = isIOS() && !isStandalone()
+  return (
+    <Card className="space-y-2">
+      <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{f('remTitle')}</h2><HelpButton topic="familyReminder" locale={locale} /></div>
+      <p className="text-sm text-stone-500">{f('remHint')}</p>
+      {needInstall || !pushSupported() ? (
+        <p className="rounded-xl bg-amber-50 p-2.5 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">{needInstall ? f('remIos') : f('notifyUnsupported')}</p>
+      ) : (
+        <Toggle on={on} label={on ? f('remOn') : f('remToggle')} onChange={async (v) => {
+          setMsg(null)
+          if (!v) { await unsubscribeParent(); setOn(false); return }
+          const r = await subscribeParent(parentInfo(baby, settings))
+          if (r === 'ok') setOn(true)
+          else setMsg(r === 'denied' ? f('notifyDenied') : f('notifyError'))
+        }} />
+      )}
+      {msg && <p className="text-xs text-red-600">{msg}</p>}
+    </Card>
+  )
+}
+
+function MessageCard({ baby, settings, p, save }: { baby: Baby; settings: Settings; p: FamilyPrefs; save: (x: Partial<FamilyPrefs>) => void }) {
+  const { locale } = useI18n()
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [flash, setFlash] = useState(false)
+  // Opened from the parents' reminder ("Modificar"): jump straight here.
+  useEffect(() => {
+    if (location.hash !== '#mensagem') return
+    setTimeout(() => cardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350)
+    setFlash(true); setTimeout(() => setFlash(false), 2500)
+    history.replaceState(null, '', location.pathname)
+  }, [])
+  const share = weekShare(baby, settings, locale)
   const f = (k: FKey, v?: Record<string, string | number>) => ft(locale, k, v)
   const ref = useRef<HTMLTextAreaElement>(null)
   const born = !!baby.birthDate
@@ -78,6 +116,7 @@ function MessageCard({ baby, p, save }: { baby: Baby; p: FamilyPrefs; save: (x: 
   }
 
   return (
+    <div ref={cardRef} id="mensagem" className={cx('scroll-mt-4 rounded-2xl transition-shadow', flash && 'ring-4 ring-brand-400')}>
     <Card className="space-y-3">
       <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{f('msgTitle')}</h2><HelpButton topic="familyMessage" locale={locale} /></div>
       <div>
@@ -113,7 +152,12 @@ function MessageCard({ baby, p, save }: { baby: Baby; p: FamilyPrefs; save: (x: 
           </div>
         </>
       )}
+      {p.mode !== 'link' && (
+        <Button className="w-full bg-[#25d366]! py-3 hover:bg-[#1ebe5b]! active:bg-[#1aa851]!" onClick={share.send}>{f('sendNow')}</Button>
+      )}
+      {p.mode !== 'link' && share.sent && <p className="text-center text-xs font-medium text-sage-700 dark:text-sage-100">{f('sent')}</p>}
     </Card>
+    </div>
   )
 }
 

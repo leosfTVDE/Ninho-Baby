@@ -38,6 +38,60 @@ function b64ToBytes(b64: string) {
 const subKey = (slug: string) => `ninho.family.sub.${slug}`
 export const isSubscribedHere = (slug: string) => localStorage.getItem(subKey(slug)) === '1'
 
+/** Asks permission and returns this device's push subscription (shared by family links and the parents' reminder). */
+async function pushSubscription(): Promise<PushSubscription> {
+  const { key } = await json<{ key: string | null }>(await fetch('/api/family/key'))
+  if (!key) throw new Error('no_vapid_key')
+  const reg = (await navigator.serviceWorker.getRegistration('/')) ?? (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
+  const ready = await Promise.race([navigator.serviceWorker.ready, new Promise<ServiceWorkerRegistration>((r) => setTimeout(() => r(reg), 8000))])
+  const appKey = b64ToBytes(key)
+  const sub = await ready.pushManager.getSubscription()
+  if (sub) return sub
+  try { return await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
+  catch { await new Promise((r) => setTimeout(r, 1500)); return ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
+}
+
+// ---- Parents' weekly reminder ----
+export interface ParentInfo { babyName: string; dueDate: string; birthDate?: string; locale: string; mode: string }
+const PARENT = 'ninho.parent.reminder'
+export const parentReminderOn = () => localStorage.getItem(PARENT) === '1'
+
+export async function subscribeParent(info: ParentInfo): Promise<'ok' | 'denied' | 'error'> {
+  if ((await Notification.requestPermission()) !== 'granted') return 'denied'
+  try {
+    const sub = await pushSubscription()
+    await json(await fetch('/api/family/parent/subscribe', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...info, subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    }))
+    localStorage.setItem(PARENT, '1')
+    localStorage.setItem(`${PARENT}.body`, JSON.stringify(info))
+    return 'ok'
+  } catch (e) {
+    fetch('/api/family/parent00/log', { method: 'POST', body: `parent: ${(e as Error)?.message} | standalone=${isStandalone()}` }).catch(() => {})
+    return 'error'
+  }
+}
+
+/** Keeps the server copy in sync when the baby's data changes (no prompt: only if already allowed). */
+export async function refreshParent(info: ParentInfo) {
+  if (!parentReminderOn() || Notification.permission !== 'granted') return
+  if (localStorage.getItem(`${PARENT}.body`) === JSON.stringify(info)) return
+  const sub = await pushSubscription()
+  await json(await fetch('/api/family/parent/subscribe', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...info, subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  }))
+  localStorage.setItem(`${PARENT}.body`, JSON.stringify(info))
+}
+
+export async function unsubscribeParent() {
+  localStorage.removeItem(PARENT); localStorage.removeItem(`${PARENT}.body`)
+  const reg = await navigator.serviceWorker.getRegistration('/')
+  const sub = await reg?.pushManager.getSubscription()
+  if (sub) await fetch('/api/family/parent/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {})
+}
+
 export async function subscribeFamily(slug: string): Promise<'ok' | 'denied' | 'error'> {
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') return 'denied'
