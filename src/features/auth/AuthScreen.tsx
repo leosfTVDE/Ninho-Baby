@@ -3,6 +3,7 @@ import { login, requestPasswordRecovery, signup, updateUser } from '@netlify/ide
 import { useI18n } from '../../i18n'
 import { Button, cx, inputCls } from '../../components/ui'
 import { authErrorKey } from '../../lib/auth'
+import { checkInviteCode } from '../../lib/invites'
 
 export type AuthMode = 'signup' | 'login' | 'forgot' | 'newPassword'
 
@@ -12,6 +13,7 @@ export default function AuthScreen({ mode: initial, onBack, existing }: { mode: 
   const [mode, setMode] = useState<AuthMode>(initial)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [invite, setInvite] = useState('')
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -27,7 +29,9 @@ export default function AuthScreen({ mode: initial, onBack, existing }: { mode: 
     setBusy(true)
     try {
       if (mode === 'signup') {
-        const u = await signup(email.trim(), password)
+        const code = invite.toUpperCase().replace(/[^A-Z0-9]/g, '')
+        if (!(await checkInviteCode(code))) { setError(t('auth.errInvite')); return }
+        const u = await signup(email.trim(), password, { invite: code })
         // Without autoconfirm the account waits for the e-mail link.
         if (!u.confirmedAt) setSent('confirm')
         else await login(email.trim(), password)
@@ -42,7 +46,8 @@ export default function AuthScreen({ mode: initial, onBack, existing }: { mode: 
         setTimeout(() => location.assign('/'), 1200)
       }
     } catch (err) {
-      setError(t(authErrorKey(err) as never))
+      const k = authErrorKey(err)
+      setError(t((mode === 'signup' && (k === 'auth.errGeneric' || k === 'auth.errInvalid') ? 'auth.errInvite' : k) as never))
     } finally {
       setBusy(false)
     }
@@ -76,6 +81,13 @@ export default function AuthScreen({ mode: initial, onBack, existing }: { mode: 
           <label className="block">
             <span className="text-sm font-medium text-stone-700 dark:text-stone-300">{t('auth.email')}</span>
             <input className={cx(inputCls, 'mt-1.5 py-3.5 text-base')} type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" autoFocus />
+          </label>
+        )}
+        {mode === 'signup' && (
+          <label className="mt-4 block">
+            <span className="text-sm font-medium text-stone-700 dark:text-stone-300">🎟️ {t('auth.invite')}</span>
+            <input className={cx(inputCls, 'mt-1.5 py-3.5 text-base tracking-widest uppercase placeholder:normal-case placeholder:tracking-normal')} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} required value={invite} onChange={(e) => setInvite(e.target.value)} placeholder={t('auth.invitePh')} />
+            <span className="mt-1.5 block text-xs text-stone-500">{t('auth.inviteHint')}</span>
           </label>
         )}
         {mode !== 'forgot' && (

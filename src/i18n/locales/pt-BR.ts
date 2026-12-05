@@ -7,7 +7,7 @@ const ptBR = {
     edit: 'Editar', optional: 'opcional', share: 'Compartilhar',
   },
   auth: {
-    signupTitle: 'Crie sua conta', signupHint: 'Só e-mail e senha. Leva 10 segundos.', signupCta: 'Criar conta', signupLink: 'Criar conta',
+    signupTitle: 'Crie sua conta', signupHint: 'Seu código de convite, e-mail e senha. Leva 10 segundos.', signupCta: 'Criar conta', signupLink: 'Criar conta',
     loginTitle: 'Que bom te ver de novo', loginHint: 'Entre com o e-mail e a senha da sua conta.', loginCta: 'Entrar', loginLink: 'Entrar',
     forgotTitle: 'Esqueceu a senha?', forgotHint: 'Digite seu e-mail e mandamos um link para criar uma nova.', forgotCta: 'Enviar link', forgot: 'Esqueci minha senha',
     newPwTitle: 'Crie uma nova senha', newPwHint: 'Depois disso você já entra no app.', newPwCta: 'Salvar nova senha', newPassword: 'Nova senha', updated: 'Senha alterada!',
@@ -20,6 +20,7 @@ const ptBR = {
     errExists: 'Este e-mail já tem conta. Toque em "Entrar".', errUnconfirmed: 'Falta confirmar o e-mail: toque no link que enviamos.',
     errInvalid: 'E-mail ou senha incorretos.', errShort: 'A senha precisa ter pelo menos 6 caracteres.', errClosed: 'Novos cadastros estão fechados no momento.',
     errMany: 'Muitas tentativas. Espere um pouco e tente de novo.', errOffline: 'Sem internet. Conecte-se para entrar.',
+    invite: 'Código de convite', invitePh: 'Ex.: NINHOAB3CD', inviteHint: 'O Ninho Baby está em fase de testes. Peça seu código no Instagram @ninhobaby.app.', errInvite: 'Código de convite inválido ou já usado. Confira e tente de novo.',
     errSetup: 'O login ainda não foi ativado neste site.', errGeneric: 'Não deu certo. Tente de novo.',
   },
   welcome: {
@@ -27,7 +28,7 @@ const ptBR = {
     subtitle: 'O enxoval sob medida, as roupinhas por foto e os presentes sem repetir — num só lugar.',
     week: 'Semana {n}', sizeOf: 'do tamanho de {fruit}', chip2: 'Body · RN · bege', chip2b: 'identificado pela foto', chip3: 'Reservado pela vovó',
     together: 'Organizem juntos,', together2: 'cada um no seu celular',
-    start: 'Começar agora — é grátis', google: 'Entrar com Google', email: 'Entrar com e-mail', invite: 'Recebi um convite',
+    start: 'Começar agora', beta: '🧪 Em fase de testes · acesso com código de convite', google: 'Entrar com Google', email: 'Entrar com e-mail', invite: 'Recebi um convite',
     soonTitle: 'Chegando em breve 💛',
     soonText: 'O login para sincronizar entre os celulares da família está quase pronto. Por enquanto, tudo fica salvo neste aparelho — e você não perde nada quando a conta chegar.',
     soonInvite: 'Em breve vocês vão poder entrar no mesmo ninho com um convite. Por enquanto, cada um pode montar o seu — e a lista de presentes já pode ser compartilhada pelo link.',

@@ -9,7 +9,7 @@ const en: Dict = {
     edit: 'Edit', optional: 'optional', share: 'Share',
   },
   auth: {
-    signupTitle: 'Create your account', signupHint: 'Just e-mail and password. Takes 10 seconds.', signupCta: 'Create account', signupLink: 'Create account',
+    signupTitle: 'Create your account', signupHint: 'Your invite code, e-mail and password. Takes 10 seconds.', signupCta: 'Create account', signupLink: 'Create account',
     loginTitle: 'Welcome back', loginHint: 'Sign in with your e-mail and password.', loginCta: 'Sign in', loginLink: 'Sign in',
     forgotTitle: 'Forgot your password?', forgotHint: 'Enter your e-mail and we’ll send a link to set a new one.', forgotCta: 'Send link', forgot: 'Forgot password',
     newPwTitle: 'Create a new password', newPwHint: 'Then you’re straight into the app.', newPwCta: 'Save new password', newPassword: 'New password', updated: 'Password changed!',
@@ -22,6 +22,7 @@ const en: Dict = {
     errExists: 'This e-mail already has an account. Tap "Sign in".', errUnconfirmed: 'Please confirm your e-mail: tap the link we sent.',
     errInvalid: 'Wrong e-mail or password.', errShort: 'Password must be at least 6 characters.', errClosed: 'Sign-ups are closed right now.',
     errMany: 'Too many attempts. Wait a bit and try again.', errOffline: 'No internet. Connect to sign in.',
+    invite: 'Invite code', invitePh: 'e.g. NINHOAB3CD', inviteHint: 'Ninho Baby is in testing. Ask for your code on Instagram @ninhobaby.app.', errInvite: 'Invalid or already used invite code. Check it and try again.',
     errSetup: 'Sign-in isn’t enabled on this site yet.', errGeneric: 'Something went wrong. Try again.',
   },
   welcome: {
@@ -29,7 +30,7 @@ const en: Dict = {
     subtitle: 'A tailored layette, baby clothes by photo and gifts without duplicates — all in one place.',
     week: 'Week {n}', sizeOf: 'the size of {fruit}', chip2: 'Bodysuit · NB · beige', chip2b: 'recognized from a photo', chip3: 'Reserved by Grandma',
     together: 'Plan together,', together2: 'each on your own phone',
-    start: 'Start now — it’s free', google: 'Sign in with Google', email: 'Sign in with email', invite: 'I got an invite',
+    start: 'Start now', beta: '🧪 In testing · access with an invite code', google: 'Sign in with Google', email: 'Sign in with email', invite: 'I got an invite',
     soonTitle: 'Coming soon 💛',
     soonText: 'Sign-in to sync between the family’s phones is almost ready. For now everything is saved on this device — and you won’t lose anything when accounts arrive.',
     soonInvite: 'Soon you’ll be able to join the same nest with an invite. For now each person can set up their own — and the gift list can already be shared by link.',

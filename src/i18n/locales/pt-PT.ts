@@ -8,7 +8,7 @@ const ptPT: Dict = {
   common: { ...ptBR.common, save: 'Guardar', delete: 'Eliminar' },
   enxoval: { ...ptBR.enxoval, linkHint: 'Cole o endereço do produto que querem, de qualquer loja online. Na lista de presentes aparece um botão "Comprar" para a família encontrar exatamente esse modelo.' },
   auth: {
-    ...ptBR.auth, signupTitle: 'Crie a sua conta', signupHint: 'Só email e palavra-passe. Demora 10 segundos.', loginHint: 'Entre com o email e a palavra-passe da sua conta.',
+    ...ptBR.auth, signupTitle: 'Crie a sua conta', signupHint: 'O seu código de convite, email e palavra-passe. Demora 10 segundos.', loginHint: 'Entre com o email e a palavra-passe da sua conta.',
     forgotTitle: 'Esqueceu-se da palavra-passe?', forgotHint: 'Escreva o seu email e enviamos uma ligação para criar uma nova.', forgotCta: 'Enviar ligação', forgot: 'Esqueci-me da palavra-passe',
     newPwTitle: 'Crie uma nova palavra-passe', newPwCta: 'Guardar nova palavra-passe', newPassword: 'Nova palavra-passe', updated: 'Palavra-passe alterada!',
     email: 'Email', password: 'Palavra-passe', pwRule: 'Mínimo de 6 caracteres.', noAccount: 'Ainda não tem conta?',
@@ -17,6 +17,7 @@ const ptPT: Dict = {
     existingNotice: 'Novidade: o Ninho Baby agora tem conta. Crie a sua (ou entre) para continuar — tudo o que já registou continua aqui.',
     account: 'A sua conta', logoutConfirm: 'Sair da conta? Os seus dados continuam guardados neste telemóvel.',
     errUnconfirmed: 'Falta confirmar o email: toque na ligação que enviámos.', errInvalid: 'Email ou palavra-passe incorretos.', errShort: 'A palavra-passe precisa de ter pelo menos 6 caracteres.',
+    inviteHint: 'O Ninho Baby está em fase de testes. Peça o seu código no Instagram @ninhobaby.app.', errInvite: 'Código de convite inválido ou já usado. Confirme e tente novamente.',
     errOffline: 'Sem internet. Ligue-se para entrar.', errGeneric: 'Não resultou. Tente novamente.',
   },
   welcome: {

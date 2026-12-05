@@ -14,6 +14,7 @@ import type { Baby, ClimateZone, Currency, Locale, Settings } from '../../domain
 type BIPEvent = Event & { prompt: () => Promise<void> }
 
 import { logout } from '../../lib/auth'
+import InvitesCard from './InvitesCard'
 
 export default function SettingsPage({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { t, locale } = useI18n()
@@ -47,6 +48,8 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
         </div>
         <Button variant="secondary" onClick={() => { if (confirm(t('auth.logoutConfirm'))) logout() }}>{t('auth.logout')}</Button>
       </Card>
+
+      <InvitesCard locale={settings.locale} />
 
       <Link to="/familia" className="flex items-center gap-3 rounded-2xl bg-sage-50 p-4 ring-1 ring-sage-200 dark:bg-sage-700/20 dark:ring-sage-700">
         <span className="text-2xl">👨‍👩‍👧</span>
