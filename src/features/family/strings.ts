@@ -30,6 +30,7 @@ const S = {
   remTitle: { 'pt-BR': '🔔 Lembrete para vocês', en: '🔔 Reminder for you' },
   remHint: { 'pt-BR': 'No dia em que a semana muda, às 8h (1 hora antes da família), o app avisa vocês para enviar ou mudar a mensagem.', 'pt-PT': 'No dia em que a semana muda, às 8h (1 hora antes da família), a app avisa-vos para enviar ou mudar a mensagem.', en: 'On the day the week changes, at 8am (one hour before family), the app reminds you to send or change the message.' },
   remToggle: { 'pt-BR': 'Me lembrar toda semana', 'pt-PT': 'Lembrar-me todas as semanas', en: 'Remind me every week' },
+  remBusy: { 'pt-BR': 'Ativando…', 'pt-PT': 'A ativar…', en: 'Turning on…' },
   remOn: { 'pt-BR': '✓ Lembrete ativado neste celular', 'pt-PT': '✓ Lembrete ativado neste telemóvel', en: '✓ Reminder on for this phone' },
   remIos: { 'pt-BR': 'No iPhone, o lembrete só funciona com o Ninho Baby instalado na Tela de Início (Compartilhar ⬆️ → "Adicionar à Tela de Início") e aberto pelo ícone.', 'pt-PT': 'No iPhone, o lembrete só funciona com o Ninho Baby no ecrã principal (Partilhar ⬆️ → "Adicionar ao ecrã principal") e aberto pelo ícone.', en: 'On iPhone, the reminder only works with Ninho Baby added to the Home Screen (Share ⬆️ → "Add to Home Screen") and opened from the icon.' },
   sendNow: { 'pt-BR': '💬 Enviar a mensagem desta semana', 'pt-PT': '💬 Enviar a mensagem desta semana', en: '💬 Send this week’s message' },

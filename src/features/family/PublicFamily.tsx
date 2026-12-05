@@ -6,7 +6,7 @@ import { HelpButton } from '../../components/HelpButton'
 import { monthsBetween, monthsLabel, newsAt, type FamilySnapshot } from '../../domain/family'
 import { gestationAt, sizeAtWeek } from '../../domain/pregnancy'
 import type { Locale } from '../../domain/types'
-import { fetchFamily, isIOS, isStandalone, isSubscribedHere, pushSupported, subscribeFamily, unsubscribeFamily } from '../../lib/familyApi'
+import { fetchFamily, isIOS, isStandalone, isSubscribedHere, prefetchPushKey, prefetchPushRegistration, pushSupported, subscribeFamily, unsubscribeFamily } from '../../lib/familyApi'
 import { ft, type FKey } from './strings'
 
 const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
@@ -108,6 +108,7 @@ function NotifyBox({ slug, loc }: { slug: string; loc: Locale }) {
   const f = (k: FKey) => ft(loc, k)
   const [on, setOn] = useState(() => isSubscribedHere(slug))
   const [state, setState] = useState<'idle' | 'busy' | 'denied' | 'error'>('idle')
+  useEffect(() => { if (pushSupported() && !(isIOS() && !isStandalone())) { prefetchPushKey().catch(() => {}); prefetchPushRegistration().catch(() => {}) } }, [])
   const box = 'mt-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800'
 
   if (isIOS() && !isStandalone()) {

@@ -23,7 +23,7 @@ export async function disableFamily(slug: string, token: string) {
   return json<{ ok: true }>(await fetch(`/api/family/${slug}`, { method: 'DELETE', headers: { authorization: `Bearer ${token}` } }))
 }
 
-// ---- Web push (relatives' phones) ----
+// ---- Web push (relatives' phones and the parents' reminder) ----
 
 export const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 export const isStandalone = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
@@ -35,98 +35,121 @@ function b64ToBytes(b64: string) {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0))
 }
 
-const subKey = (slug: string) => `ninho.family.sub.${slug}`
-export const isSubscribedHere = (slug: string) => localStorage.getItem(subKey(slug)) === '1'
+const withTimeout = <T,>(p: Promise<T>, ms: number, step: string) =>
+  Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error(`timeout:${step}`)), ms))])
 
-/** Asks permission and returns this device's push subscription (shared by family links and the parents' reminder). */
-async function pushSubscription(): Promise<PushSubscription> {
-  const { key } = await json<{ key: string | null }>(await fetch('/api/family/key'))
-  if (!key) throw new Error('no_vapid_key')
-  const reg = (await navigator.serviceWorker.getRegistration('/')) ?? (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
-  const ready = await Promise.race([navigator.serviceWorker.ready, new Promise<ServiceWorkerRegistration>((r) => setTimeout(() => r(reg), 8000))])
-  const appKey = b64ToBytes(key)
-  const sub = await ready.pushManager.getSubscription()
-  if (sub) return sub
-  try { return await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
-  catch { await new Promise((r) => setTimeout(r, 1500)); return ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
+/** Fetched ahead of the tap: iPhone only allows subscribing right after the user's tap, with no network wait in between. */
+let keyP: Promise<string> | null = null
+export function prefetchPushKey() {
+  if (!keyP) keyP = fetch('/api/family/key').then((r) => r.json()).then((j: { key?: string | null }) => { if (!j.key) throw new Error('no_vapid_key'); return j.key })
+  keyP.catch(() => { keyP = null })
+  return keyP
 }
 
-// ---- Parents' weekly reminder ----
-export interface ParentInfo { babyName: string; dueDate: string; birthDate?: string; locale: string; mode: string }
-const PARENT = 'ninho.parent.reminder'
-export const parentReminderOn = () => localStorage.getItem(PARENT) === '1'
+/** Service worker registration, ready to use (registered now if the page opened before it existed). */
+let regP: Promise<ServiceWorkerRegistration> | null = null
+export function prefetchPushRegistration() {
+  if (!regP) regP = (async () => {
+    const reg = (await navigator.serviceWorker.getRegistration()) ?? (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
+    if (reg.active) return reg
+    return withTimeout(navigator.serviceWorker.ready, 15000, 'sw_ready')
+  })()
+  regP.catch(() => { regP = null })
+  return regP
+}
 
-export async function subscribeParent(info: ParentInfo): Promise<'ok' | 'denied' | 'error'> {
-  if ((await Notification.requestPermission()) !== 'granted') return 'denied'
+
+async function pushSubscription(): Promise<PushSubscription> {
+  let step = 'permission'
   try {
-    const sub = await pushSubscription()
-    await json(await fetch('/api/family/parent/subscribe', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...info, subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
-    }))
-    localStorage.setItem(PARENT, '1')
-    localStorage.setItem(`${PARENT}.body`, JSON.stringify(info))
-    return 'ok'
+    // Start everything at once, still inside the tap.
+    const keyNow = prefetchPushKey()
+    const regNow = prefetchPushRegistration()
+    if (Notification.permission === 'default') {
+      const perm = await Notification.requestPermission()
+      if (perm !== 'granted') throw new Error('denied')
+    } else if (Notification.permission === 'denied') throw new Error('denied')
+    step = 'key'; const key = await withTimeout(keyNow, 10000, step)
+    step = 'sw'; const reg = await withTimeout(regNow, 15000, step)
+    step = 'existing'
+    const existing = await withTimeout(reg.pushManager.getSubscription(), 8000, step)
+    if (existing) return existing
+    step = 'subscribe'
+    const opts = { userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }
+    try { return await withTimeout(reg.pushManager.subscribe(opts), 15000, step) }
+    catch { await new Promise((r) => setTimeout(r, 1200)); return await withTimeout(reg.pushManager.subscribe(opts), 15000, step + '2') }
   } catch (e) {
-    fetch('/api/family/parent00/log', { method: 'POST', body: `parent: ${(e as Error)?.message} | standalone=${isStandalone()}` }).catch(() => {})
-    return 'error'
+    throw (e as Error).message === 'denied' ? e : new Error(`${step}: ${(e as Error)?.name ?? ''} ${(e as Error)?.message ?? String(e)}`)
   }
 }
 
-/** Keeps the server copy in sync when the baby's data changes (no prompt: only if already allowed). */
-export async function refreshParent(info: ParentInfo) {
-  if (!parentReminderOn() || Notification.permission !== 'granted') return
-  if (localStorage.getItem(`${PARENT}.body`) === JSON.stringify(info)) return
-  const sub = await pushSubscription()
-  await json(await fetch('/api/family/parent/subscribe', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...info, subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
-  }))
-  localStorage.setItem(`${PARENT}.body`, JSON.stringify(info))
+function report(where: string, e: unknown) {
+  const msg = `${where} ${(e as Error)?.message ?? String(e)} | ios=${isIOS()} standalone=${isStandalone()} perm=${'Notification' in window ? Notification.permission : 'none'} sw=${!!navigator.serviceWorker?.controller}`
+  fetch('/api/family/diagnose00/log', { method: 'POST', body: msg }).catch(() => {})
 }
 
-export async function unsubscribeParent() {
-  localStorage.removeItem(PARENT); localStorage.removeItem(`${PARENT}.body`)
-  const reg = await navigator.serviceWorker.getRegistration('/')
-  const sub = await reg?.pushManager.getSubscription()
-  if (sub) await fetch('/api/family/parent/unsubscribe', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {})
-}
+const tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone
+const post = (url: string, body: unknown) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+
+// ---- Relatives: follow a family link ----
+
+const subKey = (slug: string) => `ninho.family.sub.${slug}`
+export const isSubscribedHere = (slug: string) => localStorage.getItem(subKey(slug)) === '1'
 
 export async function subscribeFamily(slug: string): Promise<'ok' | 'denied' | 'error'> {
-  const perm = await Notification.requestPermission()
-  if (perm !== 'granted') return 'denied'
-  let step = 'key'
   try {
-    const { key } = await json<{ key: string | null }>(await fetch('/api/family/key'))
-    if (!key) throw new Error('no_vapid_key')
-    step = 'sw'
-    // The page may have been opened before the service worker existed (e.g. first launch from the iPhone home screen).
-    const reg = (await navigator.serviceWorker.getRegistration('/')) ?? (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
-    const ready = await Promise.race([navigator.serviceWorker.ready, new Promise<ServiceWorkerRegistration>((r) => setTimeout(() => r(reg), 8000))])
-    step = 'subscribe'
-    const appKey = b64ToBytes(key)
-    let sub = await ready.pushManager.getSubscription()
-    if (!sub) {
-      try { sub = await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
-      catch { await new Promise((r) => setTimeout(r, 1500)); sub = await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
-    }
-    step = 'save'
-    await json(await fetch(`/api/family/${slug}/subscribe`, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
-    }))
+    const sub = await pushSubscription()
+    await json(await withTimeout(post(`/api/family/${slug}/subscribe`, { subscription: sub.toJSON(), tz: tz() }), 15000, 'save'))
     localStorage.setItem(subKey(slug), '1')
     return 'ok'
   } catch (e) {
-    const err = e as Error
-    fetch(`/api/family/${slug}/log`, { method: 'POST', body: `${step}: ${err?.name ?? ''} ${err?.message ?? String(e)} | standalone=${isStandalone()} perm=${Notification.permission} sw=${!!navigator.serviceWorker.controller}` }).catch(() => {})
+    if ((e as Error).message === 'denied') return 'denied'
+    report(`family ${slug}`, e)
     return 'error'
   }
 }
 
 export async function unsubscribeFamily(slug: string) {
-  const reg = await navigator.serviceWorker.ready
-  const sub = await reg.pushManager.getSubscription()
-  if (sub) await fetch(`/api/family/${slug}/unsubscribe`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {})
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager.getSubscription()
+  if (sub) await post(`/api/family/${slug}/unsubscribe`, { endpoint: sub.endpoint }).catch(() => {})
   localStorage.removeItem(subKey(slug))
+}
+
+// ---- Parents' weekly reminder ----
+
+export interface ParentInfo { babyName: string; dueDate: string; birthDate?: string; locale: string; mode: string }
+const PARENT = 'ninho.parent.reminder'
+export const parentReminderOn = () => localStorage.getItem(PARENT) === '1'
+
+export async function subscribeParent(info: ParentInfo): Promise<'ok' | 'denied' | 'error'> {
+  try {
+    const sub = await pushSubscription()
+    await json(await withTimeout(post('/api/family/parent/subscribe', { ...info, subscription: sub.toJSON(), tz: tz() }), 15000, 'save'))
+    localStorage.setItem(PARENT, '1')
+    localStorage.setItem(`${PARENT}.body`, JSON.stringify(info))
+    return 'ok'
+  } catch (e) {
+    if ((e as Error).message === 'denied') return 'denied'
+    report('parent', e)
+    return 'error'
+  }
+}
+
+/** Keeps the server copy in sync when the baby's data changes (never prompts). */
+export async function refreshParent(info: ParentInfo) {
+  if (!parentReminderOn() || !pushSupported() || Notification.permission !== 'granted') return
+  if (localStorage.getItem(`${PARENT}.body`) === JSON.stringify(info)) return
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager.getSubscription()
+  if (!sub) return
+  await json(await post('/api/family/parent/subscribe', { ...info, subscription: sub.toJSON(), tz: tz() }))
+  localStorage.setItem(`${PARENT}.body`, JSON.stringify(info))
+}
+
+export async function unsubscribeParent() {
+  localStorage.removeItem(PARENT); localStorage.removeItem(`${PARENT}.body`)
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager.getSubscription()
+  if (sub) await post('/api/family/parent/unsubscribe', { endpoint: sub.endpoint }).catch(() => {})
 }

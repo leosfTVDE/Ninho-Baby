@@ -7,7 +7,7 @@ import { fetusImage } from '../../components/fetusArt'
 import { templateFor, weeklyText, weekVars, type FamilyLink, type FamilyMode, type FamilyPrefs, type FamilyTone, type SpecialDate } from '../../domain/family'
 import { gestationAt } from '../../domain/pregnancy'
 import { slug as makeSlug, uid } from '../../lib/id'
-import { disableFamily, fetchFamilyOwner, isIOS, isStandalone, parentReminderOn, pushSupported, subscribeParent, unsubscribeParent } from '../../lib/familyApi'
+import { disableFamily, fetchFamilyOwner, isIOS, isStandalone, parentReminderOn, prefetchPushKey, prefetchPushRegistration, pushSupported, subscribeParent, unsubscribeParent } from '../../lib/familyApi'
 import { weekShare } from './FamilyWeekCard'
 import { ft, type FKey } from './strings'
 import { familyUrl, parentInfo, prefsOf, saveFamily, syncFamilyLinks } from './sync'
@@ -65,7 +65,9 @@ function ReminderCard({ baby, settings }: { baby: Baby; settings: Settings }) {
   const f = (k: FKey) => ft(locale, k)
   const [on, setOn] = useState(parentReminderOn)
   const [msg, setMsg] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
   const needInstall = isIOS() && !isStandalone()
+  useEffect(() => { if (pushSupported() && !needInstall) { prefetchPushKey().catch(() => {}); prefetchPushRegistration().catch(() => {}) } }, [needInstall])
   return (
     <Card className="space-y-2">
       <div className="flex items-center justify-between gap-2"><h2 className="font-semibold">{f('remTitle')}</h2><HelpButton topic="familyReminder" locale={locale} /></div>
@@ -73,10 +75,13 @@ function ReminderCard({ baby, settings }: { baby: Baby; settings: Settings }) {
       {needInstall || !pushSupported() ? (
         <p className="rounded-xl bg-amber-50 p-2.5 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">{needInstall ? f('remIos') : f('notifyUnsupported')}</p>
       ) : (
-        <Toggle on={on} label={on ? f('remOn') : f('remToggle')} onChange={async (v) => {
+        <Toggle on={on || busy} label={busy ? f('remBusy') : on ? f('remOn') : f('remToggle')} onChange={async (v) => {
+          if (busy) return
           setMsg(null)
           if (!v) { await unsubscribeParent(); setOn(false); return }
+          setBusy(true)
           const r = await subscribeParent(parentInfo(baby, settings))
+          setBusy(false)
           if (r === 'ok') setOn(true)
           else setMsg(r === 'denied' ? f('notifyDenied') : f('notifyError'))
         }} />
