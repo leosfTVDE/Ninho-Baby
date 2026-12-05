@@ -50,3 +50,14 @@ Público: brasileiros que vivem fora (Portugal é o maior grupo na Europa), com 
 - Onde divulgar: grupos e páginas de brasileiros em Portugal/Europa/EUA, consulados, comunidades de imigrantes e influenciadoras brasileiras que moram fora.
 - Crescimento natural: cada mãe convida de 4 a 8 familiares, que veem a marca "Ninho Baby" toda semana (amigas grávidas viram usuárias).
 - Detalhes: fuso horário do aviso por familiar, idioma por familiar (pt-BR/pt-PT/en).
+
+## Vários links da família (sem limite de pessoas)
+
+- Não há limite de pessoas: o link pode ser aberto por quantos familiares quiserem; o grupo comum do WhatsApp aceita até ~1.000 pessoas. (O limite de 8 era só do WhatsApp automático pago, descartado.)
+- Em **Ajustes → Família → Links**, a mãe cria vários links, cada um com nome e ícone: sugestões prontas **"Família da mãe"**, **"Família do pai"** e **"Amigos"**, e pode criar outros (ex.: "Igreja", "Trabalho").
+- Cada link tem: recado próprio, o que mostra (feto, tamanho, lista de presentes, datas especiais), idioma e fuso, contador de quantas pessoas ativaram o aviso, e botões **Enviar no WhatsApp**, **Copiar**, **Desativar/Gerar novo**.
+- **Explicação na própria tela** (card "Como funciona?", com desenho de 3 passos):
+  1. "Crie um link para cada lado da família."
+  2. "Mande no WhatsApp; quem abrir vê a semana do bebê, sem baixar app nem criar conta."
+  3. "Quem tocar em 'Me avise toda semana' recebe o aviso sozinho. No iPhone, peça para 'Adicionar à Tela de Início'."
+  - Mais: "Eles só veem, não mudam nada. Você pode desativar um link quando quiser."
