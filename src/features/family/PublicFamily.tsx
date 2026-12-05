@@ -22,7 +22,7 @@ export default function PublicFamily() {
     link.href = `/api/family/${slug}/manifest`
     document.head.appendChild(link)
     document.documentElement.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches)
-    fetchFamily(slug).then((r) => setSnap(r.snap)).catch(() => setSnap('gone'))
+    fetchFamily(slug).then((r) => { setSnap(r.snap); localStorage.setItem('ninho.family.last', slug) }).catch(() => setSnap('gone'))
   }, [slug])
 
   useEffect(() => {
