@@ -1,5 +1,5 @@
-# Post "Vocês estão longe. A vovó, não." — GUARDADO
-Publicar só quando a "Família que acompanha" estiver ativa (tirar o "Em breve" das imagens 3 e 4).
+# Post "Vocês estão longe. A vovó, não." — PRONTO PARA POSTAR
+A função "Família que acompanha" já está no ar (imagens 3 e 4 atualizadas para "Novo no app").
 
 Vocês estão longe. A vovó, não. 👵🏽💚
 

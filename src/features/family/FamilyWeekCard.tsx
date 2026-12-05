@@ -51,7 +51,7 @@ export default function FamilyWeekCard({ baby, settings }: { baby: Baby; setting
       </div>
       <p className="mt-3 rounded-xl bg-[#dcf8c6] p-3 text-sm leading-snug text-stone-800 dark:bg-sage-700/30 dark:text-stone-100">{text}</p>
       <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-        <Button className="w-full bg-[#25d366] hover:bg-[#1ebe5b] active:bg-[#1aa851]" onClick={async () => {
+        <Button className="w-full bg-[#25d366]! hover:bg-[#1ebe5b]! active:bg-[#1aa851]!" onClick={async () => {
           const r = await shareToFamily(fullText, { fetusSrc: fetus, kicker: baby.name, title, line, note: born ? undefined : weekVars(baby.name, baby.dueDate, locale).novidade, footer: 'ninhobaby.app' })
           if (r !== 'cancelled') await saveFamily({ sharedKey: key }, settings)
         }}>{ft(locale, 'sendFamily')}</Button>
