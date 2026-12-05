@@ -66,6 +66,7 @@ function ReminderCard({ baby, settings }: { baby: Baby; settings: Settings }) {
   const [on, setOn] = useState(parentReminderOn)
   const [msg, setMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
   const needInstall = isIOS() && !isStandalone()
   useEffect(() => { if (pushSupported() && !needInstall) { prefetchPushKey().catch(() => {}); prefetchPushRegistration().catch(() => {}) } }, [needInstall])
   return (
@@ -77,15 +78,16 @@ function ReminderCard({ baby, settings }: { baby: Baby; settings: Settings }) {
       ) : (
         <Toggle on={on || busy} label={busy ? f('remBusy') : on ? f('remOn') : f('remToggle')} onChange={async (v) => {
           if (busy) return
-          setMsg(null)
+          setMsg(null); setDone(false)
           if (!v) { await unsubscribeParent(); setOn(false); return }
           setBusy(true)
           const r = await subscribeParent(parentInfo(baby, settings))
           setBusy(false)
-          if (r === 'ok') setOn(true)
+          if (r === 'ok') { setOn(true); setDone(true) }
           else setMsg(r === 'denied' ? f('notifyDenied') : f('notifyError'))
         }} />
       )}
+      {done && on && <p role="status" className="rounded-xl bg-sage-50 p-3 text-sm text-sage-700 dark:bg-sage-700/20 dark:text-sage-100">{f('remDone')}</p>}
       {msg && <p className="text-xs text-red-600">{msg}</p>}
     </Card>
   )
