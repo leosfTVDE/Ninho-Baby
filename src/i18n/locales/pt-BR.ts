@@ -155,6 +155,20 @@ const ptBR = {
     proSoon: 'Pagamentos chegam em breve — ativamos o Pro de teste para você.', export: 'Exportar dados (JSON)', reset: 'Apagar todos os dados',
     resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', howItWorks: 'Como funciona o app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada e os links da família (nome e semana do bebê) vão para a nuvem.',
   },
+  billing: {
+    title: 'Seu plano', free: 'Grátis', pro: 'Pro',
+    pitch: 'Fotos com IA à vontade, alertas completos de estoque, vários bebês e exportação dos dados.',
+    monthly: 'Mensal', yearly: 'Anual', save: 'economize {pct}%', perMonth: '/mês', perYear: '/ano',
+    subscribe: 'Assinar o Pro', opening: 'Abrindo o pagamento…', pixHint: 'Pague com Pix ou cartão. No Pix, você autoriza a cobrança automática no app do seu banco e pode cancelar quando quiser.',
+    cardHint: 'Pagamento seguro pelo Stripe. Cancele quando quiser.',
+    founderDiscount: 'Desconto de testador fundador aplicado no pagamento 💛',
+    renews: 'Renova em {date}', ends: 'Termina em {date} (renovação cancelada)', pastDue: 'Não conseguimos cobrar a última parcela. Atualize o pagamento para não perder o Pro.',
+    revoked: 'Sua assinatura foi encerrada. Seus dados continuam no aparelho.',
+    manage: 'Gerenciar assinatura', founder: 'Pro de testador fundador 💛', founderUntil: 'Pro de testador fundador 💛 até {date}', owner: 'Pro (dono do app)',
+    thanks: 'Pagamento recebido! Estamos liberando o Pro…', thanksPix: 'Se pagou com Pix, a liberação pode levar alguns minutos.', activated: 'Pro ativado. Obrigado por apoiar o Ninho! 💛',
+    preview: 'Prévia: só você (dono) vê este cartão enquanto a cobrança estiver desligada.',
+    error: 'Não foi possível abrir o pagamento agora. Tente de novo em instantes.', off: 'Pagamentos ainda não configurados.',
+  },
 }
 export default ptBR
 export type Dict = typeof ptBR

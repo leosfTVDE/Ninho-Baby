@@ -22,6 +22,25 @@ Adaptação para a stack real do Ninho (não use Firebase/Firestore):
 - **Convites:** `netlify/lib/invites.ts` + `netlify/functions/identity.mts`
   (cadastro só com código válido ou e-mail já autorizado).
 
+## Estado atual (decidido pelo dono)
+- Gateway: **Stripe** (conta em Portugal). Foco inicial no Brasil: **Pix + cartão** em BRL;
+  outras moedas (EUR/USD/GBP) com cartão. Kiwify/Cakto ficaram de fora.
+- Assinatura **mensal e anual**, preços de `PRICING` (`src/domain/plans.ts`), criados na hora
+  (`price_data`), sem cadastrar preço no painel.
+- Pix recorrente = **Pix Automático** (`payment_method_options.pix.mandate_options`,
+  `payment_schedule: monthly|yearly`, só BRL). Conferido nos tipos do SDK `stripe` 23.x.
+  O cliente brasileiro paga IOF por ser empresa de fora do Brasil.
+- Já implementado e **desligado** (`MONETIZATION_ENABLED = false`):
+  - `netlify/lib/billing.ts`, `netlify/functions/billing.ts` (`/api/billing/me|checkout|portal`),
+    `netlify/functions/billing-webhook.ts` (`/api/billing/webhook/stripe`).
+  - App: `src/lib/billing.ts` (`syncPlan` ao abrir), `src/features/settings/PlanCard.tsx`
+    (só o dono vê, como prévia, enquanto desligado).
+  - Fundadores (testadores): variáveis `NINHO_FOUNDERS_UNTIL`, `NINHO_FOUNDERS_FREE_UNTIL`,
+    `STRIPE_FOUNDERS_COUPON`. Benefício ainda **não decidido** pelo dono.
+- Variáveis secretas (o dono cola no Netlify): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`.
+  Opcional: `BILLING_PIX=off` para esconder o Pix.
+- Para ligar: testar em modo de teste do Stripe → aprovar → `MONETIZATION_ENABLED = true` → deploy.
+
 ## 0. Regras do dono (sempre)
 - Responder em pt-BR, passo a passo, sem jargão.
 - "Salva e não aplica": implementar e deixar **desligado** até o dono aprovar.

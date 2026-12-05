@@ -56,5 +56,19 @@ const ptPT: Dict = {
     error: 'Não foi possível enviar agora. Verifique a ligação e tente novamente.', sentText: 'A família de {baby} já recebeu a sua escolha:',
     partial: 'Enquanto escolhia, outra pessoa reservou parte destes artigos:' },
   settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada e as ligações da família (nome e semana do bebé) vão para a nuvem.' },
+  billing: {
+    title: 'O seu plano', free: 'Grátis', pro: 'Pro',
+    pitch: 'Fotos com IA à vontade, alertas completos de stock, vários bebés e exportação dos dados.',
+    monthly: 'Mensal', yearly: 'Anual', save: 'poupe {pct}%', perMonth: '/mês', perYear: '/ano',
+    subscribe: 'Subscrever o Pro', opening: 'A abrir o pagamento…', pixHint: 'Pague com Pix ou cartão. No Pix, autoriza a cobrança automática na app do seu banco e pode cancelar quando quiser.',
+    cardHint: 'Pagamento seguro pelo Stripe. Cancele quando quiser.',
+    founderDiscount: 'Desconto de testador fundador aplicado no pagamento 💛',
+    renews: 'Renova a {date}', ends: 'Termina a {date} (renovação cancelada)', pastDue: 'Não conseguimos cobrar a última prestação. Atualize o pagamento para não perder o Pro.',
+    revoked: 'A sua subscrição terminou. Os seus dados continuam no aparelho.',
+    manage: 'Gerir subscrição', founder: 'Pro de testador fundador 💛', founderUntil: 'Pro de testador fundador 💛 até {date}', owner: 'Pro (dono da app)',
+    thanks: 'Pagamento recebido! Estamos a ativar o Pro…', thanksPix: 'Se pagou com Pix, a ativação pode levar alguns minutos.', activated: 'Pro ativado. Obrigado por apoiar o Ninho! 💛',
+    preview: 'Pré-visualização: só você (dono) vê este cartão enquanto a cobrança estiver desligada.',
+    error: 'Não foi possível abrir o pagamento agora. Tente de novo daqui a pouco.', off: 'Pagamentos ainda não configurados.',
+  },
 }
 export default ptPT

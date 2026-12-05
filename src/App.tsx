@@ -10,6 +10,7 @@ import Welcome from './features/onboarding/Welcome'
 import { PullToRefresh } from './components/PullToRefresh'
 import AuthScreen, { type AuthMode } from './features/auth/AuthScreen'
 import { useAuth } from './lib/auth'
+import { syncPlan } from './lib/billing'
 import Home from './features/home/Home'
 import EnxovalPage from './features/enxoval/EnxovalPage'
 import WardrobePage from './features/wardrobe/WardrobePage'
@@ -39,6 +40,15 @@ export default function App() {
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
   useTheme(settings?.theme)
   useEffect(() => { if (settings) document.documentElement.lang = settings.locale }, [settings?.locale])
+  // Plan comes from the server (Stripe); re-checked when the app opens and when it comes back after 1h+.
+  useEffect(() => {
+    if (auth.status !== 'in') return
+    let last = 0
+    const check = () => { if (document.visibilityState === 'visible' && Date.now() - last > 3_600_000) { last = Date.now(); syncPlan() } }
+    check()
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [auth.status])
 
   // Public gift list: no account, no onboarding, guest's own language.
   if (pathname.startsWith('/l/') || pathname.startsWith('/f/')) {

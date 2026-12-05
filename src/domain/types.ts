@@ -52,6 +52,8 @@ export interface Settings {
   /** Global quantity knob for the suggested enxoval (undefined = standard). */
   enxovalStyle?: EnxovalStyle
   plan: PlanId
+  /** Last day (ms) the stored Pro is trusted without reaching the server. */
+  planUntil?: number
   onboarded: boolean
   /** "Como funciona" tour already shown. */
   seenTour?: boolean

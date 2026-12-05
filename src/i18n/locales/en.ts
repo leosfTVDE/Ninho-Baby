@@ -153,5 +153,19 @@ const en: Dict = {
     proSoon: "Payments are coming soon — we've enabled a Pro trial for you.", export: 'Export data (JSON)', reset: 'Delete all data',
     resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', howItWorks: 'How the app works', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list and family links (baby’s name and week) go to the cloud.',
   },
+  billing: {
+    title: 'Your plan', free: 'Free', pro: 'Pro',
+    pitch: 'Unlimited AI photos, full stock alerts, several babies and data export.',
+    monthly: 'Monthly', yearly: 'Yearly', save: 'save {pct}%', perMonth: '/mo', perYear: '/yr',
+    subscribe: 'Get Pro', opening: 'Opening checkout…', pixHint: 'Pay with Pix or card. With Pix you authorize automatic charges in your bank app and can cancel anytime.',
+    cardHint: 'Secure payment by Stripe. Cancel anytime.',
+    founderDiscount: 'Founding tester discount applied at checkout 💛',
+    renews: 'Renews on {date}', ends: 'Ends on {date} (renewal cancelled)', pastDue: "We couldn't charge the last payment. Update it to keep Pro.",
+    revoked: 'Your subscription has ended. Your data stays on this device.',
+    manage: 'Manage subscription', founder: 'Founding tester Pro 💛', founderUntil: 'Founding tester Pro 💛 until {date}', owner: 'Pro (app owner)',
+    thanks: 'Payment received! Unlocking Pro…', thanksPix: 'If you paid with Pix, it may take a few minutes.', activated: 'Pro is on. Thanks for supporting Ninho! 💛',
+    preview: 'Preview: only you (owner) see this card while billing is off.',
+    error: "Couldn't open checkout right now. Please try again shortly.", off: 'Payments not set up yet.',
+  },
 }
 export default en

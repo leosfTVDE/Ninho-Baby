@@ -5,9 +5,8 @@ import { useI18n } from '../../i18n'
 import { db } from '../../db/db'
 import { saveSettings, touch } from '../../db/hooks'
 import { recalcEnxoval } from '../../db/enxovalOps'
-import { Badge, Button, Card, Field, inputCls, PageHeader, Segmented, Stepper } from '../../components/ui'
-import { entitlementsFor, MONETIZATION_ENABLED, PRICING } from '../../domain/plans'
-import { money } from '../../lib/format'
+import { Button, Card, Field, inputCls, PageHeader, Segmented, Stepper } from '../../components/ui'
+import { entitlementsFor } from '../../domain/plans'
 import { ft } from '../family/strings'
 import type { Baby, ClimateZone, Currency, Locale, Settings } from '../../domain/types'
 
@@ -15,6 +14,7 @@ type BIPEvent = Event & { prompt: () => Promise<void> }
 
 import { logout } from '../../lib/auth'
 import InvitesCard from './InvitesCard'
+import PlanCard from './PlanCard'
 
 export default function SettingsPage({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { t, locale } = useI18n()
@@ -25,7 +25,6 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
     window.addEventListener('beforeinstallprompt', h)
     return () => window.removeEventListener('beforeinstallprompt', h)
   }, [])
-  const price = PRICING[settings.currency]
 
   async function exportData() {
     const [babies, items, garments] = await Promise.all([db.babies.toArray(), db.items.toArray(), db.garments.toArray()])
@@ -92,20 +91,7 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
         </div>
       </Card>
 
-      {MONETIZATION_ENABLED && <Card className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="font-semibold">{t('settings.plan')}</h2>
-          <Badge tone={settings.plan === 'pro' ? 'sage' : 'neutral'}>{settings.plan === 'pro' ? t('settings.pro') : t('settings.free')}</Badge>
-        </div>
-        {settings.plan === 'free' && (
-          <>
-            <p className="text-sm text-stone-600 dark:text-stone-400">{t('settings.proPitch')}</p>
-            <p className="text-sm font-semibold">{money(price.monthly, settings.currency, locale)}{t('settings.perMonth')} · {money(price.yearly, settings.currency, locale)}{t('settings.perYear')}</p>
-            <Button className="w-full" onClick={() => { saveSettings({ plan: 'pro' }); alert(t('settings.proSoon')) }}>{t('settings.upgrade')}</Button>
-          </>
-        )}
-        <p className="text-xs text-stone-500">{t('settings.aiScans')}: {entitlementsFor(settings.plan).aiScansPerMonth} {t('settings.perMonthLong')} · {entitlementsFor(settings.plan).maxGarments === Infinity ? '∞' : entitlementsFor(settings.plan).maxGarments} {t('common.pieces')}</p>
-      </Card>}
+      <PlanCard settings={settings} />
 
       <Card className="space-y-2">
         <Link to="?tour=1" className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold ring-1 ring-sand-200 hover:bg-sand-100 dark:bg-stone-800 dark:ring-stone-700">❓ {t('settings.howItWorks')}</Link>
