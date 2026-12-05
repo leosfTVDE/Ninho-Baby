@@ -16,7 +16,7 @@ import { gestationAt, sizeAtWeek, stageInfoAt } from '../../domain/pregnancy'
 import { FetusArt } from '../../components/FetusArt'
 import WeekByWeek from './WeekByWeek'
 import type { Baby, Settings } from '../../domain/types'
-import FirstSteps from './FirstSteps'
+import FirstSteps, { firstStepsVisible } from './FirstSteps'
 import FamilyWeekCard from '../family/FamilyWeekCard'
 
 export default function Home({ baby, settings }: { baby: Baby; settings: Settings }) {
@@ -30,13 +30,16 @@ export default function Home({ baby, settings }: { baby: Baby; settings: Setting
   const born = !!baby.birthDate || age >= 0
   let alerts = computeAlerts(baby, garments, settings.laundryEveryDays)
   if (entitlementsFor(settings.plan).stockAlerts === 'basic') alerts = alerts.slice(0, 3)
+  // Stock/laundry alerts only mean something once there are clothes or the baby is here.
+  const showAlerts = alerts.length > 0 && (born || garments.length > 0)
+  const steps = firstStepsVisible(settings, garments.length)
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <p className="font-display text-lg text-stone-600 italic dark:text-stone-400">{t('home.hello', { name: baby.name })}</p>
-        <Link to="?tour=1" className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-stone-600 ring-1 ring-sand-200 dark:bg-stone-900 dark:text-stone-300 dark:ring-stone-800">
-          <span className="grid h-5 w-5 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">?</span>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-lg text-stone-600 italic dark:text-stone-400">{t('home.hello', { name: baby.name })}</h1>
+        <Link to="?tour=1" className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 ring-1 ring-brand-100 dark:bg-stone-800 dark:text-brand-200 dark:ring-stone-700">
+          <span className="grid h-4 w-4 place-items-center rounded-full bg-brand-500 text-[10px] font-bold text-white">?</span>
           {t('home.howItWorks')}
         </Link>
       </div>
@@ -45,36 +48,49 @@ export default function Home({ baby, settings }: { baby: Baby; settings: Setting
 
       <FamilyWeekCard baby={baby} settings={settings} />
 
+      {!born && <StageCard baby={baby} />}
+
       <FirstSteps settings={settings} garmentsCount={garments.length} />
 
-      <div className="grid grid-cols-2 gap-3">
-        <Link to="/guarda-roupa?add=1" className="flex items-center gap-3 rounded-2xl bg-white p-4 font-semibold ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
-          <span className="rounded-xl bg-brand-100 p-2 text-brand-700 dark:bg-brand-700/30 dark:text-brand-200"><IconCamera /></span>
-          <span className="text-sm">{t('home.quickAdd')}</span>
-        </Link>
-        <Link to="/enxoval?f=missing" className="flex items-center gap-3 rounded-2xl bg-white p-4 font-semibold ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
-          <span className="rounded-xl bg-sage-100 p-2 text-sage-700 dark:bg-sage-700/30 dark:text-sage-100"><IconList /></span>
-          <span className="text-sm">{t('home.quickList')}</span>
-        </Link>
-      </div>
-
-      <Card>
-        <div className="mb-2 flex items-baseline justify-between">
-          <h2 className="font-semibold">{t('home.enxovalProgress')}</h2>
-          <span className="font-display text-2xl font-semibold tabular-nums">{p.pct}%</span>
+      {!steps && (
+        <div className="grid grid-cols-2 gap-3">
+          <Link to="/guarda-roupa?add=1" className="flex items-center gap-3 rounded-2xl bg-white p-4 font-semibold ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
+            <span className="rounded-xl bg-brand-100 p-2 text-brand-700 dark:bg-brand-700/30 dark:text-brand-200"><IconCamera /></span>
+            <span className="text-sm">{t('home.quickAdd')}</span>
+          </Link>
+          <Link to="/enxoval?f=missing" className="flex items-center gap-3 rounded-2xl bg-white p-4 font-semibold ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
+            <span className="rounded-xl bg-sage-100 p-2 text-sage-700 dark:bg-sage-700/30 dark:text-sage-100"><IconList /></span>
+            <span className="text-sm">{t('home.quickList')}</span>
+          </Link>
         </div>
-        <Progress value={p.pct} />
-        <div className="mt-2 flex items-center justify-between text-sm text-stone-500">
-          <span>{p.owned} {t('common.of')} {p.total}</span>
-          {p.essentialsMissing > 0 && <Badge tone="warn">{t('home.essentialsMissing', { n: p.essentialsMissing })}</Badge>}
-        </div>
-      </Card>
+      )}
 
-      <Card>
-        <h2 className="mb-3 font-semibold">{t('home.alerts')}</h2>
-        {alerts.length === 0 ? (
-          <p className="text-sm text-stone-500">{t('home.noAlerts')}</p>
-        ) : (
+      {p.total === 0 ? (
+        <Link to="/enxoval" className="flex items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sage-100 text-sage-700 dark:bg-sage-700/30 dark:text-sage-100"><IconList /></span>
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-lg leading-snug font-semibold">{t('home.enxovalEmpty', { name: baby.name })}</h2>
+            <p className="text-sm text-stone-600 dark:text-stone-400">{t('home.enxovalEmptyHint')}</p>
+          </div>
+          <span className="text-stone-400" aria-hidden>›</span>
+        </Link>
+      ) : (
+        <Card>
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="font-display text-lg font-semibold">{t('home.enxovalProgress')}</h2>
+            <span className="font-display text-2xl font-semibold tabular-nums">{p.pct}%</span>
+          </div>
+          <Progress value={p.pct} />
+          <div className="mt-2 flex items-center justify-between text-sm text-stone-600 dark:text-stone-400">
+            <span>{p.owned} {t('common.of')} {p.total}</span>
+            {p.essentialsMissing > 0 && <Badge tone="warn">{t('home.essentialsMissing', { n: p.essentialsMissing })}</Badge>}
+          </div>
+        </Card>
+      )}
+
+      {showAlerts && (
+        <Card>
+          <h2 className="font-display mb-3 text-lg font-semibold">{t('home.alerts')}</h2>
           <ul className="space-y-2">
             {alerts.map((a, i) => (
               <li key={i} className="flex items-start gap-2 text-sm">
@@ -83,8 +99,8 @@ export default function Home({ baby, settings }: { baby: Baby; settings: Setting
               </li>
             ))}
           </ul>
-        )}
-      </Card>
+        </Card>
+      )}
     </div>
   )
 }
@@ -98,53 +114,45 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
   const thermal = thermalAt(due, settings.climate, settings.hemisphere)
   const nf = (n: number, d = 0) => n.toLocaleString(locale, { maximumFractionDigits: d })
   const weight = size.grams >= 1000 ? `${nf(size.grams / 1000, 1)} kg` : `${nf(Math.max(1, size.grams))} g`
-  const stage = stageInfoAt(g.weeks)
   const [weeksOpen, setWeeksOpen] = useState(false)
   const [bornOpen, setBornOpen] = useState(false)
 
   return (
     <>
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 p-5 pr-3 text-white shadow-lg">
+    {/* Darker terracotta so white text stays readable (WCAG AA) in daylight. */}
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#b9553a] to-brand-700 p-5 pr-3 text-white shadow-lg">
       <div className="pointer-events-none absolute -top-10 -right-10 h-48 w-48 rounded-full bg-white/10" />
-      <div className="relative flex items-stretch gap-1">
-        <div className="min-w-0 flex-1 py-1">
-          <p className="inline-flex rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold">{t('home.trimester', { n: g.trimester })}</p>
-          <p className="font-display mt-2 text-[2rem] leading-[1.05] font-semibold">{t('home.pregMonth', { n: g.month })}</p>
-          <p className="mt-1 text-sm font-medium opacity-95">
-            {g.days ? t('home.pregWeeks', { w: g.weeks, d: g.days }) : t('home.pregWeeksExact', { w: g.weeks })}
-          </p>
-          <div className="mt-4 rounded-2xl bg-white/15 p-3 backdrop-blur-sm">
+      <div className="relative flex items-center gap-1">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold tracking-wide uppercase">{t('home.pregSub', { m: g.month, t: g.trimester })}</p>
+          <h2 className="font-display mt-1 text-[2rem] leading-[1.05] font-semibold">
+            {t('home.pregBig', { w: g.weeks })}
+            {g.days > 0 && <span className="ml-1.5 align-middle font-sans text-sm font-medium">{t('home.pregDays', { d: g.days })}</span>}
+          </h2>
+          <div className="mt-3 rounded-2xl bg-black/15 p-2.5">
             <p className="text-sm leading-snug font-semibold"><span className="mr-1 text-lg">{size.emoji}</span>{t('home.sizeOf', { fruit: size.name[locale] })}</p>
-            {g.weeks >= 8 && <p className="mt-0.5 text-xs opacity-90">{t('home.approx', { cm: nf(size.cm, size.cm < 10 ? 1 : 0), weight })}</p>}
+            {g.weeks >= 8 && <p className="mt-0.5 text-xs">{t('home.approx', { cm: nf(size.cm, size.cm < 10 ? 1 : 0), weight })}</p>}
           </div>
         </div>
-        <button onClick={() => setWeeksOpen(true)} className="shrink-0 self-center" aria-label={t('home.weekByWeek')}>
-          <FetusArt week={g.weeks} className="animate-float h-36 w-36 drop-shadow-lg" />
+        <button onClick={() => setWeeksOpen(true)} className="shrink-0" aria-label={t('home.weekByWeek')}>
+          <FetusArt week={g.weeks} className="animate-float h-28 w-28 drop-shadow-lg sm:h-36 sm:w-36" />
         </button>
       </div>
 
-      <div className="relative mt-4 pr-3">
-        <div className="relative h-2 rounded-full bg-white/25">
+      <div className="relative mt-3 pr-3">
+        <div className="relative h-2 rounded-full bg-white/25" role="progressbar" aria-valuemin={0} aria-valuemax={40} aria-valuenow={g.weeks} aria-valuetext={t('home.progressLabel', { w: g.weeks, t: g.trimester })}>
           <div className="h-full rounded-full bg-white" style={{ width: `${g.progress * 100}%` }} />
-          {[14 / 40, 28 / 40].map((x) => <span key={x} className="absolute top-0 h-2 w-0.5 bg-brand-500/60" style={{ left: `${x * 100}%` }} />)}
+          {[14 / 40, 28 / 40].map((x) => <span key={x} aria-hidden className="absolute top-0 h-2 w-0.5 bg-brand-700/70" style={{ left: `${x * 100}%` }} />)}
         </div>
-        <div className="mt-1.5 grid grid-cols-[14fr_14fr_12fr] text-[11px] font-medium opacity-90">
+        <div className="mt-1.5 grid grid-cols-[14fr_14fr_12fr] text-xs font-medium" aria-hidden>
           <span>{t('home.tri', { n: 1 })}</span><span>{t('home.tri', { n: 2 })}</span><span>{t('home.tri', { n: 3 })}</span>
         </div>
-        <p className="mt-2 text-sm opacity-95">
-          {g.daysLeft <= 14 ? t('home.anyDay') : t('home.daysLeft', { n: g.daysLeft })} · {t('home.birthSeason', { season: t(`season.${season}`), thermal: t(`thermal.${thermal}`) })}
+        <p className="mt-2 text-sm">
+          {g.daysLeft <= 14 ? t('home.anyDay') : t('home.weeksLeftShort', { w: Math.round(g.daysLeft / 7), n: g.daysLeft })} · {t('home.birthSeason', { seasonIn: t(`seasonIn.${season}`), weather: t(`weather.${thermal}`) })}
         </p>
       </div>
     </section>
 
-    <button onClick={() => setWeeksOpen(true)} className="flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
-      <span className="min-w-0">
-        <span className="block text-xs font-semibold tracking-wide text-brand-600 uppercase dark:text-brand-400">{t('home.weeksRange', { a: stage.from, b: stage.to })}</span>
-        <span className="font-display block text-lg leading-snug font-semibold">{stage.title[locale]}</span>
-        <span className="mt-0.5 block text-sm leading-snug text-stone-600 dark:text-stone-400">{stage.text[locale]}</span>
-        <span className="mt-1.5 block text-sm font-semibold text-brand-600 dark:text-brand-400">{t('home.seeWeeks')}</span>
-      </span>
-    </button>
     {g.daysLeft <= 28 && (
       <button onClick={() => setBornOpen(true)} className="flex w-full items-center justify-between rounded-2xl bg-sage-100 px-4 py-3.5 text-left font-semibold text-sage-700 dark:bg-sage-700/25 dark:text-sage-100">
         <span>🎉 {t('home.bornAsk', { name: baby.name })}</span><span>›</span>
@@ -156,12 +164,33 @@ function PregnancyHero({ baby, settings }: { baby: Baby; settings: Settings }) {
   )
 }
 
+/** This stage of the pregnancy, opening the week-by-week guide. Sits below the family card. */
+function StageCard({ baby }: { baby: Baby }) {
+  const { t, locale } = useI18n()
+  const g = gestationAt(baby.dueDate)
+  const stage = stageInfoAt(g.weeks)
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="flex w-full items-center gap-4 rounded-2xl bg-white p-4 text-left ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-800">
+        <span className="min-w-0">
+          <span className="block text-xs font-semibold tracking-wide text-brand-700 uppercase dark:text-brand-200">{t('home.weeksRange', { a: stage.from, b: stage.to })}</span>
+          <span role="heading" aria-level={2} className="font-display block text-lg leading-snug font-semibold">{stage.title[locale]}</span>
+          <span className="mt-0.5 block text-sm leading-snug text-stone-600 dark:text-stone-400">{stage.text[locale]}</span>
+          <span className="mt-1.5 block text-sm font-semibold text-brand-700 dark:text-brand-200">{t('home.seeWeeks')}</span>
+        </span>
+      </button>
+      <WeekByWeek open={open} onClose={() => setOpen(false)} week={g.weeks} />
+    </>
+  )
+}
+
 function BornHero({ age, days }: { age: number; days: number }) {
   const { t, locale } = useI18n()
   return (
-    <section className="rounded-3xl bg-gradient-to-br from-brand-400 to-brand-600 p-6 text-white shadow-lg">
-      <p className="font-display text-[2rem] leading-tight font-semibold">{age < 1 ? t('home.ageDays', { n: days }) : t('home.ageNow', { n: Math.floor(age) })}</p>
-      <p className="mt-2 text-sm opacity-90">{t('home.currentSize', { size: sizeLabel(currentSize(age), locale) })}</p>
+    <section className="rounded-3xl bg-gradient-to-br from-[#b9553a] to-brand-700 p-6 text-white shadow-lg">
+      <h2 className="font-display text-[2rem] leading-tight font-semibold">{age < 1 ? t('home.ageDays', { n: days }) : t('home.ageNow', { n: Math.floor(age) })}</h2>
+      <p className="mt-2 text-sm">{t('home.currentSize', { size: sizeLabel(currentSize(age), locale) })}</p>
     </section>
   )
 }

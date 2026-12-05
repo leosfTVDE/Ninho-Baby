@@ -109,7 +109,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <main className="safe-top w-full min-w-0 px-4 pb-28 pt-6 md:px-8 md:pb-10">{children}</main>
       <nav className="safe-bottom fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-sand-200 bg-sand-50/95 backdrop-blur md:hidden dark:border-stone-800 dark:bg-stone-950/95">
         {links.map(({ to, label, Icon }) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium', isActive ? 'text-brand-600 dark:text-brand-400' : 'text-stone-500')}>
+          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium', isActive ? 'text-brand-700 dark:text-brand-400' : 'text-stone-600 dark:text-stone-400')}>
             <Icon /> {label}
           </NavLink>
         ))}

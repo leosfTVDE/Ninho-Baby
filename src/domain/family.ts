@@ -92,7 +92,7 @@ const NEWS: { from: number; text: L10n }[] = [
   { from: 7, text: { 'pt-BR': 'Os bracinhos e as perninhas estão se formando.', 'pt-PT': 'Os bracinhos e as perninhas estão a formar-se.', en: 'Little arms and legs are forming.' } },
   { from: 9, text: { 'pt-BR': 'Já se mexe, mesmo que a mamãe ainda não sinta.', 'pt-PT': 'Já se mexe, mesmo que a mãe ainda não sinta.', en: 'Already moving, even if mum can’t feel it yet.' } },
   { from: 14, text: { 'pt-BR': 'Faz caretas e chupa o dedo. Os chutes estão chegando!', 'pt-PT': 'Faz caretas e chucha no dedo. Os pontapés estão a chegar!', en: 'Pulling faces and sucking a thumb. Kicks are coming!' } },
-  { from: 22, text: { 'pt-BR': 'Já reconhece a voz da mamãe e do papai.', 'pt-PT': 'Já reconhece a voz da mãe e do pai.', en: 'Already recognises mum’s and dad’s voices.' } },
+  { from: 22, text: { 'pt-BR': 'Já reconhece as vozes de quem mais conversa com o bebê.', 'pt-PT': 'Já reconhece as vozes de quem mais conversa com o bebé.', en: 'Already recognises the voices of the people who talk to them most.' } },
   { from: 30, text: { 'pt-BR': 'Está ganhando peso e se preparando para nascer.', 'pt-PT': 'Está a ganhar peso e a preparar-se para nascer.', en: 'Gaining weight and getting ready to be born.' } },
 ]
 

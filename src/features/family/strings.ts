@@ -111,6 +111,10 @@ const S = {
   cardMonth: { 'pt-BR': '{nome} faz {meses}! 🎂', en: '{nome} is {meses}! 🎂' },
   sendFamily: { 'pt-BR': '💬 Enviar pra família', 'pt-PT': '💬 Enviar para a família', en: '💬 Send to family' },
   sent: { 'pt-BR': '✓ Enviado esta semana', en: '✓ Sent this week' },
+  sentNextWeek: { 'pt-BR': 'Enviado ✓ A próxima novidade chega na semana {n}.', en: 'Sent ✓ The next update comes in week {n}.' },
+  sentNextMonth: { 'pt-BR': 'Enviado ✓ A próxima novidade chega no mês que vem.', en: 'Sent ✓ The next update comes next month.' },
+  sendAgain: { 'pt-BR': 'Enviar de novo', en: 'Send again' },
+  copyFail: { 'pt-BR': 'Não deu para copiar. Toque e segure no texto verde para copiar.', en: 'Couldn’t copy. Touch and hold the green text to copy it.' },
   copyText: { 'pt-BR': 'Copiar texto', en: 'Copy text' },
   configure: { 'pt-BR': 'Ajustar mensagem e links', 'pt-PT': 'Ajustar mensagem e ligações', en: 'Adjust message and links' },
   // Public page

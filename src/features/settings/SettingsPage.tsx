@@ -109,6 +109,7 @@ export default function SettingsPage({ baby, settings }: { baby: Baby; settings:
 
       <Card className="space-y-2">
         <Link to="?tour=1" className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-semibold ring-1 ring-sand-200 hover:bg-sand-100 dark:bg-stone-800 dark:ring-stone-700">❓ {t('settings.howItWorks')}</Link>
+        {settings.firstStepsDismissed && <Button variant="secondary" className="w-full" onClick={() => saveSettings({ firstStepsDismissed: false })}>✅ {t('firstSteps.show')}</Button>}
         {install && <Button variant="secondary" className="w-full" onClick={() => install.prompt()}>📲 {t('settings.install')}</Button>}
         <Button variant="secondary" className="w-full" onClick={exportData} disabled={!entitlementsFor(settings.plan).exportData}>{t('settings.export')}</Button>
         <Button variant="ghost" className="w-full text-red-600" onClick={async () => { if (confirm(t('settings.resetConfirm'))) { await db.delete(); location.href = '/' } }}>{t('settings.reset')}</Button>

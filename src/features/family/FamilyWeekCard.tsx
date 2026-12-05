@@ -45,11 +45,25 @@ export function weekShare(baby: Baby, settings: Settings, locale: Locale) {
 export default function FamilyWeekCard({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { locale } = useI18n()
   const p = prefsOf(settings)
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('')
   const [params, setParams] = useSearchParams()
   const ref = useRef<HTMLElement>(null)
   const [flash, setFlash] = useState(false)
-  const { title, text, fetus, fullText, send, sent } = weekShare(baby, settings, locale)
+  const { key, title, text, fullText, send, sent } = weekShare(baby, settings, locale)
+  const next = key.startsWith('w') ? Number(key.slice(1)) + 1 : 0
+
+  const copy = async () => {
+    let ok = false
+    try { await navigator.clipboard.writeText(fullText); ok = true } catch {
+      // Older iOS / missing permission: fall back to a hidden textarea.
+      const ta = Object.assign(document.createElement('textarea'), { value: fullText, readOnly: true })
+      ta.style.cssText = 'position:fixed;opacity:0'
+      document.body.appendChild(ta); ta.select()
+      try { ok = document.execCommand('copy') } catch { ok = false }
+      ta.remove()
+    }
+    setCopied(ok ? 'ok' : 'fail'); setTimeout(() => setCopied(''), ok ? 1500 : 4000)
+  }
 
   // Opened from the parents' reminder ("Enviar agora"): bring the card into view.
   useEffect(() => {
@@ -63,22 +77,28 @@ export default function FamilyWeekCard({ baby, settings }: { baby: Baby; setting
 
   return (
     <section ref={ref} className={cx('rounded-2xl bg-white p-4 ring-1 ring-sand-200 transition-shadow dark:bg-stone-900 dark:ring-stone-800', flash && 'ring-4! ring-[#25d366]!')}>
-      <div className="flex items-center gap-3">
-        {fetus ? <img src={fetus} alt="" className="h-16 w-16 shrink-0" /> : <span className="grid h-16 w-16 shrink-0 place-items-center text-4xl">👶</span>}
-        <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase dark:text-brand-400">{ft(locale, 'cardTitle')}</p>
-          <p className="font-display text-lg leading-snug font-semibold">{title}</p>
+      <div className="flex items-start gap-3">
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#dcf8c6] text-2xl dark:bg-sage-700/30" aria-hidden>💬</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-semibold tracking-wide text-brand-700 uppercase dark:text-brand-200">{ft(locale, 'cardTitle')}</p>
+          <h2 className="font-display text-lg leading-snug font-semibold">{title}</h2>
         </div>
-        <HelpButton topic="familyCard" locale={locale} compact className="ml-auto self-start" />
       </div>
-      <p className="mt-3 rounded-xl bg-[#dcf8c6] p-3 text-sm leading-snug text-stone-800 dark:bg-sage-700/30 dark:text-stone-100">{text}</p>
+      <p className="mt-3 rounded-xl bg-[#dcf8c6] p-3 text-sm leading-snug text-stone-800 select-text dark:bg-sage-700/30 dark:text-stone-100">{text}</p>
+      {sent && (
+        <p role="status" className="mt-3 rounded-xl bg-sage-50 px-3 py-2.5 text-sm font-semibold text-sage-700 dark:bg-sage-700/20 dark:text-sage-100">
+          {next ? ft(locale, 'sentNextWeek', { n: next }) : ft(locale, 'sentNextMonth')}
+        </p>
+      )}
       <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
-        <Button className="w-full bg-[#25d366]! hover:bg-[#1ebe5b]! active:bg-[#1aa851]!" onClick={send}>{ft(locale, 'sendFamily')}</Button>
-        <Button variant="secondary" onClick={async () => { await navigator.clipboard.writeText(fullText); setCopied(true); setTimeout(() => setCopied(false), 1500) }}>{copied ? ft(locale, 'copied') : ft(locale, 'copyText')}</Button>
+        {/* WhatsApp green with dark text: white on #25d366 is unreadable in daylight (2:1). */}
+        <Button className={cx('w-full py-3 text-ink-900! bg-[#25d366]! hover:bg-[#1ebe5b]! active:bg-[#1aa851]!', sent && 'bg-[#25d366]/70!')} onClick={send}>{sent ? ft(locale, 'sendAgain') : ft(locale, 'sendFamily')}</Button>
+        <Button variant="secondary" className="py-3" onClick={copy}>{copied === 'ok' ? ft(locale, 'copied') : ft(locale, 'copyText')}</Button>
       </div>
-      <div className="mt-2 flex items-center justify-between text-xs">
-        <span className="font-medium text-sage-700 dark:text-sage-100">{sent ? ft(locale, 'sent') : ''}</span>
-        <Link to="/familia#mensagem" className="font-semibold text-brand-600 dark:text-brand-400">{ft(locale, 'configure')} ›</Link>
+      {copied === 'fail' && <p role="alert" className="mt-2 text-xs text-red-700 dark:text-red-300">{ft(locale, 'copyFail')}</p>}
+      <div className="mt-1 flex items-center justify-between">
+        <HelpButton topic="familyCard" locale={locale} />
+        <Link to="/familia#mensagem" className="-mr-2 px-2 py-2.5 text-sm font-semibold whitespace-nowrap text-brand-700 dark:text-brand-200">{ft(locale, 'configure')} ›</Link>
       </div>
     </section>
   )

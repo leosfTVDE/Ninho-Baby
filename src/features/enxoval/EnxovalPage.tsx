@@ -24,7 +24,7 @@ export function explainText(parts: ExplainPart[], t: T, locale: Settings['locale
     .map((p) => {
       switch (p.k) {
         case 'sized':
-          return t('explain.sized', { size: sizeLabel(p.size, locale), season: t(`season.${p.season}`), thermal: t(`thermal.${p.thermal}`), n: p.months, months: t(p.months === 1 ? 'explain.month' : 'explain.months') })
+          return t('explain.sized', { size: sizeLabel(p.size, locale), seasonIn: t(`seasonIn.${p.season}`), thermal: t(`thermal.${p.thermal}`), n: p.months, months: t(p.months === 1 ? 'explain.month' : 'explain.months') })
         case 'season':
           return t('explain.season', { season: t(`season.${p.season}`), thermal: t(`thermal.${p.thermal}`) })
         case 'standard':

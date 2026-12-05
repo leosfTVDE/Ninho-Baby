@@ -11,7 +11,7 @@ export function HelpButton({ topic, locale, compact, className }: { topic: HelpK
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} aria-label={`${L.open} ${h.title}`}
-        className={cx('inline-flex shrink-0 items-center gap-1 rounded-full bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-100 dark:bg-stone-800 dark:text-brand-200 dark:ring-stone-700',
+        className={cx('relative inline-flex shrink-0 items-center gap-1 after:absolute after:-inset-2 after:content-[""] rounded-full bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-100 dark:bg-stone-800 dark:text-brand-200 dark:ring-stone-700',
           compact ? 'h-7 w-7 justify-center text-sm' : 'px-2.5 py-1 text-xs', className)}>
         <span className={cx('grid place-items-center rounded-full bg-brand-500 font-bold text-white', compact ? 'h-5 w-5 text-[11px]' : 'h-4 w-4 text-[10px]')}>?</span>
         {!compact && L.open}

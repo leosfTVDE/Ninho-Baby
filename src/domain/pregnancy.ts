@@ -129,7 +129,7 @@ export const STAGE_INFO: StageInfo[] = [
   },
   {
     id: 'chubby', from: 22, to: 29,
-    title: { 'pt-BR': 'Ouve a sua voz', 'pt-PT': 'Ouve a sua voz', en: 'Hears your voice' },
+    title: { 'pt-BR': 'Já ouve a voz de vocês', 'pt-PT': 'Já ouve a vossa voz', en: 'Hears your voice' },
     text: {
       'pt-BR': 'Reconhece sons e vozes, abre os olhos (~26–28 semanas) e começa a ganhar gordurinha.',
       'pt-PT': 'Reconhece sons e vozes, abre os olhos (~26–28 semanas) e começa a ganhar gordurinha.',
