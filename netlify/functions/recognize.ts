@@ -1,5 +1,7 @@
 import Anthropic from '@anthropic-ai/sdk'
 import type { Config } from '@netlify/functions'
+import { getStore } from '@netlify/blobs'
+import { identityUser } from '../lib/auth'
 
 // Keep in sync with src/domain/catalog.ts (recognizable: true)
 const CATEGORIES = [
@@ -42,9 +44,18 @@ colorHex: the dominant garment color (not the background) as #rrggbb. pattern: s
 confidence: 0..1 for the category.`
 
 const MAX_B64 = 2_000_000 // ~1.5 MB jpeg; client sends ~100 KB
+/** Each photo costs real money: only signed-in users, at most this many per day. */
+const DAILY_LIMIT = Number(process.env.NINHO_RECOGNIZE_DAILY || 40)
 
 export default async (req: Request) => {
   if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
+  const user = await identityUser(req)
+  if (!user) return Response.json({ error: 'login_required' }, { status: 401 })
+  const usage = getStore({ name: 'usage', consistency: 'strong' })
+  const dayKey = `recognize/${user.id}/${new Date().toISOString().slice(0, 10)}`
+  const used = Number((await usage.get(dayKey, { type: 'text' })) ?? 0)
+  if (used >= DAILY_LIMIT) return Response.json({ error: 'daily_limit' }, { status: 429 })
+  await usage.set(dayKey, String(used + 1))
   let body: { image?: string }
   try {
     body = await req.json()
@@ -106,4 +117,4 @@ async function classify(client: Anthropic, model: string, image: string): Promis
   return { out: JSON.parse(text.text), refused: false, usage }
 }
 
-export const config: Config = { path: '/api/recognize' }
+export const config: Config = { path: '/api/recognize', rateLimit: { windowLimit: 15, windowSize: 60, aggregateBy: ['ip', 'domain'] } }

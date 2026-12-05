@@ -1,4 +1,5 @@
 import type { PublicGiftList, Reservation } from '../domain/types'
+import { authHeaders } from './session'
 
 export interface RecognizeResult {
   categoryId: string
@@ -18,7 +19,7 @@ async function json<T>(res: Response): Promise<T> {
 export async function recognizeGarment(imageBase64: string, locale: string): Promise<RecognizeResult> {
   return json(await fetch('/api/recognize', {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...(await authHeaders()) },
     body: JSON.stringify({ image: imageBase64, locale }),
   }))
 }

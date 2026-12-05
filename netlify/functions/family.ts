@@ -2,7 +2,8 @@ import type { Config, Context } from '@netlify/functions'
 import { eventsOn, lt, monthsBetween as monthsSince, type FamilySnapshot } from '../../src/domain/family'
 import { fetusImage } from '../../src/domain/fetusStages'
 import { gestationAt } from '../../src/domain/pregnancy'
-import { familyStore, localNow, sendPush, sha256, type ParentReminder, type StoredSub } from '../lib/push'
+import { cleanSnapshot } from '../lib/snapshot'
+import { familyStore, localNow, pushEndpointOk, sendPush, sha256, type ParentReminder, type StoredSub } from '../lib/push'
 
 /**
  * "Acompanhe o bebê" family links.
@@ -18,6 +19,9 @@ import { familyStore, localNow, sendPush, sha256, type ParentReminder, type Stor
 const SLUG = /^[a-z0-9]{8,32}$/
 const bearer = (req: Request) => req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
 const noStore = { 'cache-control': 'no-store' }
+/** Caps so junk sign-ups can't flood the hourly push job. */
+const MAX_SUBS_PER_LINK = 200
+const MAX_PARENTS = 3000
 
 async function subsOf(slug: string) {
   const s = familyStore()
@@ -42,12 +46,14 @@ export default async (req: Request, ctx: Context) => {
     const body = (await req.json().catch(() => null)) as (Partial<ParentReminder> & { subscription?: ParentReminder['sub']; endpoint?: string }) | null
     const endpoint = body?.subscription?.endpoint ?? body?.endpoint
     if (!endpoint || !/^https:\/\//.test(endpoint)) return Response.json({ error: 'invalid' }, { status: 400 })
+    if (action === 'subscribe' && !pushEndpointOk(endpoint)) return Response.json({ error: 'invalid' }, { status: 400 })
     const key = `parent/${(await sha256(endpoint)).slice(0, 32)}`
     if (action === 'unsubscribe') { await s.delete(key); return Response.json({ ok: true }) }
-    if (action !== 'subscribe' || !body?.subscription) return Response.json({ error: 'invalid' }, { status: 400 })
+    if (action !== 'subscribe' || !body?.subscription?.keys?.p256dh || !body.subscription.keys.auth) return Response.json({ error: 'invalid' }, { status: 400 })
     const iso = /^\d{4}-\d{2}-\d{2}$/
     if (!body.dueDate || !iso.test(body.dueDate) || (body.birthDate && !iso.test(body.birthDate))) return Response.json({ error: 'invalid' }, { status: 400 })
     const prev = (await s.get(key, { type: 'json' })) as ParentReminder | null
+    if (!prev && (await s.list({ prefix: 'parent/' })).blobs.length >= MAX_PARENTS) return Response.json({ error: 'full' }, { status: 429 })
     const rec: ParentReminder = {
       sub: body.subscription, tz: String(body.tz || 'UTC').slice(0, 64), babyName: String(body.babyName || '').slice(0, 60),
       dueDate: body.dueDate, birthDate: body.birthDate || undefined,
@@ -102,12 +108,9 @@ export default async (req: Request, ctx: Context) => {
     const hash = await sha256(token)
     const claim = await s.set(`owner/${slug}`, hash, { onlyIfNew: true })
     if (!claim.modified && (await s.get(`owner/${slug}`, { type: 'text' })) !== hash) return Response.json({ error: 'forbidden' }, { status: 403 })
-    const body = (await req.json().catch(() => null)) as FamilySnapshot | null
-    if (!body?.babyName || !/^\d{4}-\d{2}-\d{2}$/.test(body.dueDate ?? '') || !Array.isArray(body.dates) || body.dates.length > 100) {
-      return Response.json({ error: 'invalid' }, { status: 400 })
-    }
+    const snap = cleanSnapshot(await req.json().catch(() => null), slug)
+    if (!snap) return Response.json({ error: 'invalid' }, { status: 400 })
     const prev = (await s.get(`snap/${slug}`, { type: 'json' })) as FamilySnapshot | null
-    const snap: FamilySnapshot = { ...body, slug, babyName: body.babyName.slice(0, 60), message: body.message?.slice(0, 500), updatedAt: Date.now() }
     await s.setJSON(`snap/${slug}`, snap)
 
     // Birth: tell everyone right away (once).
@@ -139,10 +142,11 @@ export default async (req: Request, ctx: Context) => {
     if (!snap || snap.disabled) return Response.json({ error: 'not_found' }, { status: 404 })
     const body = (await req.json().catch(() => null)) as { subscription?: StoredSub['sub']; tz?: string } | null
     const sub = body?.subscription
-    if (!sub?.endpoint || !/^https:\/\//.test(sub.endpoint) || !sub.keys?.p256dh || !sub.keys?.auth) return Response.json({ error: 'invalid' }, { status: 400 })
+    if (!sub?.endpoint || !pushEndpointOk(sub.endpoint) || !sub.keys?.p256dh || !sub.keys?.auth) return Response.json({ error: 'invalid' }, { status: 400 })
     const tz = (body?.tz ?? 'UTC').slice(0, 64)
     const key = `subs/${slug}/${(await sha256(sub.endpoint)).slice(0, 32)}`
     const existing = (await s.get(key, { type: 'json' })) as StoredSub | null
+    if (!existing && (await subsOf(slug)).length >= MAX_SUBS_PER_LINK) return Response.json({ error: 'full' }, { status: 429 })
     // Don't re-send what the person can already see on the page today.
     const { date } = localNow(tz)
     const today = eventsOn(snap, date).map((e) => e.key)

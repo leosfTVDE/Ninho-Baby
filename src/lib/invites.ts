@@ -1,4 +1,4 @@
-import { refreshSession } from '@netlify/identity'
+import { authHeaders } from './session'
 
 export interface Invite { code: string; createdAt: string; usedBy?: string; usedAt?: string }
 
@@ -15,9 +15,7 @@ export async function checkInviteCode(code: string) {
 /** Owner-only list (null when this account isn't an owner). */
 export async function fetchInvites(more = false): Promise<Invite[] | null> {
   try {
-    await refreshSession().catch(() => null)
-    const jwt = /(?:^|;\s*)nf_jwt=([^;]+)/.exec(document.cookie)?.[1]
-    const r = await fetch(more ? '/api/invites/more' : '/api/invites', { method: more ? 'POST' : 'GET', credentials: 'same-origin', headers: jwt ? { authorization: `Bearer ${jwt}` } : {} })
+    const r = await fetch(more ? '/api/invites/more' : '/api/invites', { method: more ? 'POST' : 'GET', credentials: 'same-origin', headers: await authHeaders() })
     return r.ok ? await r.json() : null
   } catch { return null }
 }

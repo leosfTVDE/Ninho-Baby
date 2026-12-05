@@ -85,7 +85,7 @@ export default function GiftsPage({ baby, settings }: { baby: Baby; settings: Se
             <ul className="space-y-2 text-sm">
               {reservations.map((r, i) => (
                 <li key={i} className="flex justify-between gap-2">
-                  <span><b>{r.name}</b> · {preview.items.find((x) => x.id === r.itemId)?.label ?? '—'} ×{r.qty}{r.message && <em className="block text-stone-500">“{r.message}”</em>}</span>
+                  <span><b>{String(r.name ?? '')}</b> · {preview.items.find((x) => x.id === r.itemId)?.label ?? '—'} ×{Number(r.qty) || 1}{typeof r.message === 'string' && r.message && <em className="block text-stone-500">“{r.message}”</em>}</span>
                 </li>
               ))}
             </ul>

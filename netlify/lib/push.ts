@@ -68,3 +68,12 @@ export function localNow(tz: string, now = new Date()) {
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '00'
   return { date: `${get('year')}-${get('month')}-${get('day')}`, hour: Number(get('hour')) }
 }
+
+/** Only real browser push services (Apple, Google, Mozilla, Microsoft) may receive our POSTs. */
+export function pushEndpointOk(endpoint: unknown) {
+  if (typeof endpoint !== 'string') return false
+  try {
+    const u = new URL(endpoint)
+    return u.protocol === 'https:' && /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/.test(u.hostname)
+  } catch { return false }
+}

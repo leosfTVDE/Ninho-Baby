@@ -8,13 +8,27 @@ import { familyStore, localNow, sendPush, vapidReady, type ParentReminder, type 
  * due today in *their* timezone (new week, countdown, month-day, special dates),
  * once each, from 9:00 local time.
  */
+/** Scheduled functions have a short time limit: stop starting new work after this. */
+const BUDGET_MS = 24_000
+
 export default async () => {
   if (!vapidReady()) return new Response('no vapid keys')
+  const t0 = Date.now()
+  let sent = 0
+  // Each part runs on its own and each record is isolated: one bad record can't stop the rest.
+  try { sent += await remindParents(t0) } catch (e) { console.error('[family-push] parents', (e as Error).message) }
+  try { sent += await notifyRelatives(t0) } catch (e) { console.error('[family-push] relatives', (e as Error).message) }
+  return new Response(`sent ${sent}`)
+}
+
+async function notifyRelatives(t0: number) {
   const s = familyStore()
   const { blobs } = await s.list({ prefix: 'subs/' })
   const snaps = new Map<string, (FamilySnapshot & { disabled?: boolean }) | null>()
   let sent = 0
   for (const b of blobs) {
+    if (Date.now() - t0 > BUDGET_MS) { console.log('[family-push] time budget reached'); break }
+    try {
     const slug = b.key.split('/')[1]
     if (!snaps.has(slug)) snaps.set(slug, (await s.get(`snap/${slug}`, { type: 'json' })) as FamilySnapshot | null)
     const snap = snaps.get(slug)
@@ -36,9 +50,9 @@ export default async () => {
     }
     if (!alive) await s.delete(b.key)
     else await s.setJSON(b.key, { ...sub, sent: [...sub.sent, ...due.map((e) => e.key)].slice(-200) })
+    } catch (e) { console.error('[family-push] skip', b.key, (e as Error).message) }
   }
-  sent += await remindParents()
-  return new Response(`sent ${sent}`)
+  return sent
 }
 
 export const config: Config = { schedule: '@hourly' }
@@ -56,11 +70,13 @@ const P: Record<string, Record<Loc, string>> = {
 const fillP = (k: string, l: Loc, v: Record<string, string | number>) => P[k][l].replace(/\{(\w+)\}/g, (_, x) => String(v[x] ?? ''))
 
 /** Parents: on the day the week (or month) changes, from 8:00 local, one hour before family notices. */
-async function remindParents() {
+async function remindParents(t0: number) {
   const s = familyStore()
   const { blobs } = await s.list({ prefix: 'parent/' })
   let sent = 0
   for (const b of blobs) {
+    if (Date.now() - t0 > BUDGET_MS) break
+    try {
     const r = (await s.get(b.key, { type: 'json' })) as ParentReminder | null
     if (!r) continue
     const { date, hour } = localNow(r.tz)
@@ -86,6 +102,7 @@ async function remindParents() {
     if (!alive) { await s.delete(b.key); continue }
     sent++
     await s.setJSON(b.key, { ...r, sent: [...r.sent, e.key].slice(-100) })
+    } catch (err) { console.error('[family-push] skip', b.key, (err as Error).message) }
   }
   return sent
 }

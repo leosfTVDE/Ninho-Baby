@@ -18,6 +18,8 @@ async function sha256(s: string) {
 }
 
 const store = () => getStore({ name: 'gift-lists', consistency: 'strong' })
+/** Guest-typed text: strings only (anything else would break the owner's screen). */
+const text = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) || undefined : undefined)
 const bearer = (req: Request) => req.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
 
 interface Slot { itemId: string; name: string; message?: string; at: number; group: string }
@@ -69,14 +71,14 @@ export default async (req: Request, ctx: Context) => {
 
   if (req.method === 'POST' && action === 'reserve') {
     const body = (await req.json().catch(() => null)) as { itemId?: string; name?: string; qty?: number; message?: string } | null
-    const name = body?.name?.trim().slice(0, 60)
-    const qty = Math.max(1, Math.min(20, Math.floor(body?.qty ?? 1)))
-    if (!body?.itemId || !name) return Response.json({ error: 'invalid' }, { status: 400 })
+    const name = text(body?.name, 60)
+    const qty = Math.max(1, Math.min(20, Math.floor(Number(body?.qty) || 1)))
+    if (typeof body?.itemId !== 'string' || !name) return Response.json({ error: 'invalid' }, { status: 400 })
     const list = (await s.get(`${slug}/list`, { type: 'json' })) as { items: { id: string; missing: number }[] } | null
     const item = list?.items.find((i) => i.id === body.itemId)
     if (!item) return Response.json({ error: 'not_found' }, { status: 404 })
     const groupId = crypto.randomUUID()
-    const slot: Slot = { itemId: item.id, name, message: body.message?.slice(0, 280), at: Date.now(), group: groupId }
+    const slot: Slot = { itemId: item.id, name, message: text(body.message, 280), at: Date.now(), group: groupId }
     let taken = 0
     for (let i = 0; i < item.missing && taken < qty; i++) {
       const r = await s.setJSON(`${slug}/res/${item.id}/${i}`, slot, { onlyIfNew: true })
@@ -89,19 +91,19 @@ export default async (req: Request, ctx: Context) => {
   // Cart checkout: one guest, several items, one message. Each unit is still an atomic slot.
   if (req.method === 'POST' && action === 'checkout') {
     const body = (await req.json().catch(() => null)) as { name?: string; message?: string; lines?: { itemId?: string; qty?: number }[] } | null
-    const name = body?.name?.trim().slice(0, 60)
+    const name = text(body?.name, 60)
     const lines = Array.isArray(body?.lines) ? body.lines.slice(0, 100) : []
     if (!name || !lines.length) return Response.json({ error: 'invalid' }, { status: 400 })
     const list = (await s.get(`${slug}/list`, { type: 'json' })) as { items: { id: string; missing: number }[] } | null
     if (!list) return Response.json({ error: 'not_found' }, { status: 404 })
     const order = crypto.randomUUID()
     const at = Date.now()
-    const message = body?.message?.slice(0, 280)
+    const message = text(body?.message, 280)
     const results: { itemId: string; requested: number; taken: number }[] = []
     for (const line of lines) {
-      const item = list.items.find((i) => i.id === line.itemId)
-      const qty = Math.max(1, Math.min(20, Math.floor(line.qty ?? 1)))
-      if (!item) { results.push({ itemId: String(line.itemId), requested: qty, taken: 0 }); continue }
+      const item = list.items.find((i) => i.id === line?.itemId)
+      const qty = Math.max(1, Math.min(20, Math.floor(Number(line?.qty) || 1)))
+      if (!item) { results.push({ itemId: String(line?.itemId), requested: qty, taken: 0 }); continue }
       const slot: Slot = { itemId: item.id, name, message, at, group: `${order}:${item.id}` }
       let taken = 0
       for (let i = 0; i < item.missing && taken < qty; i++) {

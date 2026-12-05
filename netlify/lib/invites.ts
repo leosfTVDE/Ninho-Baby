@@ -5,14 +5,13 @@ export const inviteStore = () => getStore({ name: 'invites', consistency: 'stron
 
 export interface Invite { code: string; createdAt: string; usedBy?: string; usedAt?: string }
 
-/** Accounts created before invites existed are the owners (can see the codes). */
-export const FOUNDERS_BEFORE = '2026-12-05T17:40:00Z'
 
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // no 0/O/1/I
 export const normCode = (c: unknown) => String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '')
 
 function newCode() {
-  const b = crypto.getRandomValues(new Uint8Array(5))
+  // 8 symbols from 32 = 40 bits: not guessable, still easy to type.
+  const b = crypto.getRandomValues(new Uint8Array(8))
   return 'NINHO' + Array.from(b, (x) => ALPHA[x % ALPHA.length]).join('')
 }
 
