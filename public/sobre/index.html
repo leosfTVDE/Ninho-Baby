@@ -44,7 +44,8 @@ header.hero::after{content:"";position:absolute;left:-90px;bottom:-120px;width:3
 .hero .btn.ghost{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.35)}
 .hero small{display:block;margin-top:14px;opacity:.85;font-size:13px}
 .phone{width:290px;max-width:100%;margin:0 auto;border-radius:42px;padding:10px;background:#1d1a18;box-shadow:0 30px 60px rgba(60,15,5,.35)}
-.phone img{width:100%;display:block;border-radius:33px}
+.phone img{width:100%;height:auto;display:block;border-radius:33px}
+.phone{align-self:flex-start;line-height:0}
 .phone.sm{width:230px;border-radius:34px;padding:8px}
 .phone.sm img{border-radius:27px}
 section{padding:88px 0}
@@ -62,7 +63,7 @@ h2{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(30px,4vw,4
 .feature ul{list-style:none;margin-top:16px;display:grid;gap:10px}
 .feature li{padding-left:28px;position:relative;color:var(--muted)}
 .feature li::before{content:"✓";position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;background:var(--sage-l);color:#4c7a63;font-size:12px;font-weight:700;display:grid;place-items:center}
-.feature .shots{display:flex;gap:16px;justify-content:center}
+.feature .shots{display:flex;gap:16px;justify-content:center;align-items:flex-start}
 .feature .shots .phone:nth-child(2){margin-top:46px}
 .tag{display:inline-block;font-size:12px;font-weight:600;background:var(--brand-l);color:var(--brand-d);border-radius:999px;padding:4px 10px}
 .tag.sage{background:var(--sage-l);color:#4c7a63}
