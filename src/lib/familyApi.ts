@@ -41,18 +41,31 @@ export const isSubscribedHere = (slug: string) => localStorage.getItem(subKey(sl
 export async function subscribeFamily(slug: string): Promise<'ok' | 'denied' | 'error'> {
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') return 'denied'
+  let step = 'key'
   try {
     const { key } = await json<{ key: string | null }>(await fetch('/api/family/key'))
-    if (!key) return 'error'
-    const reg = await navigator.serviceWorker.ready
-    const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(key) }))
+    if (!key) throw new Error('no_vapid_key')
+    step = 'sw'
+    // The page may have been opened before the service worker existed (e.g. first launch from the iPhone home screen).
+    const reg = (await navigator.serviceWorker.getRegistration('/')) ?? (await navigator.serviceWorker.register('/sw.js', { scope: '/' }))
+    const ready = await Promise.race([navigator.serviceWorker.ready, new Promise<ServiceWorkerRegistration>((r) => setTimeout(() => r(reg), 8000))])
+    step = 'subscribe'
+    const appKey = b64ToBytes(key)
+    let sub = await ready.pushManager.getSubscription()
+    if (!sub) {
+      try { sub = await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
+      catch { await new Promise((r) => setTimeout(r, 1500)); sub = await ready.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: appKey }) }
+    }
+    step = 'save'
     await json(await fetch(`/api/family/${slug}/subscribe`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ subscription: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
     }))
     localStorage.setItem(subKey(slug), '1')
     return 'ok'
-  } catch {
+  } catch (e) {
+    const err = e as Error
+    fetch(`/api/family/${slug}/log`, { method: 'POST', body: `${step}: ${err?.name ?? ''} ${err?.message ?? String(e)} | standalone=${isStandalone()} perm=${Notification.permission} sw=${!!navigator.serviceWorker.controller}` }).catch(() => {})
     return 'error'
   }
 }

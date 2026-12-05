@@ -127,6 +127,12 @@ export default async (req: Request, ctx: Context) => {
     return Response.json({ ok: true })
   }
 
+  if (req.method === 'POST' && action === 'log') {
+    const body = (await req.text().catch(() => '')).slice(0, 500)
+    console.log(`[family-subscribe-error] ${slug} ${req.headers.get('user-agent') ?? ''} :: ${body}`)
+    return Response.json({ ok: true })
+  }
+
   return new Response('Method not allowed', { status: 405 })
 }
 
