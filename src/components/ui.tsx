@@ -98,8 +98,6 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-sand-200 sm:hidden dark:bg-stone-700" />
         <h2 className="mb-4 text-lg font-bold">{title}</h2>
         {children}
-        {/* Room for the host's floating badge so it never covers the sheet's buttons. */}
-        <div className="h-14 sm:hidden" aria-hidden />
       </div>
     </div>
   )
