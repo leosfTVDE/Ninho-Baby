@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ninho Baby — do primeiro chute ao primeiro body</title>
-<meta name="description" content="Enxoval sob medida, guarda-roupa por foto e lista de presentes sem repetir. Um app gratuito para organizar a chegada do bebê, em família.">
+<meta name="description" content="Enxoval sob medida, guarda-roupa por foto e lista de presentes sem repetir. Um app gratuito para organizar a chegada do bebê, com a família perto, mesmo de longe.">
 <meta property="og:title" content="Ninho Baby — do primeiro chute ao primeiro body">
 <meta property="og:description" content="Enxoval sob medida, guarda-roupa por foto e lista de presentes sem repetir — num só lugar.">
 <link rel="canonical" href="https://ninhobaby.app/sobre/">
@@ -87,6 +87,15 @@ summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-cont
 summary::after{content:"+";color:var(--brand);font-size:22px;line-height:1}
 details[open] summary::after{content:"–"}
 details p{color:var(--muted);margin-top:10px;font-size:15.5px}
+.mock{width:240px;max-width:47%;height:auto;display:block;filter:drop-shadow(0 22px 30px rgba(60,15,5,.18))}
+.feature .shots .mock:nth-child(2){margin-top:46px}
+.soon{background:#fff6d8;color:#8a6a10}
+.now{background:var(--sage-l);color:#4c7a63}
+.longe{background:linear-gradient(160deg,#e3efe8 0%,#fbe3da 100%);border-radius:36px;padding:56px 40px;text-align:center;margin-top:8px}
+.longe h2{font-size:clamp(34px,5vw,52px)}
+.longe .sub{margin:0 auto}
+.longe .ocean{font-size:44px;letter-spacing:6px;margin:6px 0 4px}
+.longe .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px;text-align:left}
 .final{background:radial-gradient(120% 120% at 80% 0%,#f4b39c 0%,#e07a5f 50%,#b9553a 100%);color:#fff;border-radius:36px;padding:56px 32px;text-align:center;position:relative;overflow:hidden}
 .final h2{color:#fff}
 .final p{opacity:.95;max-width:520px;margin:0 auto 26px}
@@ -97,6 +106,7 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;text-align:center}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}}
 @media (max-width:860px){
+ .longe{padding:40px 22px}.longe .row3{grid-template-columns:1fr}
  .links{display:none}
  .hero .wrap,.feature,.video{grid-template-columns:1fr;gap:36px}
  .hero .wrap{padding-top:40px;text-align:left}
@@ -113,7 +123,7 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;text-align:center}
 <body>
 <nav class="top"><div class="wrap">
   <a class="logo" href="#"><img src="/favicon.svg" alt="">Ninho Baby</a>
-  <div class="links"><a href="#proposta">A proposta</a><a href="#recursos">Recursos</a><a href="#tutorial">Tutorial</a><a href="#faq">Dúvidas</a></div>
+  <div class="links"><a href="#proposta">A proposta</a><a href="#recursos">O que faz hoje</a><a href="#futuro">O futuro</a><a href="#tutorial">Tutorial</a><a href="#faq">Dúvidas</a></div>
   <a class="btn sm" href="/">Abrir o app</a>
 </div></nav>
 
@@ -123,7 +133,8 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;text-align:center}
     <h1 class="serif">Do primeiro chute<br>ao <i>primeiro body</i></h1>
     <p class="lead">O Ninho Baby organiza a chegada do bebê: um enxoval sob medida, as roupinhas cadastradas por foto e uma lista de presentes em que ninguém dá a mesma coisa duas vezes.</p>
     <div class="ctas"><a class="btn" href="/">Começar agora →</a><a class="btn ghost" href="#tutorial">Ver o passo a passo</a></div>
-    <small>Testando o app? Este site também é o seu guia. 👇</small>
+    <small>🌍 Em breve: a família acompanha cada semana da gestação, mesmo morando longe.</small>
+    <small style="margin-top:4px">Testando o app? Este site também é o seu guia. 👇</small>
   </div>
   <div class="phone"><img src="img/01-capa.webp" alt="Tela de boas-vindas do Ninho Baby" width="520" height="1126"></div>
 </div></header>
@@ -140,6 +151,9 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;text-align:center}
 </div></section>
 
 <section id="recursos" style="padding-top:0"><div class="wrap">
+  <p class="eyebrow">Disponível agora</p>
+  <h2>O que o app já faz hoje</h2>
+  <p class="sub">Tudo o que aparece abaixo já está funcionando e pode ser testado agora em <b>ninhobaby.app</b>.</p>
   <div class="feature">
     <div class="txt reveal">
       <span class="tag">Gestação</span>
@@ -178,6 +192,71 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;text-align:center}
       <ul><li>Mostra só o que ainda falta, separado por tamanho e por “essenciais”</li><li>Duas pessoas nunca reservam a mesma unidade</li><li>Vocês veem quem deu o quê, com o recado de cada um</li></ul>
     </div>
     <div class="shots reveal"><div class="phone sm"><img src="img/16-escolhendo.webp" alt="Escolhendo presentes" loading="lazy"></div><div class="phone sm"><img src="img/17-carrinho.webp" alt="Carrinho de presentes" loading="lazy"></div></div>
+  </div>
+</div></section>
+
+<section id="futuro" style="padding-top:0"><div class="wrap">
+  <div class="longe reveal">
+    <p class="eyebrow">Para onde vamos</p>
+    <div class="ocean">👵🏽 🌊 ✈️ 🌊 🤰🏽</div>
+    <h2>Vocês estão longe.<br><i>A vovó, não.</i></h2>
+    <p class="sub">O Ninho Baby nasceu da história de um casal brasileiro que mora em Portugal, com a família do outro lado do oceano. A distância não precisa deixar ninguém de fora: a próxima etapa do app é fazer avós, tios e amigos <b>acompanharem cada semana da gestação</b>, estejam onde estiverem.</p>
+    <div class="row3">
+      <div class="card"><div class="ico">🖼️</div><h3>Toda semana, a novidade</h3><p>A imagem do bebê, o tamanho comparado a uma fruta e o que ele já consegue fazer.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Sem esforço para a vovó</h3><p>Ela abre um link, toca em “Me avise” e recebe os avisos sozinha. Não precisa baixar app nem criar conta.</p></div>
+      <div class="card"><div class="ico">💚</div><h3>Do jeito da família</h3><p>Mensagens editáveis, com fé ou divertidas, e as datas que importam para vocês.</p></div>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div class="txt reveal">
+      <span class="tag soon">Em breve</span>
+      <h3>Um toque para contar a novidade no grupo da família</h3>
+      <p class="sub">Toda semana o app monta um cartão com a imagem do bebê e avisa a mãe. Ela toca em <b>“Enviar pra família”</b> e escolhe o grupo do WhatsApp que a família já tem.</p>
+      <ul><li>Imagem e texto prontos: é só enviar</li><li>A família responde e comenta no próprio grupo</li><li>Sem custo e sem limite de pessoas</li></ul>
+    </div>
+    <div class="shots reveal"><img class="mock" src="img/f-card.webp" alt="Cartão da semana com botão Enviar pra família" loading="lazy"><img class="mock" src="img/f-grupo.webp" alt="Mensagem da semana no grupo da família" loading="lazy"></div>
+  </div>
+
+  <div class="feature rev">
+    <div class="txt reveal">
+      <span class="tag soon">Em breve</span>
+      <h3>O link “Acompanhe o bebê”</h3>
+      <p class="sub">A mãe manda um link uma única vez. Quem abre vê uma página com a semana do bebê e o recado dela.</p>
+      <ul><li>Abre no navegador, em qualquer celular</li><li>A família só vê: ninguém altera nada</li><li>A mãe desativa o link quando quiser</li></ul>
+    </div>
+    <div class="shots reveal"><img class="mock" src="img/f-whats.webp" alt="Link com prévia no WhatsApp" loading="lazy"><img class="mock" src="img/f-pagina.webp" alt="Página Acompanhe o bebê" loading="lazy"></div>
+  </div>
+
+  <div class="feature">
+    <div class="txt reveal">
+      <span class="tag soon">Em breve</span>
+      <h3>Aviso toda semana, no horário de cada um</h3>
+      <p class="sub">Quem toca em <b>“Me avise toda semana”</b> recebe uma notificação no celular quando a semana muda, e também quando o bebê nascer.</p>
+      <ul><li>No fuso e no idioma de quem recebe: Brasil, Portugal ou onde for</li><li>Depois do nascimento, um aviso a cada mesversário</li><li>No iPhone, basta “Adicionar à Tela de Início” uma vez</li></ul>
+    </div>
+    <div class="shots reveal"><img class="mock" src="img/f-aviso.webp" alt="Notificação semanal no celular" loading="lazy"><img class="mock" src="img/f-links.webp" alt="Links para a família da mãe, do pai e amigos" loading="lazy"></div>
+  </div>
+
+  <div class="feature rev">
+    <div class="txt reveal">
+      <span class="tag soon">Em breve</span>
+      <h3>Do seu jeito: a mensagem, as datas, os links</h3>
+      <p class="sub">Cada família é de um jeito. Tudo fica em <b>Ajustes → Família</b>, explicado passo a passo.</p>
+      <ul><li>Mensagens prontas (neutra, com fé, divertida) que você pode editar</li><li>Datas especiais suas: chá de bebê, ultrassom, batizado…</li><li>Um link para cada lado da família, cada um com o próprio recado</li></ul>
+    </div>
+    <div class="shots reveal"><img class="mock" src="img/f-mensagem.webp" alt="Mensagem editável" loading="lazy"><img class="mock" src="img/f-datas.webp" alt="Datas especiais" loading="lazy"></div>
+  </div>
+
+  <div style="margin-top:72px">
+    <p class="eyebrow">Também no caminho</p>
+    <h2>E depois disso</h2>
+    <div class="problem">
+      <div class="card reveal"><div class="ico">👫</div><h3>Ninho em família</h3><p>Mãe, pai e avós no mesmo ninho, cada um com a própria conta, vendo o enxoval e o guarda-roupa atualizados.</p></div>
+      <div class="card reveal"><div class="ico">💸</div><h3>Presente em dinheiro</h3><p>Quem preferir pode dar uma cota em dinheiro, por Pix ou MB Way, direto na lista de presentes.</p></div>
+      <div class="card reveal"><div class="ico">📏</div><h3>Depois do nascimento</h3><p>Aviso quando um tamanho está ficando pequeno e um brechó entre mães para passar adiante o que não serve mais.</p></div>
+    </div>
+    <p class="sub" style="margin-top:22px">O essencial continua <b>grátis</b>. Alguns recursos extras farão parte de um plano opcional, o <b>Ninho+</b>.</p>
   </div>
 </div></section>
 
@@ -248,6 +327,7 @@ footer{padding:36px 0 48px;color:var(--muted);font-size:14px;text-align:center}
   <details><summary>Preciso baixar na App Store ou no Google Play?</summary><p>Não. É um app web: abre no navegador e pode ser instalado na tela inicial (veja o passo 1 do tutorial).</p></details>
   <details><summary>Funciona para bebê que já nasceu?</summary><p>Sim. No cadastro, responda “Sim” em “Quando o bebê chega?” e informe a data de nascimento. O app passa a mostrar a idade, o tamanho atual e as funções do dia a dia do guarda-roupa.</p></details>
   <details><summary>As informações da gestação substituem o pré-natal?</summary><p>Não. São referências gerais e médias. Cada gestação tem o seu ritmo; converse sempre com quem acompanha o seu pré-natal.</p></details>
+  <details><summary>A família que mora longe pode acompanhar?</summary><p>Esse é o próximo passo do app. Avós, tios e amigos vão poder acompanhar cada semana por um link ou pelo grupo do WhatsApp, sem baixar nada. Veja como vai funcionar em <a href="#futuro">O futuro</a>.</p></details>
   <details><summary>Em que idiomas está disponível?</summary><p>Português do Brasil, português de Portugal e inglês. Dá para trocar na tela de boas-vindas ou em Ajustes.</p></details>
 </div></section>
 
