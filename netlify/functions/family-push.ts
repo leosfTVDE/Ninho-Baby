@@ -1,6 +1,6 @@
 import type { Config } from '@netlify/functions'
 import { eventsOn, type FamilySnapshot } from '../../src/domain/family'
-import { fetusImage } from '../../src/components/fetusArt'
+import { fetusImage } from '../../src/domain/fetusStages'
 import { familyStore, localNow, sendPush, vapidReady, type StoredSub } from '../lib/push'
 
 /**
