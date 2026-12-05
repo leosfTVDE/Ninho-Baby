@@ -113,11 +113,13 @@ function NotifyBox({ slug, loc }: { slug: string; loc: Locale }) {
     return (
       <section className={box}>
         <p className="font-semibold">🔔 {ft(loc, 'iosTitle')}</p>
+        {/FBAN|FBAV|Instagram|Line\/|GSA\//.test(navigator.userAgent) && <p className="mt-2 rounded-xl bg-amber-50 p-2.5 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">{f('inApp')}</p>}
         <ol className="mt-2 space-y-2 text-sm">
           {(['ios1', 'ios2', 'ios3'] as FKey[]).map((k, i) => (
             <li key={k} className="flex gap-2"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sage-600 text-xs font-bold text-white">{i + 1}</span><span>{f(k)}</span></li>
           ))}
         </ol>
+        <p className="mt-3 rounded-xl bg-sage-50 p-2.5 text-sm text-sage-700 dark:bg-sage-700/20 dark:text-sage-100">{f('noAccount')}</p>
       </section>
     )
   }
