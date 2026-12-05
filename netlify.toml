@@ -1,5 +1,5 @@
 [build]
-  command = "npx tsc -b --force || echo TSC_FAILED; npx vite build"
+  command = "npx tsc -b --force || exit 11; npx vite build || exit 12"
   publish = "dist"
 
 [functions]
