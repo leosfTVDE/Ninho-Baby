@@ -8,7 +8,7 @@ import { checkInviteCode } from '../../lib/invites'
 export type AuthMode = 'signup' | 'login' | 'forgot' | 'newPassword'
 
 /** E-mail + password account screen (sign up, log in, reset password). */
-export default function AuthScreen({ mode: initial, onBack, existing, lastEmail }: { mode: AuthMode; onBack?: () => void; existing?: boolean; lastEmail?: string }) {
+export default function AuthScreen({ mode: initial, onBack, existing, lastEmail, saveFor }: { mode: AuthMode; onBack?: () => void; existing?: boolean; lastEmail?: string; saveFor?: string }) {
   const { t } = useI18n()
   const [mode, setMode] = useState<AuthMode>(initial)
   const [email, setEmail] = useState(lastEmail ?? '')
@@ -74,8 +74,17 @@ export default function AuthScreen({ mode: initial, onBack, existing, lastEmail 
     <Frame onBack={mode === 'forgot' ? () => go('login') : onBack} t={t}>
       <form onSubmit={submit} className="animate-fade-up flex flex-1 flex-col pt-6" key={mode}>
         {existing && mode === 'login' && <p className="mb-5 rounded-2xl bg-brand-50 p-3.5 text-sm text-brand-700 dark:bg-brand-700/20 dark:text-brand-100">{t('auth.existingNotice')}</p>}
-        <h1 className="font-display text-[1.75rem] leading-tight font-semibold">{t(title as never)}</h1>
-        <p className="mt-1.5 mb-6 text-sm text-stone-500 dark:text-stone-400">{t(hint as never)}</p>
+        {saveFor && mode === 'signup' ? (
+          <>
+            <h1 className="font-display text-[1.75rem] leading-tight font-semibold text-balance">{t('auth.saveTitle', { name: saveFor })}</h1>
+            <p className="mt-1.5 mb-6 text-sm text-stone-500 dark:text-stone-400">{t('auth.saveHint')}</p>
+          </>
+        ) : (
+          <>
+            <h1 className="font-display text-[1.75rem] leading-tight font-semibold">{t(title as never)}</h1>
+            <p className="mt-1.5 mb-6 text-sm text-stone-500 dark:text-stone-400">{t(hint as never)}</p>
+          </>
+        )}
 
         {mode !== 'newPassword' && (
           <label className="block">
@@ -107,7 +116,7 @@ export default function AuthScreen({ mode: initial, onBack, existing, lastEmail 
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/30 dark:text-red-200">{error}</p>}
 
         <div className="mt-auto space-y-3 pt-8">
-          <Button className="w-full py-3.5 text-base" disabled={busy}>{busy ? '…' : t(cta as never)}</Button>
+          <Button className="w-full py-3.5 text-base" disabled={busy}>{busy ? '…' : saveFor && mode === 'signup' ? t('auth.saveCta') : t(cta as never)}</Button>
           {mode === 'signup' && <p className="text-center text-sm text-stone-500">{t('auth.haveAccount')} <button type="button" className="font-semibold text-brand-600 dark:text-brand-400" onClick={() => go('login')}>{t('auth.loginLink')}</button></p>}
           {mode === 'login' && <p className="text-center text-sm text-stone-500">{t('auth.noAccount')} <button type="button" className="font-semibold text-brand-600 dark:text-brand-400" onClick={() => go('signup')}>{t('auth.signupLink')}</button></p>}
         </div>

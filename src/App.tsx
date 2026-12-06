@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
+import { NavLink, Route, Routes, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { I18nProvider, useI18n } from './i18n'
 import { saveSettings, useActiveBaby, useSettings } from './db/hooks'
 import HowItWorks from './features/help/HowItWorks'
@@ -8,6 +8,7 @@ import { cx } from './components/ui'
 import Onboarding from './features/onboarding/Onboarding'
 import Welcome from './features/onboarding/Welcome'
 import EnxovalReady from './features/onboarding/EnxovalReady'
+import GiftBonus from './features/onboarding/GiftBonus'
 import { PullToRefresh } from './components/PullToRefresh'
 import AuthScreen, { type AuthMode } from './features/auth/AuthScreen'
 import { LAST_EMAIL, useAuth } from './lib/auth'
@@ -41,6 +42,9 @@ export default function App() {
   const { pathname } = useLocation()
   const auth = useAuth()
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
+  const [starting, setStarting] = useState(false)
+  const navigate = useNavigate()
+  const step = settings?.onbStep ?? (settings?.welcomeSummary ? 'result' : undefined)
   useTheme(settings?.theme)
   useEffect(() => { if (settings) document.documentElement.lang = settings.locale }, [settings?.locale])
 
@@ -61,18 +65,28 @@ export default function App() {
       {auth.status === 'recovery' ? (
         <AuthScreen mode="newPassword" />
       ) : auth.status === 'out' ? (
-        settings.onboarded && baby ? (
+        settings.onboarded && baby && step === 'result' ? (
+          <EnxovalReady baby={baby} settings={settings} onNext={() => saveSettings({ onbStep: 'account' })} />
+        ) : settings.onboarded && baby && step === 'account' ? (
+          // The account comes after the value: it saves this enxoval and unlocks the family link.
+          <AuthScreen mode={authMode ?? 'signup'} saveFor={baby.name} onBack={() => saveSettings({ onbStep: 'result' })} key="save" />
+        ) : settings.onboarded && baby ? (
           // This phone already has the baby's data: the person almost certainly has an account → "Entrar".
           <AuthScreen mode="login" existing lastEmail={localStorage.getItem(LAST_EMAIL) ?? undefined} key="existing" />
         ) : authMode ? (
           <AuthScreen mode={authMode} onBack={() => setAuthMode(null)} key={authMode} />
+        ) : starting ? (
+          <Onboarding settings={settings} onExit={() => setStarting(false)} />
         ) : (
-          <Welcome settings={settings} onStart={() => setAuthMode('signup')} onLogin={() => setAuthMode('login')} />
+          <Welcome settings={settings} onStart={() => setStarting(true)} onLogin={() => setAuthMode('login')} />
         )
       ) : !settings.onboarded || !baby ? (
         <Onboarding settings={settings} />
-      ) : settings.welcomeSummary ? (
-        <EnxovalReady baby={baby} settings={settings} />
+      ) : step === 'result' ? (
+        <EnxovalReady baby={baby} settings={settings} onNext={() => saveSettings({ onbStep: 'bonus', welcomeSummary: false })} />
+      ) : step === 'account' || step === 'bonus' ? (
+        // Plans (when billing is on) will come right after this screen.
+        <GiftBonus baby={baby} settings={settings} onDone={() => navigate('/', { replace: true })} />
       ) : (
         <Shell settings={settings} babyId={baby.id}>
           <Routes>

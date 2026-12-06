@@ -38,6 +38,9 @@ export interface Baby {
   deletedAt?: number
 }
 
+export type OnbStep = 'result' | 'account' | 'bonus' | 'plans'
+export type Worry = 'waste' | 'size' | 'gifts' | 'track'
+
 export interface Settings {
   id: 'settings'
   locale: Locale
@@ -60,6 +63,12 @@ export interface Settings {
   firstStepsDismissed?: boolean
   /** Show the "your enxoval is ready" screen once, right after onboarding. */
   welcomeSummary?: boolean
+  /** Where a new family is in the first-run flow (result → account → gift-link bonus → plans). */
+  onbStep?: OnbStep
+  /** Worries picked in the first onboarding question (mirrored on the result screen). */
+  worries?: Worry[]
+  /** The gift link was actually sent/shared (not just published). */
+  giftShared?: boolean
   /** First-visit tips already closed (one per tab). */
   tipsSeen?: string[]
   /** Owner secret for the published gift list (kept on device). */

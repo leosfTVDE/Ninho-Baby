@@ -17,7 +17,7 @@ export interface Step { key: StepKey; done: boolean; to: string; icon: string }
 export const stepsOf = (settings: Settings, garmentsCount: number): Step[] => [
   { key: 'ready', done: true, to: '/enxoval', icon: '📋' },
   { key: 'enxoval', done: !!settings.enxovalVisited, to: '/enxoval', icon: '📋' },
-  { key: 'gifts', done: !!settings.giftListSlug, to: '/presentes', icon: '🎁' },
+  { key: 'gifts', done: settings.giftShared ?? !!settings.giftListSlug, to: '/presentes', icon: '🎁' },
   { key: 'photo', done: garmentsCount > 0, to: '/guarda-roupa?add=1', icon: '📷' },
   { key: 'family', done: !!settings.family?.sharedKey || (settings.family?.links?.length ?? 0) > 0, to: '/familia', icon: '💬' },
   { key: 'install', done: standalone(), to: '/ajustes', icon: '📲' },

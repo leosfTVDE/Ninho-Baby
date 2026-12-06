@@ -42,3 +42,5 @@ export function summarizeEnxoval(items: EnxovalItem[], input: { dueOrBirth: stri
   })
   return { clothing, ignoringSeason, lines: items.length, bySize }
 }
+
+export const THERMAL_ICON = { hot: '☀️', mild: '🍂', cold: '❄️' } as const
