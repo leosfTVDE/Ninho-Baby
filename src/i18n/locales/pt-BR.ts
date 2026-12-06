@@ -15,7 +15,7 @@ const ptBR = {
     haveAccount: 'Já tem conta?', noAccount: 'Ainda não tem conta?',
     sentTitle: 'Confirme seu e-mail', sentText: 'Enviamos um link para {email}. Toque nele e você entra direto no app.', sentSpam: 'Não chegou? Olhe a caixa de spam ou promoções.',
     recoverSentTitle: 'Confira seu e-mail', recoverSentText: 'Se {email} tiver conta, você vai receber um link para criar uma nova senha.',
-    existingNotice: 'Novidade: agora o Ninho Baby tem conta. Crie a sua (ou entre) para continuar — tudo o que você já cadastrou continua aqui.',
+    existingNotice: 'Entre na sua conta para continuar. Tudo o que você cadastrou continua aqui neste celular.',
     account: 'Sua conta', logout: 'Sair', logoutConfirm: 'Sair da conta? Seus dados continuam salvos neste celular.',
     errExists: 'Este e-mail já tem conta. Toque em "Entrar".', errUnconfirmed: 'Falta confirmar o e-mail: toque no link que enviamos.',
     errInvalid: 'E-mail ou senha incorretos.', errShort: 'A senha precisa ter pelo menos 6 caracteres.', errClosed: 'Novos cadastros estão fechados no momento.',

@@ -14,7 +14,7 @@ const ptPT: Dict = {
     email: 'Email', password: 'Palavra-passe', pwRule: 'Mínimo de 6 caracteres.', noAccount: 'Ainda não tem conta?',
     sentTitle: 'Confirme o seu email', sentText: 'Enviámos uma ligação para {email}. Toque nela e entra diretamente na app.', sentSpam: 'Não chegou? Veja a pasta de spam ou promoções.',
     recoverSentTitle: 'Veja o seu email', recoverSentText: 'Se {email} tiver conta, vai receber uma ligação para criar uma nova palavra-passe.',
-    existingNotice: 'Novidade: o Ninho Baby agora tem conta. Crie a sua (ou entre) para continuar — tudo o que já registou continua aqui.',
+    existingNotice: 'Entre na sua conta para continuar. Tudo o que registou continua aqui neste telemóvel.',
     account: 'A sua conta', logoutConfirm: 'Sair da conta? Os seus dados continuam guardados neste telemóvel.',
     errUnconfirmed: 'Falta confirmar o email: toque na ligação que enviámos.', errInvalid: 'Email ou palavra-passe incorretos.', errShort: 'A palavra-passe precisa de ter pelo menos 6 caracteres.',
     inviteHint: 'O Ninho Baby está em fase de testes. Peça o seu código no Instagram @ninhobaby.app.', errInvite: 'Código de convite inválido ou já usado. Confirme e tente novamente.',

@@ -17,7 +17,7 @@ const en: Dict = {
     haveAccount: 'Already have an account?', noAccount: 'No account yet?',
     sentTitle: 'Confirm your e-mail', sentText: 'We sent a link to {email}. Tap it and you’re in.', sentSpam: 'Not there? Check spam or promotions.',
     recoverSentTitle: 'Check your e-mail', recoverSentText: 'If {email} has an account, you’ll get a link to set a new password.',
-    existingNotice: 'New: Ninho Baby now has accounts. Create yours (or sign in) to continue — everything you added is still here.',
+    existingNotice: 'Log in to continue. Everything you added is still here on this phone.',
     account: 'Your account', logout: 'Sign out', logoutConfirm: 'Sign out? Your data stays saved on this phone.',
     errExists: 'This e-mail already has an account. Tap "Sign in".', errUnconfirmed: 'Please confirm your e-mail: tap the link we sent.',
     errInvalid: 'Wrong e-mail or password.', errShort: 'Password must be at least 6 characters.', errClosed: 'Sign-ups are closed right now.',
