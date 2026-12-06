@@ -8,6 +8,7 @@ import { fetchGiftListAsOwner, publishGiftList } from '../../lib/api'
 import { slug as makeSlug } from '../../lib/id'
 import { buildPublicList } from './buildList'
 import type { Baby, Reservation, Settings } from '../../domain/types'
+import { PageTip } from '../../components/PageTip'
 
 const MSG_KEY = 'ninho.giftMessage'
 
@@ -53,6 +54,7 @@ export default function GiftsPage({ baby, settings }: { baby: Baby; settings: Se
   return (
     <div className="space-y-4">
       <PageHeader help={<HelpButton topic="gifts" locale={locale} />} title={t('gifts.title')} subtitle={t('gifts.subtitle')} />
+      <PageTip id="gifts" settings={settings} />
       <Card className="space-y-4">
         <p className="text-sm text-stone-600 dark:text-stone-400">{t('gifts.intro')}</p>
         <Field label={t('gifts.message')}>

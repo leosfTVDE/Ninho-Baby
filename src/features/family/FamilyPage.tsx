@@ -12,6 +12,7 @@ import { weekShare } from './FamilyWeekCard'
 import { ft, type FKey } from './strings'
 import { familyUrl, parentInfo, prefsOf, saveFamily, syncFamilyLinks } from './sync'
 import type { Baby, Locale, Settings } from '../../domain/types'
+import { PageTip } from '../../components/PageTip'
 
 export default function FamilyPage({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { locale } = useI18n()
@@ -24,6 +25,7 @@ export default function FamilyPage({ baby, settings }: { baby: Baby; settings: S
     <div className="space-y-4">
       <Link to="/ajustes" className="text-sm font-semibold text-brand-600 dark:text-brand-400">‹ {locale === 'en' ? 'Settings' : locale === 'pt-PT' ? 'Definições' : 'Ajustes'}</Link>
       <PageHeader title={f('title')} subtitle={f('subtitle')} />
+      <PageTip id="family" settings={settings} />
 
       <button onClick={() => setHelp(true)} className="w-full rounded-2xl bg-amber-50 px-4 py-3 text-left text-sm font-medium text-amber-900 ring-1 ring-amber-200 dark:bg-amber-900/20 dark:text-amber-100 dark:ring-amber-800">
         💡 {f('helpOpen')} ›

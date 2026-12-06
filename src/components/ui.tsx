@@ -1,4 +1,5 @@
-import { useEffect, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useI18n } from '../i18n'
 
 const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(' ')
 export { cx }
@@ -77,26 +78,67 @@ export function Stepper({ value, onChange, min = 0 }: { value: number; onChange:
   )
 }
 
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+/**
+ * Phone "back" (Android button, iPhone edge swipe in the installed app) closes the open
+ * window instead of leaving the screen: an extra history entry is added while it is open.
+ */
+export function useBackClose(open: boolean, onClose: () => void) {
+  const close = useRef(onClose)
+  useEffect(() => { close.current = onClose }, [onClose])
   useEffect(() => {
     if (!open) return
+    const id = Math.random().toString(36).slice(2)
+    let pushed = false
+    let viaBack = false
+    // Deferred so React's dev double-mount doesn't push/pop twice.
+    const timer = setTimeout(() => { history.pushState({ ...history.state, ninhoSheet: id }, ''); pushed = true }, 0)
+    const pop = () => { if (history.state?.ninhoSheet === id) return; viaBack = true; close.current() }
+    window.addEventListener('popstate', pop)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('popstate', pop)
+      // Closed by button/drag/tap outside: drop the extra entry we added.
+      if (pushed && !viaBack && history.state?.ninhoSheet === id) history.back()
+    }
+  }, [open])
+}
+
+export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const { t } = useI18n()
+  const [drag, setDrag] = useState(0)
+  const start = useRef<number | null>(null)
+  useBackClose(open, onClose)
+  useEffect(() => {
+    if (!open) return
+    setDrag(0)
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', k)
     document.body.style.overflow = 'hidden'
     return () => { window.removeEventListener('keydown', k); document.body.style.overflow = '' }
   }, [open, onClose])
   if (!open) return null
+  // Drag the top bar down to close (like native sheets).
+  const onTouchStart = (e: React.TouchEvent) => { start.current = e.touches[0].clientY }
+  const onTouchMove = (e: React.TouchEvent) => { if (start.current !== null) setDrag(Math.max(0, e.touches[0].clientY - start.current)) }
+  const onTouchEnd = () => { start.current = null; if (drag > 90) onClose(); else setDrag(0) }
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
       <div
         role="dialog"
         aria-modal
         aria-label={title}
-        className="animate-sheet safe-bottom max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-sand-50 p-5 sm:max-w-lg sm:rounded-3xl dark:bg-stone-900"
+        className="animate-sheet safe-bottom max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-sand-50 px-5 pb-5 sm:max-w-lg sm:rounded-3xl dark:bg-stone-900"
+        style={drag ? { transform: `translateY(${drag}px)`, transition: 'none' } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-sand-200 sm:hidden dark:bg-stone-700" />
-        <h2 className="mb-4 text-lg font-bold">{title}</h2>
+        <div className="sticky top-0 z-10 -mx-5 mb-3 bg-sand-50 px-5 pt-3 pb-2 dark:bg-stone-900" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+          <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-sand-200 sm:hidden dark:bg-stone-700" />
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">{title}</h2>
+            <button type="button" onClick={onClose} aria-label={t('common.close')}
+              className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-lg text-stone-600 ring-1 ring-sand-200 dark:bg-stone-800 dark:text-stone-300 dark:ring-stone-700">✕</button>
+          </div>
+        </div>
         {children}
       </div>
     </div>

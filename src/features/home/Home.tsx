@@ -46,11 +46,11 @@ export default function Home({ baby, settings }: { baby: Baby; settings: Setting
 
       {born ? <BornHero age={age} days={days} /> : <PregnancyHero baby={baby} settings={settings} />}
 
+      <FirstSteps settings={settings} garmentsCount={garments.length} />
+
       <FamilyWeekCard baby={baby} settings={settings} />
 
       {!born && <StageCard baby={baby} />}
-
-      <FirstSteps settings={settings} garmentsCount={garments.length} />
 
       {!steps && (
         <div className="grid grid-cols-2 gap-3">

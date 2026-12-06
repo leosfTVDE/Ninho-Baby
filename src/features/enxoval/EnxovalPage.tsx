@@ -14,6 +14,7 @@ import { babyRef } from '../../domain/stock'
 import { entitlementsFor } from '../../domain/plans'
 import { uid } from '../../lib/id'
 import type { Baby, CategoryGroup, EnxovalItem, EnxovalStyle, Settings } from '../../domain/types'
+import { PageTip } from '../../components/PageTip'
 
 type Filter = 'all' | 'missing' | 'done'
 type T = (k: TKey, v?: Record<string, string | number>) => string
@@ -118,6 +119,7 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
   return (
     <div>
       <PageHeader help={<HelpButton topic="enxoval" locale={locale} />} title={t('enxoval.title')} subtitle={t('enxoval.subtitle')} action={<Button variant="secondary" onClick={() => setAdding(true)} aria-label={t('enxoval.addCustom')}><IconPlus width={18} /></Button>} />
+      <PageTip id="enxoval" settings={settings} />
 
       <Card className="mb-4 space-y-3">
         <div>

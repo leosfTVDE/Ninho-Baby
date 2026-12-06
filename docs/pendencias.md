@@ -1,5 +1,7 @@
 # Pendências (juntar e publicar de uma vez)
 
+> 06/12/2026: itens 1, 2 e 3 **feitos no branch `claude/login-obrigatorio`, aguardando aprovação do dono** (não publicados).
+
 Lista de correções/melhorias pedidas pelo dono, para fazer num lote só.
 
 1. **Janelas que sobem de baixo não têm como fechar** (ex.: "Semana a semana").
