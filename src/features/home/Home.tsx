@@ -18,6 +18,8 @@ import WeekByWeek from './WeekByWeek'
 import type { Baby, Settings } from '../../domain/types'
 import FirstSteps, { firstStepsVisible } from './FirstSteps'
 import FamilyWeekCard from '../family/FamilyWeekCard'
+import { BuyNowCard } from '../enxoval/Timeline'
+import { buildTimeline } from '../../domain/timeline'
 
 export default function Home({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { t, locale } = useI18n()
@@ -47,6 +49,8 @@ export default function Home({ baby, settings }: { baby: Baby; settings: Setting
       {born ? <BornHero age={age} days={days} /> : <PregnancyHero baby={baby} settings={settings} />}
 
       <FirstSteps settings={settings} garmentsCount={garments.length} />
+
+      <BuyNowCard timeline={buildTimeline(baby, items, garments, settings.climate, settings.hemisphere)} />
 
       <FamilyWeekCard baby={baby} settings={settings} />
 

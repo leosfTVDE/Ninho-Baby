@@ -71,6 +71,8 @@ export interface Settings {
   giftShared?: boolean
   /** First-visit tips already closed (one per tab). */
   tipsSeen?: string[]
+  /** Baby shower date (yyyy-mm-dd), shown on the timeline. */
+  showerDate?: string
   /** Owner secret for the published gift list (kept on device). */
   giftListSlug?: string
   giftListToken?: string
@@ -164,6 +166,8 @@ export interface PublicGiftItem {
   label: string
   size?: string
   missing: number
+  /** Deadline (yyyy-mm-dd): the public list shows first what is needed sooner. */
+  due?: string
   priority: Priority
   url?: string
   priceEstimate?: number

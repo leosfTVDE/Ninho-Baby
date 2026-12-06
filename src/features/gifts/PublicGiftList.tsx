@@ -94,10 +94,27 @@ function View({ list, reservations, reload }: { list: List; reservations: Reserv
         {sizes.map((s) => <Chip key={s} active={filter === s} onClick={() => setFilter(s)}>{s}</Chip>)}
       </div>
 
-      <div className="space-y-2">
-        {shown.map((it) => <ItemCard key={it.id} it={it} left={left.get(it.id) ?? 0} qty={cart[it.id] ?? 0} onQty={(q) => setQty(it.id, q)} currency={list.currency} />)}
-        {shown.length === 0 && <p className="py-8 text-center text-sm text-stone-500">{t('public.nothingHere')}</p>}
-      </div>
+      {/* Lists published with deadlines: what is needed before the birth comes first. */}
+      {(() => {
+        const card = (it: PublicGiftItem) => <ItemCard key={it.id} it={it} left={left.get(it.id) ?? 0} qty={cart[it.id] ?? 0} onQty={(q) => setQty(it.id, q)} currency={list.currency} />
+        const soon = shown.filter((it) => it.due && it.due <= list.dueDate)
+        const later = shown.filter((it) => !(it.due && it.due <= list.dueDate))
+        if (!soon.length || !later.length) return (
+          <div className="space-y-2">
+            {shown.map(card)}
+            {shown.length === 0 && <p className="py-8 text-center text-sm text-stone-500">{t('public.nothingHere')}</p>}
+          </div>
+        )
+        const until = soon.reduce((m, it) => (it.due! > m ? it.due! : m), soon[0].due!)
+        return (
+          <>
+            <h2 className="mb-2 text-xs font-bold tracking-wide text-brand-700 uppercase dark:text-brand-200">⏰ {t('public.needBy', { date: date(until, locale) })}</h2>
+            <div className="space-y-2">{soon.map(card)}</div>
+            <h2 className="mt-6 mb-2 text-xs font-bold tracking-wide text-stone-500 uppercase">{t('public.afterBirth')}</h2>
+            <div className="space-y-2">{later.map(card)}</div>
+          </>
+        )
+      })()}
 
       {done.length > 0 && filter === 'all' && (
         <>

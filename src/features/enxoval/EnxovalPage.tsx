@@ -15,6 +15,9 @@ import { entitlementsFor } from '../../domain/plans'
 import { uid } from '../../lib/id'
 import type { Baby, CategoryGroup, EnxovalItem, EnxovalStyle, Settings } from '../../domain/types'
 import { PageTip } from '../../components/PageTip'
+import Timeline from './Timeline'
+import { buildTimeline } from '../../domain/timeline'
+import { Segmented } from '../../components/ui'
 
 type Filter = 'all' | 'missing' | 'done'
 type T = (k: TKey, v?: Record<string, string | number>) => string
@@ -120,6 +123,11 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
     <div>
       <PageHeader help={<HelpButton topic="enxoval" locale={locale} />} title={t('enxoval.title')} subtitle={t('enxoval.subtitle')} action={<Button variant="secondary" onClick={() => setAdding(true)} aria-label={t('enxoval.addCustom')}><IconPlus width={18} /></Button>} />
       <PageTip id="enxoval" settings={settings} />
+      <div className="mb-4">
+        <Segmented value={params.get('v') === 'tempo' ? 'tempo' : 'lista'} onChange={(v) => setParams(v === 'tempo' ? { v } : {})}
+          options={[{ value: 'lista', label: t('timeline.tabList') }, { value: 'tempo', label: `📅 ${t('timeline.tab')}` }]} />
+      </div>
+      {params.get('v') === 'tempo' ? <Timeline baby={baby} settings={settings} timeline={buildTimeline(baby, allItems, garments, settings.climate, settings.hemisphere)} /> : <>
 
       <Card className="mb-4 space-y-3">
         <div>
@@ -228,6 +236,7 @@ export default function EnxovalPage({ baby, settings }: { baby: Baby; settings: 
 
       {editing && <EditItem item={editing} owned={ownedFor(editing, garments)} why={why(editing)} onClose={() => setEditing(null)} onOwned={(n) => setOwned(editing, n)} settings={settings} />}
       <AddCustom open={adding} onClose={() => setAdding(false)} baby={baby} count={allItems.filter((i) => i.source === 'custom' && !i.deletedAt).length} settings={settings} />
+      </>}
     </div>
   )
 }
