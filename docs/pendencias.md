@@ -20,3 +20,24 @@ Lista de correções/melhorias pedidas pelo dono, para fazer num lote só.
      3. Momento "uau" com os números reais dela (peças × lista pronta, economia estimada).
         Números precisam vir do cálculo real do app e de uma referência honesta.
      4. Primeira ação no lugar do tour (fotografar o que já ganhou).
+
+3. **Guia dentro do app ("o que fazer agora")** — estudo feito em dez/2026, aplicar no lote.
+   - O que o mercado faz:
+     - BabyCenter: painel "num relance" + "3 coisas para fazer hoje" + cards da semana.
+       Reclamação que levou ao redesign: ter que rolar para achar o painel e não saber o que importa.
+     - Babylist: quiz curto → checklist que se marca sozinha conforme a lista cresce + prêmio por completar.
+     - Companinho / Enxovaly / NestGuide (concorrentes diretos de enxoval por clima/tamanho):
+       mesma proposta de lista por estação; o Ninho se diferencia por foto com IA, família e presentes.
+     - Boas práticas (Appcues/Shopify): valor antes de tutorial; tela vazia sempre com a próxima ação;
+       checklist que já começa com 1 item feito motiva mais; nada de várias dicas empilhadas;
+       dica só na primeira vez que a pessoa entra em cada tela; tour curto e pulável.
+   - Plano para o Ninho:
+     1. **Cartão "Próximo passo" no topo da tela inicial**: UMA ação por vez, botão grande,
+        "2 de 6". Começa com "Enxoval criado ✓" já marcado. Passos: enxoval criado → revisar
+        enxoval → fotografar 1ª roupinha → compartilhar lista de presentes → **avisar a família**
+        (hoje fora dos primeiros passos) → instalar o app. Substitui a lista "Primeiros passos".
+     2. **Dica de primeira visita em cada aba** (Enxoval, Guarda-roupa, Presentes, Família):
+        1 frase do que é a tela + 1 ação; some ao fechar ou ao fazer a ação.
+     3. **Telas vazias com botão** (ex.: Guarda-roupa vazio → "📷 Fotografar a primeira peça").
+     4. **Bolinha na aba da barra de baixo** onde está o próximo passo.
+     5. "Como funciona?" continua como consulta, não como obrigação.
