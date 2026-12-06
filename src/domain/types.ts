@@ -58,6 +58,10 @@ export interface Settings {
   /** First-steps checklist on Home. */
   enxovalVisited?: boolean
   firstStepsDismissed?: boolean
+  /** Show the "your enxoval is ready" screen once, right after onboarding. */
+  welcomeSummary?: boolean
+  /** First-visit tips already closed (one per tab). */
+  tipsSeen?: string[]
   /** Owner secret for the published gift list (kept on device). */
   giftListSlug?: string
   giftListToken?: string

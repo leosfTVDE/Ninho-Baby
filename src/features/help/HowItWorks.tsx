@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useI18n } from '../../i18n'
-import { Button, cx } from '../../components/ui'
+import { Button, cx, useBackClose } from '../../components/ui'
 import { IconCamera, IconGift, IconList, IconWash } from '../../components/icons'
 import type { Locale } from '../../domain/types'
 
@@ -32,6 +32,7 @@ export default function HowItWorks({ onClose }: { onClose: () => void }) {
   const [i, setI] = useState(0)
   const s = SLIDES[i]
   const last = i === SLIDES.length - 1
+  useBackClose(true, onClose)
   const chipPos = ['left-4 top-5', 'right-4 bottom-14', 'left-5 bottom-4']
 
   return (

@@ -3,7 +3,7 @@ import { db } from '../../db/db'
 import { useI18n } from '../../i18n'
 import { Button, cx, inputCls, Segmented } from '../../components/ui'
 import { FetusArt } from '../../components/FetusArt'
-import { generateEnxoval } from '../../domain/enxoval'
+import { generateEnxoval, seasonAt, thermalAt } from '../../domain/enxoval'
 import { gestationAt } from '../../domain/pregnancy'
 import { uid } from '../../lib/id'
 import { StylePicker } from '../enxoval/EnxovalPage'
@@ -38,11 +38,11 @@ export default function Onboarding({ settings }: { settings: Settings }) {
     await db.transaction('rw', db.babies, db.items, db.settings, async () => {
       await db.babies.put({ id: babyId, name: name.trim(), dueDate: date, birthDate: born === 'yes' ? date : undefined, createdAt: now, updatedAt: now })
       await db.items.bulkPut(generateEnxoval({ babyId, dueOrBirth: date, climate, hemisphere, style, laundryEveryDays: settings.laundryEveryDays }))
-      await db.settings.put({ ...settings, climate, hemisphere, enxovalStyle: style, activeBabyId: babyId, onboarded: true })
+      await db.settings.put({ ...settings, climate, hemisphere, enxovalStyle: style, activeBabyId: babyId, onboarded: true, seenTour: true, welcomeSummary: true })
     })
   }
 
-  const canNext = step === 1 ? !!name.trim() : step === 2 ? !!date : true
+  const canNext = step === 1 ? !!name.trim() : step === 3 ? !!date : true
   function next(e?: React.FormEvent) {
     e?.preventDefault()
     if (!canNext || busy) return
@@ -51,6 +51,11 @@ export default function Onboarding({ settings }: { settings: Settings }) {
   }
 
   const g = born === 'no' && date ? gestationAt(date) : null
+  const th = born === 'no' && /^\d{4}-\d{2}-\d{2}$/.test(date) ? (() => {
+    const d = new Date(date + 'T12:00:00')
+    const thermal = thermalAt(d, climate, hemisphere)
+    return { season: seasonAt(d, hemisphere), thermal, icon: thermal === 'hot' ? '☀️' : thermal === 'cold' ? '❄️' : '🍃' }
+  })() : null
   const showPreview = g && g.weeks >= 4 && g.daysLeft > 0
 
   return (
@@ -90,22 +95,29 @@ export default function Onboarding({ settings }: { settings: Settings }) {
           </>
         )}
 
-        {step === 2 && (
+        {step === 3 && (
           <>
-            <Title title={t('onboarding.stepDate')} />
+            <Title title={t(born === 'yes' ? 'onboarding.stepDateBorn' : 'onboarding.stepDateName', { name: name.trim() })} />
             <Segmented value={born} onChange={setBorn} options={[{ value: 'no', label: t('onboarding.no') }, { value: 'yes', label: t('onboarding.yes') }]} />
             <label className="mt-5 block text-sm font-medium text-stone-700 dark:text-stone-300">{born === 'yes' ? t('onboarding.birthDate') : t('onboarding.dueDate')}</label>
             <input type="date" className={cx(inputCls, 'mt-1.5 py-3.5 text-lg')} value={date} onChange={(e) => setDate(e.target.value)} />
+            {th && (
+              // What changes for THIS baby, right away (season + climate of the birth).
+              <div role="status" className="animate-fade-up mt-6 rounded-2xl bg-brand-50 p-4 text-[15px] leading-relaxed dark:bg-brand-700/20">
+                <p className="mb-1 text-sm font-bold text-brand-700 dark:text-brand-200">{t('onboarding.insightTitle', { icon: th.icon, seasonIn: t(`seasonIn.${th.season}`), weather: t(`weather.${th.thermal}`) })}</p>
+                <p className="text-stone-700 dark:text-stone-200">{t(`onboarding.insight_${th.thermal}`)}</p>
+              </div>
+            )}
             {showPreview && (
-              <div className="animate-fade-up mt-6 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 p-3 pl-4 text-white">
-                <p className="font-display flex-1 text-lg leading-snug">{t('onboarding.preview', { w: g.weeks, m: g.month })}</p>
+              <div className="animate-fade-up mt-3 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-600 p-3 pl-4 text-white">
+                <p className="font-display flex-1 text-lg leading-snug">{t('onboarding.preview', { w: g.weeks, m: g.month })} {g.daysLeft > 60 && <span className="block text-sm font-sans opacity-90">{t('onboarding.calm')}</span>}</p>
                 <FetusArt week={g.weeks} className="h-20 w-20 shrink-0 drop-shadow-md" />
               </div>
             )}
           </>
         )}
 
-        {step === 3 && (
+        {step === 2 && (
           <>
             <Title title={t('onboarding.stepClimate')} hint={t('onboarding.stepClimateHint')} />
             <div className="grid gap-2">

@@ -12,6 +12,7 @@ import { available, babyRef, isBorn, rotationOrder } from '../../domain/stock'
 import { Thumb } from './Thumb'
 import AddGarmentSheet from './AddGarmentSheet'
 import type { Baby, Garment, GarmentCondition, Settings, SizeCode } from '../../domain/types'
+import { PageTip } from '../../components/PageTip'
 
 export default function WardrobePage({ baby, settings }: { baby: Baby; settings: Settings }) {
   const { t, locale } = useI18n()
@@ -48,6 +49,7 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
   return (
     <div>
       <PageHeader help={<HelpButton topic="wardrobe" locale={locale} />} title={t('wardrobe.title')} subtitle={born ? t('wardrobe.subtitle') : t('wardrobe.subtitlePre')} />
+      <PageTip id="wardrobe" settings={settings} />
       <div className="mb-4 grid grid-cols-2 gap-2">
         <Button onClick={() => setParams({ add: '1' })}><IconCamera width={18} /> {t('wardrobe.addPhoto')}</Button>
         <Button variant="secondary" onClick={() => setParams({ add: 'manual' })}><IconPlus width={18} /> {t('wardrobe.addManual')}</Button>
@@ -70,7 +72,13 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
       )}
 
       {garments.length === 0 ? (
-        <Card className="py-10 text-center text-stone-500">{t('wardrobe.empty')}</Card>
+        <Card className="py-8 text-center">
+          <p className="text-stone-600 dark:text-stone-400">{t('wardrobe.empty')}</p>
+          <div className="mt-4 flex flex-col items-center gap-1">
+            <Button onClick={() => setParams({ add: '1' })}>{t('guide.emptyPhoto')}</Button>
+            <button type="button" className="px-3 py-2 text-sm font-medium text-stone-600 dark:text-stone-400" onClick={() => setParams({ add: 'manual' })}>{t('guide.emptyManual')}</button>
+          </div>
+        </Card>
       ) : (
         <div className="space-y-5">
           {born ? (
