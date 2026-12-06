@@ -25,10 +25,9 @@ export default function EnxovalReady({ baby, settings }: { baby: Baby; settings:
   const go = async (to: string) => { await saveSettings({ welcomeSummary: false }); nav(to) }
 
   return (
-    <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pt-[max(2.5rem,env(safe-area-inset-top))] pb-8">
+    <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-6">
       <div className="animate-fade-up text-center">
-        <div className="text-5xl">💛</div>
-        <h1 className="font-display mt-3 text-[1.85rem] leading-tight font-semibold text-balance">{t('ready.title', { name: baby.name })}</h1>
+        <h1 className="font-display text-[1.85rem] leading-tight font-semibold text-balance">{t('ready.title', { name: baby.name })} 💛</h1>
         <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">{t('ready.sub')}</p>
       </div>
 
@@ -62,7 +61,14 @@ export default function EnxovalReady({ baby, settings }: { baby: Baby; settings:
       </div>
       <p className="mt-3 text-xs text-stone-500">{t('ready.lines', { n: s.lines })}</p>
 
-      <div className="mt-auto space-y-2 pt-8">
+      {/* The gift link is what avoids repeated clothes and wrong sizes (and store returns). */}
+      <div className="animate-fade-up mt-5 rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100 dark:bg-brand-700/20 dark:ring-brand-700/40">
+        <p className="font-semibold">{t('ready.giftTitle')}</p>
+        <p className="mt-1 text-sm leading-relaxed text-stone-700 dark:text-stone-300">{t('ready.giftText')}</p>
+        <button type="button" onClick={() => go('/presentes')} className="mt-2 -ml-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-brand-700 dark:text-brand-200">🔗 {t('ready.giftCta')} →</button>
+      </div>
+
+      <div className="mt-auto space-y-1 pt-5">
         <Button className="w-full py-3.5 text-base" onClick={() => go('/enxoval')}>{t('ready.cta')}</Button>
         <button type="button" className="w-full py-2.5 text-sm font-semibold text-brand-700 dark:text-brand-200" onClick={() => go('/guarda-roupa?add=1')}>📷 {t('ready.photo')}</button>
       </div>

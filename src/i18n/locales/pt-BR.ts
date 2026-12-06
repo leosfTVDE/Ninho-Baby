@@ -28,7 +28,7 @@ const ptBR = {
     painSub: 'O enxoval certo para a estação em que seu bebê nasce — sem exagero e sem presente repetido.',
     pain1q: 'Quantos bodies RN comprar?', pain1a: 'A conta certa para o seu bebê.',
     pain2q: 'Manga longa ou curta?', pain2a: 'Depende de quando e onde ele nasce.',
-    pain3q: 'E se derem o mesmo presente?', pain3a: 'A família reserva pela lista, sem repetir.',
+    pain3q: 'Roupa repetida ou do tamanho errado?', pain3a: 'Você manda um link: a família reserva o que falta, no tamanho certo. Nada de troca na loja.',
     startPain: 'Montar meu enxoval certo', privacy: '🔒 Os dados do bebê ficam no seu celular.',
     title1: 'Do primeiro chute', title2: 'ao', title3: 'primeiro body',
     subtitle: 'O enxoval sob medida, as roupinhas por foto e os presentes sem repetir — num só lugar.',
@@ -168,6 +168,7 @@ const ptBR = {
     resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', howItWorks: 'Como funciona o app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada e os links da família (nome e semana do bebê) vão para a nuvem.',
   },
   ready: {
+    giftTitle: '🎁 A lista de presentes já está pronta', giftText: 'Mande um link: a família vê o que falta e reserva no tamanho certo. Nada repetido, nada para trocar na loja.', giftCta: 'Compartilhar lista de presentes',
     title: 'O enxoval de {name} está pronto', sub: 'Feito para a estação e o clima de onde vocês moram.',
     clothing: 'peças de roupa no enxoval de {name}', generic: 'numa lista que ignora a estação',
     saved: '{n} peças a menos para comprar', savedSub: 'Roupas que não combinariam com a estação em que cada tamanho vai ser usado.',

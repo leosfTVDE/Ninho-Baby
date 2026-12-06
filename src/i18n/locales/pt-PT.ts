@@ -26,7 +26,7 @@ const ptPT: Dict = {
     painSub: 'O enxoval certo para a estação em que o seu bebé nasce — sem exagero e sem presentes repetidos.',
     pain1q: 'Quantos bodies RN comprar?', pain1a: 'A conta certa para o seu bebé.',
     pain2q: 'Manga comprida ou curta?', pain2a: 'Depende de quando e onde nasce.',
-    pain3q: 'E se derem o mesmo presente?', pain3a: 'A família reserva pela lista, sem repetir.',
+    pain3q: 'Roupa repetida ou do tamanho errado?', pain3a: 'Envia um link: a família reserva o que falta, no tamanho certo. Nada de trocas na loja.',
     startPain: 'Montar o meu enxoval certo', privacy: '🔒 Os dados do bebé ficam no seu telemóvel.',
     subtitle: 'O enxoval à medida, as roupinhas por fotografia e os presentes sem repetir — num só lugar.',
     chip2b: 'identificado pela fotografia', chip3: 'Reservado pela avó', together2: 'cada um no seu telemóvel',
@@ -71,6 +71,7 @@ const ptPT: Dict = {
     partial: 'Enquanto escolhia, outra pessoa reservou parte destes artigos:' },
   settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada e as ligações da família (nome e semana do bebé) vão para a nuvem.' },
   ready: {
+    giftTitle: '🎁 A lista de presentes já está pronta', giftText: 'Envie um link: a família vê o que falta e reserva no tamanho certo. Nada repetido, nada para trocar na loja.', giftCta: 'Partilhar lista de presentes',
     title: 'O enxoval de {name} está pronto', sub: 'Feito para a estação e o clima de onde vivem.',
     clothing: 'peças de roupa no enxoval de {name}', generic: 'numa lista que ignora a estação',
     saved: '{n} peças a menos para comprar', savedSub: 'Roupas que não combinariam com a estação em que cada tamanho vai ser usado.',
