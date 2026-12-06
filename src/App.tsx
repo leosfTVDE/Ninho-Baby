@@ -9,7 +9,7 @@ import Onboarding from './features/onboarding/Onboarding'
 import Welcome from './features/onboarding/Welcome'
 import { PullToRefresh } from './components/PullToRefresh'
 import AuthScreen, { type AuthMode } from './features/auth/AuthScreen'
-import { useAuth } from './lib/auth'
+import { LAST_EMAIL, useAuth } from './lib/auth'
 import { syncPlan } from './lib/billing'
 import Home from './features/home/Home'
 import EnxovalPage from './features/enxoval/EnxovalPage'
@@ -68,8 +68,8 @@ export default function App() {
         <AuthScreen mode="newPassword" />
       ) : auth.status === 'out' ? (
         settings.onboarded && baby ? (
-          // People who used the app before accounts existed: their data stays on this phone.
-          <AuthScreen mode="signup" existing key="existing" />
+          // This phone already has the baby's data: the person almost certainly has an account → "Entrar".
+          <AuthScreen mode="login" existing lastEmail={localStorage.getItem(LAST_EMAIL) ?? undefined} key="existing" />
         ) : authMode ? (
           <AuthScreen mode={authMode} onBack={() => setAuthMode(null)} key={authMode} />
         ) : (

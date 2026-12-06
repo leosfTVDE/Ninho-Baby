@@ -8,10 +8,10 @@ import { checkInviteCode } from '../../lib/invites'
 export type AuthMode = 'signup' | 'login' | 'forgot' | 'newPassword'
 
 /** E-mail + password account screen (sign up, log in, reset password). */
-export default function AuthScreen({ mode: initial, onBack, existing }: { mode: AuthMode; onBack?: () => void; existing?: boolean }) {
+export default function AuthScreen({ mode: initial, onBack, existing, lastEmail }: { mode: AuthMode; onBack?: () => void; existing?: boolean; lastEmail?: string }) {
   const { t } = useI18n()
   const [mode, setMode] = useState<AuthMode>(initial)
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(lastEmail ?? '')
   const [password, setPassword] = useState('')
   const [invite, setInvite] = useState('')
   const [show, setShow] = useState(false)
@@ -73,14 +73,14 @@ export default function AuthScreen({ mode: initial, onBack, existing }: { mode: 
   return (
     <Frame onBack={mode === 'forgot' ? () => go('login') : onBack} t={t}>
       <form onSubmit={submit} className="animate-fade-up flex flex-1 flex-col pt-6" key={mode}>
-        {existing && <p className="mb-5 rounded-2xl bg-brand-50 p-3.5 text-sm text-brand-700 dark:bg-brand-700/20 dark:text-brand-100">{t('auth.existingNotice')}</p>}
+        {existing && mode === 'login' && <p className="mb-5 rounded-2xl bg-brand-50 p-3.5 text-sm text-brand-700 dark:bg-brand-700/20 dark:text-brand-100">{t('auth.existingNotice')}</p>}
         <h1 className="font-display text-[1.75rem] leading-tight font-semibold">{t(title as never)}</h1>
         <p className="mt-1.5 mb-6 text-sm text-stone-500 dark:text-stone-400">{t(hint as never)}</p>
 
         {mode !== 'newPassword' && (
           <label className="block">
             <span className="text-sm font-medium text-stone-700 dark:text-stone-300">{t('auth.email')}</span>
-            <input className={cx(inputCls, 'mt-1.5 py-3.5 text-base')} type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" autoFocus />
+            <input className={cx(inputCls, 'mt-1.5 py-3.5 text-base')} type="email" inputMode="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" autoFocus={!email} />
           </label>
         )}
         {mode === 'signup' && (
@@ -94,7 +94,7 @@ export default function AuthScreen({ mode: initial, onBack, existing }: { mode: 
           <label className="mt-4 block">
             <span className="text-sm font-medium text-stone-700 dark:text-stone-300">{mode === 'newPassword' ? t('auth.newPassword') : t('auth.password')}</span>
             <div className="relative mt-1.5">
-              <input className={cx(inputCls, 'py-3.5 pr-20 text-base')} type={show ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required value={password} onChange={(e) => setPassword(e.target.value)} autoFocus={mode === 'newPassword'} />
+              <input className={cx(inputCls, 'py-3.5 pr-20 text-base')} type={show ? 'text' : 'password'} autoComplete={mode === 'login' ? 'current-password' : 'new-password'} required value={password} onChange={(e) => setPassword(e.target.value)} autoFocus={mode === 'newPassword' || (mode === 'login' && !!lastEmail)} />
               <button type="button" onClick={() => setShow(!show)} className="absolute inset-y-0 right-3 text-sm font-medium text-stone-500">{show ? t('auth.hide') : t('auth.show')}</button>
             </div>
             {mode !== 'login' && <span className="mt-1.5 block text-xs text-stone-500">{t('auth.pwRule')}</span>}
