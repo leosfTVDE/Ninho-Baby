@@ -30,7 +30,7 @@ const en: Dict = {
     painSub: 'The right layette for the season your baby is born in — no overbuying, no duplicate gifts.',
     pain1q: 'How many newborn bodysuits?', pain1a: 'The right count for your baby.',
     pain2q: 'Long or short sleeves?', pain2a: 'Depends on when and where they arrive.',
-    pain3q: 'What if people give the same gift?', pain3a: 'Family reserves from the list, no repeats.',
+    pain3q: 'Duplicate gifts or the wrong size?', pain3a: 'Send one link: family reserves what is missing, in the right size. No store returns.',
     startPain: 'Build my right layette', privacy: "🔒 Your baby's data stays on your phone.",
     title1: 'From the first kick', title2: 'to the', title3: 'first onesie',
     subtitle: 'A tailored layette, baby clothes by photo and gifts without duplicates — all in one place.',
@@ -166,6 +166,7 @@ const en: Dict = {
     resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', howItWorks: 'How the app works', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list and family links (baby’s name and week) go to the cloud.',
   },
   ready: {
+    giftTitle: '🎁 Your gift list is already set', giftText: 'Send one link: family sees what is missing and reserves it in the right size. No duplicates, no store returns.', giftCta: 'Share gift list',
     title: "{name}'s layette is ready", sub: 'Made for the season and the climate where you live.',
     clothing: "clothing pieces in {name}'s layette", generic: 'in a list that ignores the season',
     saved: '{n} fewer pieces to buy', savedSub: "Clothes that wouldn't match the season each size will be worn in.",
