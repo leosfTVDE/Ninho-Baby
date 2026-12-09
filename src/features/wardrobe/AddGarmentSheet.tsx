@@ -188,7 +188,7 @@ export default function AddGarmentSheet({ open, onClose, baby, settings, garment
 function PhotoPreview({ blob }: { blob: Blob }) {
   const [url, setUrl] = useState<string>()
   useEffect(() => { const u = URL.createObjectURL(blob); setUrl(u); return () => URL.revokeObjectURL(u) }, [blob])
-  return url ? <img src={url} alt="" className="h-full w-full object-contain" /> : null
+  return url ? <img src={url} alt="" className="absolute inset-0 h-full w-full object-contain" /> : null
 }
 
 /** "category:size": the only thing that leaves the phone about a correction. */
