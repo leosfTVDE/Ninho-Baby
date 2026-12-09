@@ -139,7 +139,7 @@ const en: Dict = {
     empty: "No pieces yet. Snap the first one — we'll detect type, color and size.", wore: 'Worn today',
     laundry: 'In laundry', clean: 'clean', uses: '{n} wears', outgrown: 'Outgrown', donate: 'Donated',
     analyzing: 'Analyzing…', aiFailed: "Couldn't identify automatically. Adjust below.",
-    aiOk: 'Identified ({pct}% confidence). Check and save.', category: 'Item type', color: 'Color', brand: 'Brand',
+    aiOk: 'Identified ({pct}% confidence). Check and save.', aiOkMany: 'Found {n} items in this photo. Check each one and save.', piecesInPhoto: 'Items in this photo', addPiece: 'Another item', removePiece: 'Remove item {n}', saveMany: 'Save {n} items', category: 'Item type', color: 'Color', brand: 'Brand',
     condition: 'Condition', saveAndNext: 'Save & snap another', limitReached: 'Free plan limit reached.',
     scansLeft: '{n} AI scans left this month', offlineHint: 'Offline: color only; pick the type.',
     rotationTip: 'Rotation tip: wear the least-used pieces first.', byCategory: 'By type', bySize: 'By size',

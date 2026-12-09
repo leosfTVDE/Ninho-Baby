@@ -78,7 +78,7 @@ const ptPT: Dict = {
     s4t: 'Lista de presentes', s4b: 'Publique o que falta e envie pelo WhatsApp. Família e amigos reservam sem repetir presentes — sem precisar de conta.',
   },
   explain: { ...ptBR.explain, sized: '{size}: usado {seasonIn} ({thermal}), ~{n} {months}' },
-  wardrobe: { ...ptBR.wardrobe, takePhoto: 'Tirar fotografia', fromGallery: 'Escolher da galeria', retake: 'Tirar outra', title: 'Roupeiro', empty: 'Ainda não há peças. Fotografe a primeira — identificamos tipo, cor e tamanho.', wore: 'Usou hoje', laundry: 'Na lavandaria', returnLaundry: 'Voltou da lavandaria',
+  wardrobe: { ...ptBR.wardrobe, aiOkMany: 'Encontrei {n} peças nesta fotografia. Confirme cada uma e guarde.', piecesInPhoto: 'Peças nesta fotografia', removePiece: 'Retirar a peça {n}', saveMany: 'Guardar {n} peças', takePhoto: 'Tirar fotografia', fromGallery: 'Escolher da galeria', retake: 'Tirar outra', title: 'Roupeiro', empty: 'Ainda não há peças. Fotografe a primeira — identificamos tipo, cor e tamanho.', wore: 'Usou hoje', laundry: 'Na lavandaria', returnLaundry: 'Voltou da lavandaria',
     subtitlePre: 'As roupas de bebé que já têm', preBirthTip: 'Cada fotografia entra no stock e marca o artigo no enxoval. Quando {name} nascer, aparece o botão "Usou hoje" para controlar o uso e a lavandaria.', inStock: 'Em stock' },
   color: { ...ptBR.color, brown: 'Castanho', mint: 'Verde-água', lightblue: 'Azul-claro' },
   gifts: { ...ptBR.gifts, whatsapp: 'Enviar por WhatsApp' },

@@ -141,7 +141,7 @@ const ptBR = {
     empty: 'Nenhuma peça ainda. Fotografe a primeira — a gente identifica tipo, cor e tamanho.', wore: 'Usou hoje',
     laundry: 'Na lavanderia', clean: 'limpas', uses: '{n} usos', outgrown: 'Não serve mais', donate: 'Doado',
     analyzing: 'Analisando a peça…', aiFailed: 'Não consegui identificar automaticamente. Ajuste abaixo.',
-    aiOk: 'Identificado ({pct}% de confiança). Confira e salve.', category: 'Tipo de peça', color: 'Cor', brand: 'Marca',
+    aiOk: 'Identificado ({pct}% de confiança). Confira e salve.', aiOkMany: 'Encontrei {n} peças nesta foto. Confira cada uma e salve.', piecesInPhoto: 'Peças nesta foto', addPiece: 'Outra peça', removePiece: 'Remover a peça {n}', saveMany: 'Salvar {n} peças', category: 'Tipo de peça', color: 'Cor', brand: 'Marca',
     condition: 'Estado', saveAndNext: 'Salvar e fotografar outra', limitReached: 'Limite do plano grátis atingido.',
     scansLeft: '{n} identificações por IA restantes este mês', offlineHint: 'Sem conexão: identificação só pela cor; escolha o tipo.',
     rotationTip: 'Dica de giro: use primeiro as peças com menos usos.', byCategory: 'Por tipo', bySize: 'Por tamanho',

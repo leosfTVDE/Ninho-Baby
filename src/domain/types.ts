@@ -69,6 +69,8 @@ export interface Settings {
   worries?: Worry[]
   /** The gift link was actually sent/shared (not just published). */
   giftShared?: boolean
+  /** The parent's last corrections to the photo reader ("category:size" codes), sent with the next photos. */
+  aiLessons?: { ai: string[]; final: string[] }[]
   /** First-visit tips already closed (one per tab). */
   tipsSeen?: string[]
   /** Baby shower date (yyyy-mm-dd), shown on the timeline. */
