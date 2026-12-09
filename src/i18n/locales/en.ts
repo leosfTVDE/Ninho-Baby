@@ -134,7 +134,8 @@ const en: Dict = {
   phase: { maternity: 'Hospital', newborn: 'Newborn', first_months: 'First months' },
   group: { maternity_bag: 'Hospital bag', clothing: 'Clothing', sleep: 'Sleep', bath_hygiene: 'Bath & hygiene', feeding: 'Feeding', outings: 'On the go', room: 'Nursery' },
   wardrobe: {
-    title: 'Wardrobe', subtitle: 'Stock, rotation and sizes', addPhoto: 'Take photo', addManual: 'Add without photo',
+    takePhoto: 'Take photo', fromGallery: 'Choose from gallery', retake: 'Retake',
+    title: 'Wardrobe', subtitle: 'Stock, rotation and sizes', addPhoto: 'Add item', addTitle: 'Add item', addManual: 'Add without photo',
     empty: "No pieces yet. Snap the first one — we'll detect type, color and size.", wore: 'Worn today',
     laundry: 'In laundry', clean: 'clean', uses: '{n} wears', outgrown: 'Outgrown', donate: 'Donated',
     analyzing: 'Analyzing…', aiFailed: "Couldn't identify automatically. Adjust below.",

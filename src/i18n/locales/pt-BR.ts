@@ -136,7 +136,8 @@ const ptBR = {
     feeding: 'Alimentação', outings: 'Passeio', room: 'Quarto',
   },
   wardrobe: {
-    title: 'Guarda-roupa', subtitle: 'Estoque, giro e tamanhos', addPhoto: 'Tirar foto', addManual: 'Cadastrar sem foto',
+    takePhoto: 'Tirar foto', fromGallery: 'Escolher da galeria', retake: 'Tirar outra',
+    title: 'Guarda-roupa', subtitle: 'Estoque, giro e tamanhos', addPhoto: 'Adicionar peça', addTitle: 'Adicionar peça', addManual: 'Cadastrar sem foto',
     empty: 'Nenhuma peça ainda. Fotografe a primeira — a gente identifica tipo, cor e tamanho.', wore: 'Usou hoje',
     laundry: 'Na lavanderia', clean: 'limpas', uses: '{n} usos', outgrown: 'Não serve mais', donate: 'Doado',
     analyzing: 'Analisando a peça…', aiFailed: 'Não consegui identificar automaticamente. Ajuste abaixo.',

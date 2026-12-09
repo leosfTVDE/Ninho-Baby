@@ -29,11 +29,12 @@ interface Draft {
   aiConfidence?: number
 }
 
-export default function AddGarmentSheet({ open, onClose, baby, settings, garmentCount, startWithCamera, onSaved }: {
-  open: boolean; onClose: () => void; onSaved?: (size: SizeCode) => void; baby: Baby; settings: Settings; garmentCount: number; startWithCamera: boolean
+export default function AddGarmentSheet({ open, onClose, baby, settings, garmentCount, onSaved }: {
+  open: boolean; onClose: () => void; onSaved?: (size: SizeCode) => void; baby: Baby; settings: Settings; garmentCount: number
 }) {
   const { t, locale } = useI18n()
   const fileRef = useRef<HTMLInputElement>(null)
+  const galleryRef = useRef<HTMLInputElement>(null)
   const ent = entitlementsFor(settings.plan)
   const scansUsed = settings.photoScansMonth === monthKey() ? settings.photoScansThisMonth : 0
   const scansLeft = Math.max(0, ent.aiScansPerMonth - scansUsed)
@@ -43,7 +44,7 @@ export default function AddGarmentSheet({ open, onClose, baby, settings, garment
   const atLimit = garmentCount >= ent.maxGarments
 
   useEffect(() => {
-    if (open) { setD(fresh()); setStatus('idle'); if (startWithCamera) setTimeout(() => fileRef.current?.click(), 50) }
+    if (open) { setD(fresh()); setStatus('idle') }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -80,20 +81,31 @@ export default function AddGarmentSheet({ open, onClose, baby, settings, garment
     const now = Date.now()
     await db.garments.put({ id: uid(), babyId: baby.id, ...d, useCount: 0, inLaundry: 0, createdAt: now, updatedAt: now })
     onSaved?.(d.size)
-    if (next) { setD((x) => ({ ...fresh(), size: x.size })); setStatus('idle'); fileRef.current?.click() } else onClose()
+    if (next) { setD((x) => ({ ...fresh(), size: x.size })); setStatus('idle') } else onClose()
   }
 
   return (
-    <Sheet open={open} onClose={onClose} title={t('wardrobe.addPhoto')}>
+    <Sheet open={open} onClose={onClose} title={t('wardrobe.addTitle')}>
+      {/* Two inputs: "capture" opens the camera directly; without it the phone offers the photo library. */}
       <input ref={fileRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
+      <input ref={galleryRef} type="file" accept="image/*" className="hidden" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = '' }} />
       <div className="space-y-4">
-        <button type="button" onClick={() => fileRef.current?.click()}
-          className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-2xl bg-sand-100 ring-1 ring-sand-200 dark:bg-stone-800 dark:ring-stone-700">
+        <div className="relative grid aspect-[4/3] w-full place-items-center overflow-hidden rounded-2xl bg-sand-100 ring-1 ring-sand-200 dark:bg-stone-800 dark:ring-stone-700">
           {d.photo ? <PhotoPreview blob={d.photo} /> : (
-            <span className="flex flex-col items-center gap-2 text-stone-500"><IconCamera width={36} height={36} />{t('wardrobe.addPhoto')}</span>
+            <div className="flex w-full flex-col items-center gap-3 px-6">
+              <IconCamera width={34} height={34} className="text-stone-400" />
+              <button type="button" onClick={() => fileRef.current?.click()} className="w-full max-w-xs rounded-xl bg-brand-600 py-3 font-semibold text-white">📷 {t('wardrobe.takePhoto')}</button>
+              <button type="button" onClick={() => galleryRef.current?.click()} className="w-full max-w-xs rounded-xl bg-white py-3 font-semibold ring-1 ring-sand-200 dark:bg-stone-900 dark:ring-stone-700">🖼️ {t('wardrobe.fromGallery')}</button>
+            </div>
           )}
           {status === 'analyzing' && <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 bg-black/50 py-2 text-sm text-white"><IconSparkle className="animate-pulse" width={18} />{t('wardrobe.analyzing')}</span>}
-        </button>
+        </div>
+        {d.photo && (
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-xl py-2.5 text-sm font-semibold ring-1 ring-sand-200 dark:ring-stone-700">📷 {t('wardrobe.retake')}</button>
+            <button type="button" onClick={() => galleryRef.current?.click()} className="rounded-xl py-2.5 text-sm font-semibold ring-1 ring-sand-200 dark:ring-stone-700">🖼️ {t('wardrobe.fromGallery')}</button>
+          </div>
+        )}
         {status === 'ok' && <p className="text-sm text-sage-700 dark:text-sage-100">✨ {t('wardrobe.aiOk', { pct: Math.round((d.aiConfidence ?? 0) * 100) })}</p>}
         {status === 'failed' && <p className="text-sm text-amber-700 dark:text-amber-300">{scansLeft <= 0 ? t('wardrobe.limitReached') + ' ' : ''}{t('wardrobe.aiFailed')}</p>}
         {status === 'offline' && <p className="text-sm text-amber-700 dark:text-amber-300">{t('wardrobe.offlineHint')}</p>}

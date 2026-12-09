@@ -132,7 +132,7 @@ export default function WardrobePage({ baby, settings }: { baby: Baby; settings:
         </div>
       )}
 
-      <AddGarmentSheet open={adding} onSaved={(s) => setSize((cur) => (cur === 'all' ? cur : s))} startWithCamera={params.get('add') === '1'} onClose={() => setParams({})} baby={baby} settings={settings} garmentCount={garments.length} />
+      <AddGarmentSheet open={adding} onSaved={(s) => setSize((cur) => (cur === 'all' ? cur : s))} onClose={() => setParams({})} baby={baby} settings={settings} garmentCount={garments.length} />
       {editing && <EditGarment g={editing} onClose={() => setEditing(null)} />}
     </div>
   )
