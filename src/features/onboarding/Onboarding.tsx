@@ -7,6 +7,7 @@ import { summarizeEnxoval, THERMAL_ICON } from '../../domain/enxovalSummary'
 import { sizeLabel } from '../../domain/sizes'
 import { gestationAt } from '../../domain/pregnancy'
 import { uid } from '../../lib/id'
+import { guessRegion } from '../../domain/region'
 import type { ClimateZone, Hemisphere, Locale, Settings, Worry } from '../../domain/types'
 
 const TOTAL = 3
@@ -25,12 +26,14 @@ const WORRIES: { key: Worry; icon: string }[] = [
 export default function Onboarding({ settings, onExit }: { settings: Settings; onExit?: () => void }) {
   const { t, locale } = useI18n()
   const [step, setStep] = useState(1)
-  const [worries, setWorries] = useState<Worry[]>(['waste', 'size', 'gifts'])
+  const [worries, setWorries] = useState<Worry[]>([])
   const [name, setName] = useState('')
   const [born, setBorn] = useState<'yes' | 'no'>('no')
   const [date, setDate] = useState('')
-  const [climate, setClimate] = useState<ClimateZone>(settings.climate)
-  const [hemisphere, setHemisphere] = useState<Hemisphere>(settings.hemisphere)
+  // Nothing pre-selected: the parent chooses (a suggestion from the device's region is one tap away).
+  const [climate, setClimate] = useState<ClimateZone>()
+  const [hemisphere, setHemisphere] = useState<Hemisphere>()
+  const guess = useMemo(() => guessRegion(settings.locale), [settings.locale])
   const [building, setBuilding] = useState(false)
   const [tick, setTick] = useState(0)
 
@@ -39,29 +42,35 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
       ...settings,
       locale: l,
       currency: l === 'pt-BR' ? 'BRL' : l === 'pt-PT' ? 'EUR' : settings.currency === 'BRL' ? 'USD' : settings.currency,
-      hemisphere: l === 'pt-BR' ? 'south' : l === 'pt-PT' ? 'north' : settings.hemisphere,
     })
-    if (l === 'pt-BR') setHemisphere('south')
-    if (l === 'pt-PT') setHemisphere('north')
   }
 
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date)
+  const today = new Date().toISOString().slice(0, 10)
+  const isoPlus = (days: number) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10)
+  // Due date: in the future and within a pregnancy; birth date: not in the future, at most 3 years ago.
+  const dateError = !validDate ? '' : born === 'no'
+    ? (date <= today ? 'onboarding.errDuePast' : date > isoPlus(300) ? 'onboarding.errDueFar' : '')
+    : (date > today ? 'onboarding.errBornFuture' : date < isoPlus(-3 * 366) ? 'onboarding.errBornOld' : '')
+  const dateOk = validDate && !dateError
+  const nm = name.trim()
   // The real list for these answers, computed on the fly: the insight uses the same numbers as the result.
   const summary = useMemo(() => {
-    if (!validDate) return null
+    if (!dateOk || !climate || !hemisphere) return null
     const items = generateEnxoval({ babyId: 'preview', dueOrBirth: date, climate, hemisphere, style: settings.enxovalStyle ?? 'standard', laundryEveryDays: settings.laundryEveryDays })
     return summarizeEnxoval(items, { dueOrBirth: date, climate, hemisphere, style: settings.enxovalStyle, laundryEveryDays: settings.laundryEveryDays })
-  }, [validDate, date, climate, hemisphere, settings.enxovalStyle, settings.laundryEveryDays])
+  }, [dateOk, date, climate, hemisphere, settings.enxovalStyle, settings.laundryEveryDays])
   const firstSizes = summary?.bySize.slice(0, 3) ?? []
   const mixed = new Set(firstSizes.map((b) => b.thermal)).size > 1
 
   async function create() {
+    if (!climate || !hemisphere) return
     setBuilding(true)
     const now = Date.now()
     const babyId = uid()
     const style = settings.enxovalStyle ?? 'standard'
     await db.transaction('rw', db.babies, db.items, async () => {
-      await db.babies.put({ id: babyId, name: name.trim(), dueDate: date, birthDate: born === 'yes' ? date : undefined, createdAt: now, updatedAt: now })
+      await db.babies.put({ id: babyId, name: nm || t('onboarding.defaultName'), dueDate: date, birthDate: born === 'yes' ? date : undefined, createdAt: now, updatedAt: now })
       await db.items.bulkPut(generateEnxoval({ babyId, dueOrBirth: date, climate, hemisphere, style, laundryEveryDays: settings.laundryEveryDays }))
     })
     // A short, honest "building" moment: each line is something the list really took into account.
@@ -70,7 +79,7 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
     await db.settings.put({ ...fresh, climate, hemisphere, enxovalStyle: style, activeBabyId: babyId, onboarded: true, seenTour: true, worries, onbStep: 'result', welcomeSummary: false })
   }
 
-  const canNext = step === 1 ? worries.length > 0 : step === 3 ? !!name.trim() && validDate : true
+  const canNext = step === 1 ? worries.length > 0 : step === 2 ? !!climate && !!hemisphere : dateOk
   function next(e?: React.FormEvent) {
     e?.preventDefault()
     if (!canNext || building) return
@@ -84,15 +93,15 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
 
   if (building) {
     const lines = [
-      t('onboarding.build1', { name: name.trim() }),
-      t('onboarding.build2', { climate: t(`climate.${climate}`).toLowerCase() }),
+      nm ? t('onboarding.build1', { name: nm }) : t('onboarding.build1n'),
+      t('onboarding.build2', { climate: t(`climate.${climate ?? 'temperate'}`).toLowerCase() }),
       t('onboarding.build3'),
-      t('onboarding.build4', { name: name.trim() }),
+      nm ? t('onboarding.build4', { name: nm }) : t('onboarding.build4n'),
     ]
     return (
       <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col items-center justify-center px-8 text-center">
         <div className="h-20 w-20 animate-spin rounded-full border-[6px] border-brand-100 border-t-brand-500 dark:border-stone-800 dark:border-t-brand-400" />
-        <h1 className="font-display mt-7 text-[1.6rem] leading-tight font-semibold">{t('onboarding.building', { name: name.trim() })}</h1>
+        <h1 className="font-display mt-7 text-[1.6rem] leading-tight font-semibold">{nm ? t('onboarding.building', { name: nm }) : t('onboarding.buildingMine')}</h1>
         <ul className="mt-7 w-full max-w-xs space-y-2.5 text-left text-[15px]">
           {lines.map((l, i) => (
             <li key={i} className={cx('flex gap-2.5 transition-opacity duration-300', i < tick ? 'opacity-100' : 'opacity-35')}>
@@ -129,6 +138,9 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
                 </button>
               ))}
             </div>
+            {settings.inviteOk && settings.inviteCode && (
+              <p className="mb-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-sage-100 px-3 py-1.5 text-xs font-semibold text-sage-700 dark:bg-sage-700/25 dark:text-sage-100">✓ {t('invite.validatedShort', { code: settings.inviteCode })}</p>
+            )}
             <p className="mb-2 text-xs font-bold tracking-widest text-brand-600 uppercase dark:text-brand-400">{t('onboarding.worryKicker')}</p>
             <Title title={t('onboarding.worryTitle')} hint={t('onboarding.worryHint')} />
             <div className="grid gap-2.5">
@@ -163,7 +175,24 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
               ))}
             </div>
             <p className="mt-6 mb-1.5 text-sm font-medium text-stone-700 dark:text-stone-300">{t('onboarding.hemisphere')}</p>
-            <Segmented value={hemisphere} onChange={setHemisphere} options={[{ value: 'south', label: t('onboarding.south') }, { value: 'north', label: t('onboarding.north') }]} />
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('onboarding.hemisphere')}>
+              {(['south', 'north'] as Hemisphere[]).map((h) => (
+                <button type="button" key={h} role="radio" aria-checked={hemisphere === h} onClick={() => setHemisphere(h)}
+                  className={cx('rounded-2xl px-4 py-3 text-left ring-1 transition', hemisphere === h ? 'bg-brand-50 ring-2 ring-brand-400 dark:bg-stone-800' : 'bg-white ring-sand-200 dark:bg-stone-900 dark:ring-stone-700')}>
+                  <span className="block font-semibold">{t(`onboarding.${h}Name`)}</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-snug text-stone-500 dark:text-stone-400">{t(`onboarding.${h}Sub`)}</span>
+                </button>
+              ))}
+            </div>
+            {guess.hemisphere && (guess.hemisphere !== hemisphere || (guess.climate && guess.climate !== climate)) && (
+              <div className="animate-fade-up mt-4 flex items-center gap-3 rounded-2xl bg-sage-100 px-4 py-3 text-sm text-sage-700 dark:bg-sage-700/25 dark:text-sage-100">
+                <span className="flex-1">
+                  📍 {guess.place ? t(`onboarding.guess${guess.place}`) : t('onboarding.guessTz')}{' '}
+                  <b>{[t(`onboarding.${guess.hemisphere}Name`), guess.climate && t(`climate.${guess.climate}`)].filter(Boolean).join(' · ')}</b>
+                </span>
+                <button type="button" onClick={() => { setHemisphere(guess.hemisphere); if (guess.climate) setClimate(guess.climate) }} className="shrink-0 rounded-xl bg-white px-3 py-2 text-xs font-bold text-sage-700 ring-1 ring-sage-200 dark:bg-stone-900 dark:text-sage-100 dark:ring-stone-700">{t('onboarding.guessUse')}</button>
+              </div>
+            )}
             <Pain title={t('onboarding.climatePainTitle')} text={t('onboarding.climatePain')} />
           </>
         )}
@@ -171,11 +200,20 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
         {step === 3 && (
           <>
             <Title title={t('onboarding.stepWhen')} hint={t('onboarding.stepWhenHint')} />
-            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300">{t('onboarding.babyName')}</label>
-            <input className={cx(inputCls, 'mt-1.5 py-3 text-base')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('onboarding.babyNamePh')} autoFocus />
+            <label className="block text-sm font-medium text-stone-700 dark:text-stone-300" htmlFor="onb-name">{t('onboarding.nameOptional')}</label>
+            <input id="onb-name" className={cx(inputCls, 'mt-1.5 py-3 text-base')} value={name} onChange={(e) => setName(e.target.value)} placeholder={t('onboarding.babyNamePh')} autoFocus />
             <div className="mt-4"><Segmented value={born} onChange={setBorn} options={[{ value: 'no', label: t('onboarding.notBorn') }, { value: 'yes', label: t('onboarding.isBorn') }]} /></div>
-            <label className="mt-4 block text-sm font-medium text-stone-700 dark:text-stone-300">{born === 'yes' ? t('onboarding.birthDate') : t('onboarding.dueDate')}</label>
-            <input type="date" className={cx(inputCls, 'mt-1.5 py-3 text-base')} value={date} onChange={(e) => setDate(e.target.value)} />
+            <label className="mt-4 block text-sm font-medium text-stone-700 dark:text-stone-300" htmlFor="onb-date">
+              {born === 'yes' ? t('onboarding.birthDate') : t('onboarding.dueDate')} <span className="font-normal text-stone-500">({t('onboarding.dateFormat')})</span>
+            </label>
+            {/* Native picker; iOS shows an empty box until a date is picked, so the format is drawn on top while empty. */}
+            <div className="relative mt-1.5">
+              <input id="onb-date" type="date" className={cx(inputCls, 'py-3 text-base', !date && 'text-transparent [&::-webkit-datetime-edit]:text-transparent', dateError && 'ring-2 ring-red-400')}
+                value={date} min={born === 'no' ? isoPlus(1) : isoPlus(-3 * 366)} max={born === 'no' ? isoPlus(300) : today}
+                aria-invalid={!!dateError} aria-describedby="onb-date-msg" onChange={(e) => setDate(e.target.value)} />
+              {!date && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base text-stone-400">{t('onboarding.dateFormat')}</span>}
+            </div>
+            {dateError && <p id="onb-date-msg" role="alert" className="mt-2 text-sm font-medium text-red-600 dark:text-red-400">{t(dateError as 'onboarding.errDuePast')}</p>}
             {summary && firstSizes.length > 0 && (
               <Pain title={t('onboarding.datePainTitle')}>
                 <span className="mt-2 flex flex-wrap gap-1.5">
@@ -185,10 +223,10 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
                     </span>
                   ))}
                 </span>
-                <span className="mt-2 block">{t(mixed ? 'onboarding.datePainMixed' : 'onboarding.datePainSame', { name: name.trim() || t('onboarding.theBaby'), weather: t(`weather.${firstSizes[0].thermal}`) })}</span>
+                <span className="mt-2 block">{t(`${mixed ? 'onboarding.datePainMixed' : 'onboarding.datePainSame'}${nm ? '' : 'N'}` as 'onboarding.datePainMixed', { name: nm, weather: t(`weather.${firstSizes[0].thermal}`) })}</span>
               </Pain>
             )}
-            {born === 'no' && validDate && (() => {
+            {born === 'no' && dateOk && (() => {
               const g = gestationAt(date)
               return g.daysLeft > 0 ? (
                 <p className="animate-fade-up mt-3 rounded-2xl bg-sage-100 px-4 py-3 text-sm text-sage-700 dark:bg-sage-700/25 dark:text-sage-100">
@@ -200,8 +238,9 @@ export default function Onboarding({ settings, onExit }: { settings: Settings; o
         )}
 
         <div className="mt-auto pt-8">
+          {!canNext && step < TOTAL && <p className="mb-2 text-center text-xs text-stone-500">{t(step === 1 ? 'onboarding.pickOne' : 'onboarding.pickClimate')}</p>}
           <Button className="w-full py-3.5 text-base" disabled={!canNext}>
-            {step < TOTAL ? t('common.next') : t('onboarding.createFor', { name: name.trim() || t('onboarding.theBaby') })}
+            {step < TOTAL ? t('common.next') : nm ? t('onboarding.createFor', { name: nm }) : t('onboarding.createMine')}
           </Button>
         </div>
       </form>

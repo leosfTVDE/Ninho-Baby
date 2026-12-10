@@ -11,6 +11,8 @@ const ICON: Record<Worry, string> = { waste: '💸', size: '📏', gifts: '🎁'
 /** Result ("aha") screen: their own numbers, and each worry they picked, answered. */
 export default function EnxovalReady({ baby, settings, onNext }: { baby: Baby; settings: Settings; onNext: () => void }) {
   const { t, locale } = useI18n()
+  // No name given in the quiz: the baby is saved as "Bebê", and texts switch to "o seu enxoval" instead of "o enxoval de Bebê".
+  const unnamed = baby.name === t('onboarding.defaultName')
   const items = useLiveQuery(() => db.items.where('babyId').equals(baby.id).toArray(), [baby.id])
   if (!items) return null
   const s = summarizeEnxoval(items, {
@@ -28,14 +30,14 @@ export default function EnxovalReady({ baby, settings, onNext }: { baby: Baby; s
     <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col px-5 pt-[max(2rem,env(safe-area-inset-top))] pb-6">
       <div className="animate-fade-up text-center">
         <div className="text-4xl">💛</div>
-        <h1 className="font-display mt-1 text-[1.75rem] leading-tight font-semibold text-balance">{t('ready.title', { name: baby.name })}</h1>
+        <h1 className="font-display mt-1 text-[1.75rem] leading-tight font-semibold text-balance">{t(unnamed ? 'ready.titleN' : 'ready.title', { name: baby.name })}</h1>
         <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">{t('ready.sub')}</p>
       </div>
 
       <div className="animate-fade-up mt-5 grid grid-cols-2 gap-3">
         <div className="rounded-2xl bg-sage-100 p-4 dark:bg-sage-700/25">
           <p className="font-display text-4xl font-semibold text-sage-700 dark:text-sage-100">{s.clothing}</p>
-          <p className="mt-1 text-[13px] leading-snug font-semibold">{t('ready.clothing', { name: baby.name })}</p>
+          <p className="mt-1 text-[13px] leading-snug font-semibold">{t(unnamed ? 'ready.clothingN' : 'ready.clothing', { name: baby.name })}</p>
         </div>
         <div className="rounded-2xl bg-sand-100 p-4 dark:bg-stone-800">
           <p className="font-display text-4xl font-semibold text-stone-400 line-through decoration-2">{s.ignoringSeason}</p>
@@ -62,7 +64,7 @@ export default function EnxovalReady({ baby, settings, onNext }: { baby: Baby; s
                 </div>
               ) : (
                 <p className="mt-0.5 text-[13px] text-stone-600 dark:text-stone-400">
-                  {w === 'waste' ? (saved > 0 ? t('ready.savedSub', { name: baby.name }) : t('ready.same')) : t(`ready.solved_${w}_sub`)}
+                  {w === 'waste' ? (saved > 0 ? t(unnamed ? 'ready.savedSubN' : 'ready.savedSub', { name: baby.name }) : t('ready.same')) : t(`ready.solved_${w}_sub`)}
                 </p>
               )}
             </div>

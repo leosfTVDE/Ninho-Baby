@@ -9,6 +9,7 @@ const ptPT: Dict = {
   enxoval: { ...ptBR.enxoval, linkHint: 'Cole o endereço do produto que querem, de qualquer loja online. Na lista de presentes aparece um botão "Comprar" para a família encontrar exatamente esse modelo.' },
   auth: {
     ...ptBR.auth, signupTitle: 'Crie a sua conta', signupHint: 'O seu código de convite, email e palavra-passe. Demora 10 segundos.', loginHint: 'Entre com o email e a palavra-passe da sua conta.',
+    saveTitleN: 'Crie a sua conta para guardar o seu enxoval',
     saveTitle: 'Crie a sua conta para guardar o enxoval de {name}', saveHint: 'E desbloquear a ligação para a família. Demora 30 segundos.', saveCta: 'Guardar e continuar',
     forgotTitle: 'Esqueceu-se da palavra-passe?', forgotHint: 'Escreva o seu email e enviamos uma ligação para criar uma nova.', forgotCta: 'Enviar ligação', forgot: 'Esqueci-me da palavra-passe',
     newPwTitle: 'Crie uma nova palavra-passe', newPwCta: 'Guardar nova palavra-passe', newPassword: 'Nova palavra-passe', updated: 'Palavra-passe alterada!',
@@ -23,6 +24,7 @@ const ptPT: Dict = {
   },
   welcome: {
     ...ptBR.welcome,
+    footer: 'Rodapé', contact: 'Contacto', terms: 'Termos de utilização', privacyPolicy: 'Privacidade', about: 'Sobre',
     painTitle: 'Chega de comprar roupinha que o bebé nem vai usar.',
     painSub: 'O enxoval certo para a estação em que o seu bebé nasce — sem exagero e sem presentes repetidos.',
     pain1q: 'Quantos bodies RN comprar?', pain1a: 'A conta certa para o seu bebé.',
@@ -35,8 +37,23 @@ const ptPT: Dict = {
     soonText: 'O início de sessão para sincronizar entre os telemóveis da família está quase pronto. Por agora, tudo fica guardado neste aparelho — e não perde nada quando a conta chegar.',
     soonInvite: 'Brevemente vão poder entrar no mesmo ninho com um convite. Por agora, cada um pode criar o seu — e a lista de presentes já pode ser partilhada pela ligação.',
   },
+  invite: {
+    title: 'Recebeu um convite?', hint: 'Escreva o código para entrar no Ninho Baby. Depois montamos o enxoval juntos.',
+    validate: 'Validar código', checking: 'A validar…', bad: 'Este código não existe ou já foi usado. Confirme as letras e tente novamente.',
+    unknown: 'Não consegui confirmar o código agora (sem internet?). Pode continuar: voltamos a confirmar ao criar a conta.',
+    continueAnyway: 'Continuar', noCode: 'Não tenho código', validated: 'Código de convite validado', validatedShort: 'Convite {code} validado',
+  },
   onboarding: {
     ...ptBR.onboarding,
+    pickOne: 'Escolha pelo menos uma opção para continuar.', pickClimate: 'Escolha o clima e o hemisfério para continuar.',
+    southName: 'Sul', southSub: 'Brasil, Argentina, Austrália…', northName: 'Norte', northSub: 'Portugal, Europa, EUA…',
+    guessPT: 'Parece que estão em Portugal. Sugestão:', guessBR: 'Parece que estão no Brasil. Sugestão:', guessTz: 'Pelo fuso horário do seu telemóvel, sugerimos:', guessUse: 'Usar sugestão',
+    nameOptional: 'Nome do bebé (opcional)', defaultName: 'Bebé', dateFormat: 'DD/MM/AAAA',
+    errDuePast: 'A data prevista de parto tem de ser no futuro.', errDueFar: 'Essa data está demasiado longe para uma gravidez. Confirme o ano.',
+    errBornFuture: 'A data de nascimento não pode ser no futuro.', errBornOld: 'Essa data é de há mais de 3 anos. Confirme o ano.',
+    createMine: 'Montar o meu enxoval', buildingMine: 'A montar o seu enxoval…', build1n: 'Estação de cada tamanho do bebé', build4n: 'A tirar o que o bebé não vai usar',
+    datePainMixedN: 'Cada tamanho do bebé calha numa estação diferente. Uma lista igual para todos os tamanhos faz sobrar roupa de um clima e faltar de outro.',
+    datePainSameN: 'Os primeiros tamanhos do bebé calham em {weather}. A lista certa foca-se nisso, em vez de comprar um pouco de tudo.',
     worryKicker: 'Antes de começar', worryTitle: 'O que mais vos preocupa no enxoval?', worryHint: 'Marquem quantas quiserem. O Ninho resolve cada uma.',
     worry_waste: 'Gastar em roupa que o bebé nem vai usar', worry_waste_sub: 'Peças que ficam com etiqueta na gaveta',
     worry_size: 'Comprar no tamanho ou na estação errada', worry_size_sub: 'Manga comprida no calor, RN a mais',
@@ -88,6 +105,7 @@ const ptPT: Dict = {
     partial: 'Enquanto escolhia, outra pessoa reservou parte destes artigos:' },
   settings: { ...ptBR.settings, title: 'Definições', howItWorks: 'Como funciona a app', laundry: 'Lavo roupa a cada', privacy: 'Os seus dados ficam neste dispositivo. Só a lista de presentes publicada e as ligações da família (nome e semana do bebé) vão para a nuvem.' },
   ready: {
+    titleN: 'O seu enxoval está pronto', clothingN: 'peças de roupa no seu enxoval', savedSubN: 'Só o que o bebé vai usar mesmo, na estação certa.',
     solved: 'O que marcaram, resolvido', sameTitle: 'Lista à medida certa',
     solved_size: 'Cada tamanho com a roupa da estação',
     solved_track: 'Fotografem o que receberem: a app risca da lista', solved_track_sub: 'Sabem sempre o que já têm e o que falta.',
@@ -101,6 +119,7 @@ const ptPT: Dict = {
     cta: 'Ver a minha lista', photo: 'Já recebi roupinhas — fotografar',
   },
   bonus: {
+    waTextN: 'Olá, família! 💛 Esta é a lista do que ainda falta para o bebé. Escolham por aqui para ninguém repetir:', listOfN: 'Lista de prendas do bebé',
     kicker: 'Bónus para vocês', title: 'A ligação do que falta, pronta para a família',
     text: 'Cada pessoa reserva o que vai oferecer, no tamanho certo, e o item sai da lista. Nada repetido, nada de trocas na loja.',
     waText: 'Olá, família! 💛 Esta é a lista do que ainda falta para {name}. Escolham por aqui para ninguém repetir:',

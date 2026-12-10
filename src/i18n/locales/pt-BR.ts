@@ -7,6 +7,7 @@ const ptBR = {
     edit: 'Editar', optional: 'opcional', share: 'Compartilhar',
   },
   auth: {
+    saveTitleN: 'Crie sua conta para salvar o seu enxoval',
     saveTitle: 'Crie sua conta para salvar o enxoval de {name}', saveHint: 'E liberar o link da família. Leva 30 segundos.', saveCta: 'Salvar e continuar',
     signupTitle: 'Crie sua conta', signupHint: 'Seu código de convite, e-mail e senha. Leva 10 segundos.', signupCta: 'Criar conta', signupLink: 'Criar conta',
     loginTitle: 'Que bom te ver de novo', loginHint: 'Entre com o e-mail e a senha da sua conta.', loginCta: 'Entrar', loginLink: 'Entrar',
@@ -25,6 +26,7 @@ const ptBR = {
     errSetup: 'O login ainda não foi ativado neste site.', errGeneric: 'Não deu certo. Tente de novo.',
   },
   welcome: {
+    footer: 'Rodapé', contact: 'Contato', terms: 'Termos de uso', privacyPolicy: 'Privacidade', about: 'Sobre',
     painTitle: 'Chega de comprar roupinha que o bebê nem vai usar.',
     painSub: 'O enxoval certo para a estação em que seu bebê nasce — sem exagero e sem presente repetido.',
     pain1q: 'Quantos bodies RN comprar?', pain1a: 'A conta certa para o seu bebê.',
@@ -41,7 +43,22 @@ const ptBR = {
     soonInvite: 'Em breve vocês vão poder entrar no mesmo ninho com um convite. Por enquanto, cada um pode montar o seu — e a lista de presentes já pode ser compartilhada pelo link.',
     soonGo: 'Começar sem conta',
   },
+  invite: {
+    title: 'Recebeu um convite?', hint: 'Digite o código para entrar no Ninho Baby. Depois montamos o enxoval juntos.',
+    validate: 'Validar código', checking: 'Validando…', bad: 'Este código não existe ou já foi usado. Confira as letras e tente de novo.',
+    unknown: 'Não consegui confirmar o código agora (sem internet?). Pode continuar: vamos conferir de novo ao criar a conta.',
+    continueAnyway: 'Continuar', noCode: 'Não tenho código', validated: 'Código de convite validado', validatedShort: 'Convite {code} validado',
+  },
   onboarding: {
+    pickOne: 'Escolha pelo menos uma opção para continuar.', pickClimate: 'Escolha o clima e o hemisfério para continuar.',
+    southName: 'Sul', southSub: 'Brasil, Argentina, Austrália…', northName: 'Norte', northSub: 'Portugal, Europa, EUA…',
+    guessPT: 'Parece que vocês estão em Portugal. Sugestão:', guessBR: 'Parece que vocês estão no Brasil. Sugestão:', guessTz: 'Pelo fuso horário do seu celular, sugerimos:', guessUse: 'Usar sugestão',
+    nameOptional: 'Nome do bebê (opcional)', defaultName: 'Bebê', dateFormat: 'DD/MM/AAAA',
+    errDuePast: 'A data prevista do parto precisa ser no futuro.', errDueFar: 'Essa data está longe demais para uma gestação. Confira o ano.',
+    errBornFuture: 'A data de nascimento não pode ser no futuro.', errBornOld: 'Essa data é de mais de 3 anos atrás. Confira o ano.',
+    createMine: 'Montar meu enxoval', buildingMine: 'Montando o seu enxoval…', build1n: 'Estação de cada tamanho do bebê', build4n: 'Tirando o que o bebê não vai usar',
+    datePainMixedN: 'Cada tamanho do bebê cai numa estação diferente. Uma lista igual para todos os tamanhos faz sobrar roupa de um clima e faltar de outro.',
+    datePainSameN: 'Os primeiros tamanhos do bebê caem em {weather}. A lista certa foca nisso, em vez de comprar um pouco de tudo.',
     worryKicker: 'Antes de começar', worryTitle: 'O que mais preocupa vocês no enxoval?', worryHint: 'Marque quantas quiser. O Ninho resolve cada uma.',
     worry_waste: 'Gastar com roupa que o bebê nem vai usar', worry_waste_sub: 'Peça que fica com etiqueta na gaveta',
     worry_size: 'Comprar no tamanho ou na estação errada', worry_size_sub: 'Manga longa no calor, RN demais',
@@ -186,6 +203,7 @@ const ptBR = {
     resetConfirm: 'Apagar tudo deste aparelho? Isso não pode ser desfeito.', install: 'Instalar app', howItWorks: 'Como funciona o app', perMonth: '/mês', perYear: '/ano', aiScans: 'Fotos com IA', perMonthLong: 'por mês', privacy: 'Seus dados ficam neste aparelho. Só a lista de presentes publicada e os links da família (nome e semana do bebê) vão para a nuvem.',
   },
   ready: {
+    titleN: 'O seu enxoval está pronto', clothingN: 'peças de roupa no seu enxoval', savedSubN: 'Só o que o bebê vai usar de verdade, na estação certa.',
     solved: 'O que vocês marcaram, resolvido', sameTitle: 'Lista na medida certa',
     solved_size: 'Cada tamanho com a roupa da estação',
     solved_track: 'Fotografe o que ganhar: o app risca da lista', solved_track_sub: 'Vocês sempre sabem o que já têm e o que falta.',
@@ -199,6 +217,7 @@ const ptBR = {
     cta: 'Ver minha lista', photo: 'Já ganhei roupinhas — fotografar',
   },
   bonus: {
+    waTextN: 'Oi, família! 💛 Esta é a lista do que ainda falta para o bebê. Escolham por aqui que ninguém repete:', listOfN: 'Lista de presentes do bebê',
     kicker: 'Bônus para vocês', title: 'O link do que falta, pronto para a família',
     text: 'Cada pessoa reserva o que vai dar, no tamanho certo, e o item some da lista. Nada repetido, nada de troca na loja.',
     waText: 'Oi, família! 💛 Esta é a lista do que ainda falta para {name}. Escolham por aqui que ninguém repete:',

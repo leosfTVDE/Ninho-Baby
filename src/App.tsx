@@ -6,6 +6,7 @@ import HowItWorks from './features/help/HowItWorks'
 import { IconGear, IconGift, IconHome, IconList, IconShirt } from './components/icons'
 import { cx } from './components/ui'
 import Onboarding from './features/onboarding/Onboarding'
+import InviteGate from './features/onboarding/InviteGate'
 import Welcome from './features/onboarding/Welcome'
 import EnxovalReady from './features/onboarding/EnxovalReady'
 import GiftBonus from './features/onboarding/GiftBonus'
@@ -42,7 +43,7 @@ export default function App() {
   const { pathname } = useLocation()
   const auth = useAuth()
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
-  const [starting, setStarting] = useState(false)
+  const [entry, setEntry] = useState<null | 'invite' | 'quiz'>(null)
   const navigate = useNavigate()
   const step = settings?.onbStep ?? (settings?.welcomeSummary ? 'result' : undefined)
   useTheme(settings?.theme)
@@ -69,16 +70,18 @@ export default function App() {
           <EnxovalReady baby={baby} settings={settings} onNext={() => saveSettings({ onbStep: 'account' })} />
         ) : settings.onboarded && baby && step === 'account' ? (
           // The account comes after the value: it saves this enxoval and unlocks the family link.
-          <AuthScreen mode={authMode ?? 'signup'} saveFor={baby.name} onBack={() => saveSettings({ onbStep: 'result' })} key="save" />
+          <AuthScreen mode={authMode ?? 'signup'} saveFor={baby.name} inviteCode={settings.inviteCode} inviteOk={settings.inviteOk} onBack={() => saveSettings({ onbStep: 'result' })} key="save" />
         ) : settings.onboarded && baby ? (
           // This phone already has the baby's data: the person almost certainly has an account → "Entrar".
           <AuthScreen mode="login" existing lastEmail={localStorage.getItem(LAST_EMAIL) ?? undefined} key="existing" />
         ) : authMode ? (
           <AuthScreen mode={authMode} onBack={() => setAuthMode(null)} key={authMode} />
-        ) : starting ? (
-          <Onboarding settings={settings} onExit={() => setStarting(false)} />
+        ) : entry === 'invite' ? (
+          <InviteGate settings={settings} onValid={() => setEntry('quiz')} onBack={() => setEntry(null)} onNoCode={() => setEntry('quiz')} />
+        ) : entry === 'quiz' ? (
+          <Onboarding settings={settings} onExit={() => setEntry(null)} />
         ) : (
-          <Welcome settings={settings} onStart={() => setStarting(true)} onLogin={() => setAuthMode('login')} />
+          <Welcome settings={settings} onStart={() => setEntry('quiz')} onInvite={() => setEntry('invite')} onLogin={() => setAuthMode('login')} />
         )
       ) : !settings.onboarded || !baby ? (
         <Onboarding settings={settings} />

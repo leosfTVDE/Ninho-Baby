@@ -9,6 +9,7 @@ const en: Dict = {
     edit: 'Edit', optional: 'optional', share: 'Share',
   },
   auth: {
+    saveTitleN: 'Create your account to save your list',
     saveTitle: "Create your account to save {name}'s list", saveHint: 'And unlock the family link. Takes 30 seconds.', saveCta: 'Save and continue',
     signupTitle: 'Create your account', signupHint: 'Your invite code, e-mail and password. Takes 10 seconds.', signupCta: 'Create account', signupLink: 'Create account',
     loginTitle: 'Welcome back', loginHint: 'Sign in with your e-mail and password.', loginCta: 'Sign in', loginLink: 'Sign in',
@@ -27,6 +28,7 @@ const en: Dict = {
     errSetup: 'Sign-in isn’t enabled on this site yet.', errGeneric: 'Something went wrong. Try again.',
   },
   welcome: {
+    footer: 'Footer', contact: 'Contact', terms: 'Terms of use', privacyPolicy: 'Privacy', about: 'About',
     painTitle: "Stop buying baby clothes your baby won't even wear.",
     painSub: 'The right layette for the season your baby is born in — no overbuying, no duplicate gifts.',
     pain1q: 'How many newborn bodysuits?', pain1a: 'The right count for your baby.',
@@ -43,7 +45,22 @@ const en: Dict = {
     soonInvite: 'Soon you’ll be able to join the same nest with an invite. For now each person can set up their own — and the gift list can already be shared by link.',
     soonGo: 'Start without an account',
   },
+  invite: {
+    title: 'Got an invite?', hint: 'Enter your code to join Ninho Baby. Then we build your list together.',
+    validate: 'Check code', checking: 'Checking…', bad: "This code doesn't exist or was already used. Check the letters and try again.",
+    unknown: "Couldn't confirm the code right now (offline?). You can continue: we'll check it again when you create the account.",
+    continueAnyway: 'Continue', noCode: "I don't have a code", validated: 'Invite code confirmed', validatedShort: 'Invite {code} confirmed',
+  },
   onboarding: {
+    pickOne: 'Pick at least one option to continue.', pickClimate: 'Pick the climate and hemisphere to continue.',
+    southName: 'South', southSub: 'Brazil, Argentina, Australia…', northName: 'North', northSub: 'Portugal, Europe, USA…',
+    guessPT: 'Looks like you are in Portugal. Suggestion:', guessBR: 'Looks like you are in Brazil. Suggestion:', guessTz: "From your phone's time zone, we suggest:", guessUse: 'Use suggestion',
+    nameOptional: "Baby's name (optional)", defaultName: 'Baby', dateFormat: 'DD/MM/YYYY',
+    errDuePast: 'The due date must be in the future.', errDueFar: 'That date is too far away for a pregnancy. Check the year.',
+    errBornFuture: 'The birth date cannot be in the future.', errBornOld: 'That date is more than 3 years ago. Check the year.',
+    createMine: 'Build my list', buildingMine: 'Building your list…', build1n: "Season for each of the baby's sizes", build4n: "Removing what the baby won't use",
+    datePainMixedN: "The baby's sizes fall in different seasons. A one-size-fits-all list leaves too much for one season and too little for another.",
+    datePainSameN: "The baby's first sizes fall in {weather}. The right list focuses on that instead of buying a bit of everything.",
     worryKicker: 'Before we start', worryTitle: 'What worries you most about baby clothes?', worryHint: 'Pick as many as you like. Ninho solves each one.',
     worry_waste: "Spending on clothes the baby won't wear", worry_waste_sub: 'Pieces left in the drawer with the tags on',
     worry_size: 'Buying the wrong size or season', worry_size_sub: 'Long sleeves in the heat, too much newborn',
@@ -184,6 +201,7 @@ const en: Dict = {
     resetConfirm: 'Delete everything on this device? This cannot be undone.', install: 'Install app', howItWorks: 'How the app works', perMonth: '/mo', perYear: '/yr', aiScans: 'AI photo scans', perMonthLong: 'per month', privacy: 'Your data stays on this device. Only the published gift list and family links (baby’s name and week) go to the cloud.',
   },
   ready: {
+    titleN: 'Your layette is ready', clothingN: 'clothing pieces in your layette', savedSubN: 'Only what the baby will really wear, in the right season.',
     solved: 'What you picked, solved', sameTitle: 'A list that fits',
     solved_size: 'Each size with clothes for its season',
     solved_track: 'Snap what you get: the app ticks it off', solved_track_sub: "You always know what you have and what's missing.",
@@ -197,6 +215,7 @@ const en: Dict = {
     cta: 'See my list', photo: 'I already got clothes — take a photo',
   },
   bonus: {
+    waTextN: "Hi family! 💛 Here's what the baby still needs. Pick from here so nobody repeats:", listOfN: "Baby's gift list",
     kicker: 'A bonus for you', title: "The what's-missing link, ready for the family",
     text: 'Each person reserves what they will give, in the right size, and it leaves the list. No duplicates, no store returns.',
     waText: "Hi family! 💛 Here's what {name} still needs. Pick from here so nobody repeats:",

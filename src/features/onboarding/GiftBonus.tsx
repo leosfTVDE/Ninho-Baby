@@ -13,6 +13,7 @@ import type { Baby, Settings } from '../../domain/types'
  */
 export default function GiftBonus({ baby, settings, onDone }: { baby: Baby; settings: Settings; onDone: () => void }) {
   const { t } = useI18n()
+  const unnamed = baby.name === t('onboarding.defaultName')
   const items = useItems(baby.id)
   const garments = useGarments(baby.id)
   const [url, setUrl] = useState(settings.giftListSlug ? `${location.origin}/l/${settings.giftListSlug}` : '')
@@ -34,7 +35,7 @@ export default function GiftBonus({ baby, settings, onDone }: { baby: Baby; sett
       .catch(() => setFailed(true))
   }, [items, garments, baby, settings])
 
-  const text = t('bonus.waText', { name: baby.name })
+  const text = t(unnamed ? 'bonus.waTextN' : 'bonus.waText', { name: baby.name })
   const wa = `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`
   const sent = () => { saveSettings({ giftShared: true, onbStep: undefined }); onDone() }
   const later = () => { saveSettings({ onbStep: undefined }); onDone() }
@@ -52,7 +53,7 @@ export default function GiftBonus({ baby, settings, onDone }: { baby: Baby; sett
           {text}
           <div className="mt-2 overflow-hidden rounded-xl ring-1 ring-sand-200 dark:ring-stone-700">
             <div className="bg-brand-50 px-3 py-2.5 dark:bg-brand-700/20">
-              <p className="font-display text-[15px] font-semibold">{t('bonus.listOf', { name: baby.name })}</p>
+              <p className="font-display text-[15px] font-semibold">{t(unnamed ? 'bonus.listOfN' : 'bonus.listOf', { name: baby.name })}</p>
               {sample && <p className="mt-0.5 line-clamp-2 text-xs text-stone-600 dark:text-stone-400">{sample}</p>}
             </div>
             <p className="px-3 py-1.5 text-[11px] text-stone-400">ninhobaby.app</p>

@@ -69,6 +69,9 @@ export interface Settings {
   worries?: Worry[]
   /** The gift link was actually sent/shared (not just published). */
   giftShared?: boolean
+  /** Invite code typed on the first screen (and whether the server confirmed it), reused on the signup form. */
+  inviteCode?: string
+  inviteOk?: boolean
   /** The parent's last corrections to the photo reader ("category:size" codes), sent with the next photos. */
   aiLessons?: { ai: string[]; final: string[] }[]
   /** First-visit tips already closed (one per tab). */

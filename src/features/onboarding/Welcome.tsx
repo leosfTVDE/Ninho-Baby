@@ -4,7 +4,7 @@ import { identitySettings } from '../../lib/auth'
 import { useI18n } from '../../i18n'
 import { db } from '../../db/db'
 import { Button } from '../../components/ui'
-import { FetusArt } from '../../components/FetusArt'
+import { fetusImage } from '../../components/fetusArt'
 import { sizeAtWeek } from '../../domain/pregnancy'
 import type { Locale, Settings } from '../../domain/types'
 
@@ -21,7 +21,7 @@ function skyFor(h: number) {
 }
 
 /** First screen for new users: what the app does, then "start". */
-export default function Welcome({ settings, onStart, onLogin }: { settings: Settings; onStart: () => void; onLogin: () => void }) {
+export default function Welcome({ settings, onStart, onInvite, onLogin }: { settings: Settings; onStart: () => void; onInvite: () => void; onLogin: () => void }) {
   const { t, locale } = useI18n()
   const [k, setK] = useState(1)
   const [google, setGoogle] = useState(false)
@@ -49,7 +49,7 @@ export default function Welcome({ settings, onStart, onLogin }: { settings: Sett
 
   return (
     <div className="mx-auto flex min-h-[100dvh] max-w-md flex-col bg-sand-50 dark:bg-stone-950">
-      <div className="relative h-[530px] shrink-0 overflow-hidden rounded-b-[40px] px-[26px] pt-[max(3.5rem,env(safe-area-inset-top))] text-white" style={{ background: skyFor(new Date().getHours()) }}>
+      <div className="relative shrink-0 overflow-hidden rounded-b-[40px] px-[26px] pt-[max(3.5rem,env(safe-area-inset-top))] pb-12 text-white" style={{ background: skyFor(new Date().getHours()) }}>
         <div className="absolute -bottom-20 -left-16 h-64 w-64 rounded-full bg-white/10" />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -61,18 +61,23 @@ export default function Welcome({ settings, onStart, onLogin }: { settings: Sett
         <h1 className="font-display animate-fade-up mt-6 text-[31px] leading-[1.06] font-semibold tracking-tight text-balance">{t('welcome.painTitle')}</h1>
         <p className="animate-fade-up mt-2.5 max-w-[320px] text-[14.5px] leading-snug opacity-95">{t('welcome.painSub')}</p>
 
-        <div className="absolute top-[268px] left-1/2 h-[250px] w-[250px] -translate-x-1/2">
+        {/* In the page flow (not pinned to a fixed height), so a long subtitle on a narrow phone pushes it down instead of overlapping. */}
+        <div className="relative mx-auto mt-5 h-[250px] w-[250px] max-[359px]:h-[220px] max-[359px]:w-[220px]">
           <div className="absolute -inset-6 rounded-full bg-[radial-gradient(rgba(255,255,255,.28),rgba(255,255,255,0)_68%)]" />
           <div className="animate-bob absolute inset-[18px]">
-            <FetusArt key={week} week={week} className="animate-swap h-[214px] w-[214px] drop-shadow-[0_18px_30px_rgba(90,20,5,.35)]" />
+            {/* All stages stay loaded and cross-fade: no blank circle while the next picture downloads. */}
+            {WEEKS.map((w) => (
+              <img key={w} src={fetusImage(w)} alt="" width={256} height={256} decoding="async"
+                className={`absolute inset-0 h-full w-full drop-shadow-[0_18px_30px_rgba(90,20,5,.35)] transition-[opacity,transform] duration-700 ease-out ${w === week ? 'scale-100 opacity-100' : 'scale-95 opacity-0'}`} />
+            ))}
           </div>
-          <div key={`c${week}`} className={`${chip} -left-8 top-10`} style={{ animationDelay: '.1s' }}>
+          <div key={`c${week}`} className={`${chip} -left-8 top-10 max-[359px]:-left-4`} style={{ animationDelay: '.1s' }}>
             {size.emoji} <span>{t('welcome.week', { n: week })}<small className="block text-[11px] font-medium text-stone-500">{t('welcome.sizeOf', { fruit: size.name[locale] })}</small></span>
           </div>
-          <div className={`${chip} -right-10 top-[132px]`} style={{ animationDelay: '.6s' }}>
+          <div className={`${chip} -right-10 top-[132px] max-[359px]:top-[104px] max-[359px]:-right-4`} style={{ animationDelay: '.6s' }}>
             ✨ <span>{t('welcome.chip2')}<small className="block text-[11px] font-medium text-stone-500">{t('welcome.chip2b')}</small></span>
           </div>
-          <div className={`${chip} -left-6 bottom-6`} style={{ animationDelay: '1.1s' }}>🎁 <span>{t('welcome.chip3')}</span></div>
+          <div className={`${chip} -left-6 bottom-6 max-[359px]:-bottom-3 max-[359px]:-left-3`} style={{ animationDelay: '1.1s' }}>🎁 <span>{t('welcome.chip3')}</span></div>
         </div>
       </div>
 
@@ -96,10 +101,19 @@ export default function Welcome({ settings, onStart, onLogin }: { settings: Sett
         </button>}
         <div className="flex justify-between px-1.5 pt-1 text-sm font-medium text-stone-500">
           <button type="button" onClick={onLogin}>✉️ {t('welcome.email')}</button>
-          <button type="button" onClick={onStart}>🎟️ {t('welcome.invite')}</button>
+          <button type="button" onClick={onInvite}>🎟️ {t('welcome.invite')}</button>
         </div>
       </div>
 
+      <footer className="mt-auto border-t border-sand-200 px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-center text-xs text-stone-500 dark:border-stone-800">
+        <nav className="flex flex-wrap justify-center gap-x-4 gap-y-2 font-medium" aria-label={t('welcome.footer')}>
+          <a href="https://instagram.com/ninhobaby.app" target="_blank" rel="noopener noreferrer">{t('welcome.contact')}</a>
+          <a href={`/termos/?l=${locale === 'pt-PT' ? 'pt-PT' : 'pt-BR'}`}>{t('welcome.terms')}</a>
+          <a href={`/privacidade/?l=${locale === 'pt-PT' ? 'pt-PT' : 'pt-BR'}`}>{t('welcome.privacyPolicy')}</a>
+          <a href="/sobre/">{t('welcome.about')}</a>
+        </nav>
+        <p className="mt-3">© {new Date().getFullYear()} Ninho Baby</p>
+      </footer>
     </div>
   )
 }

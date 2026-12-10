@@ -3,17 +3,17 @@ import { login, requestPasswordRecovery, signup, updateUser } from '@netlify/ide
 import { useI18n } from '../../i18n'
 import { Button, cx, inputCls } from '../../components/ui'
 import { authErrorKey } from '../../lib/auth'
-import { checkInviteCode } from '../../lib/invites'
+import { checkInviteCode, normalizeInvite } from '../../lib/invites'
 
 export type AuthMode = 'signup' | 'login' | 'forgot' | 'newPassword'
 
 /** E-mail + password account screen (sign up, log in, reset password). */
-export default function AuthScreen({ mode: initial, onBack, existing, lastEmail, saveFor }: { mode: AuthMode; onBack?: () => void; existing?: boolean; lastEmail?: string; saveFor?: string }) {
+export default function AuthScreen({ mode: initial, onBack, existing, lastEmail, saveFor, inviteCode, inviteOk }: { mode: AuthMode; onBack?: () => void; existing?: boolean; lastEmail?: string; saveFor?: string; inviteCode?: string; inviteOk?: boolean }) {
   const { t } = useI18n()
   const [mode, setMode] = useState<AuthMode>(initial)
   const [email, setEmail] = useState(lastEmail ?? '')
   const [password, setPassword] = useState('')
-  const [invite, setInvite] = useState('')
+  const [invite, setInvite] = useState(inviteCode ?? '')
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -29,7 +29,7 @@ export default function AuthScreen({ mode: initial, onBack, existing, lastEmail,
     setBusy(true)
     try {
       if (mode === 'signup') {
-        const code = invite.toUpperCase().replace(/[^A-Z0-9]/g, '')
+        const code = normalizeInvite(invite)
         if (!(await checkInviteCode(code))) { setError(t('auth.errInvite')); return }
         const u = await signup(email.trim(), password, { invite: code })
         // Without autoconfirm the account waits for the e-mail link.
@@ -76,7 +76,7 @@ export default function AuthScreen({ mode: initial, onBack, existing, lastEmail,
         {existing && mode === 'login' && <p className="mb-5 rounded-2xl bg-brand-50 p-3.5 text-sm text-brand-700 dark:bg-brand-700/20 dark:text-brand-100">{t('auth.existingNotice')}</p>}
         {saveFor && mode === 'signup' ? (
           <>
-            <h1 className="font-display text-[1.75rem] leading-tight font-semibold text-balance">{t('auth.saveTitle', { name: saveFor })}</h1>
+            <h1 className="font-display text-[1.75rem] leading-tight font-semibold text-balance">{t(saveFor === t('onboarding.defaultName') ? 'auth.saveTitleN' : 'auth.saveTitle', { name: saveFor })}</h1>
             <p className="mt-1.5 mb-6 text-sm text-stone-500 dark:text-stone-400">{t('auth.saveHint')}</p>
           </>
         ) : (
@@ -96,7 +96,9 @@ export default function AuthScreen({ mode: initial, onBack, existing, lastEmail,
           <label className="mt-4 block">
             <span className="text-sm font-medium text-stone-700 dark:text-stone-300">🎟️ {t('auth.invite')}</span>
             <input className={cx(inputCls, 'mt-1.5 py-3.5 text-base tracking-widest uppercase placeholder:normal-case placeholder:tracking-normal')} autoCapitalize="characters" autoComplete="off" autoCorrect="off" spellCheck={false} required value={invite} onChange={(e) => setInvite(e.target.value)} placeholder={t('auth.invitePh')} />
-            <span className="mt-1.5 block text-xs text-stone-500">{t('auth.inviteHint')}</span>
+            {inviteOk && inviteCode && normalizeInvite(invite) === inviteCode
+              ? <span className="mt-1.5 block text-xs font-medium text-sage-700 dark:text-sage-100">✓ {t('invite.validated')}</span>
+              : <span className="mt-1.5 block text-xs text-stone-500">{t('auth.inviteHint')}</span>}
           </label>
         )}
         {mode !== 'forgot' && (

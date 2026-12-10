@@ -38,9 +38,9 @@ export default defineConfig({
       workbox: {
         importScripts: ['/push-sw.js'],
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-        globIgnores: ['sobre/**', 'push-sw.js'],
+        globIgnores: ['sobre/**', 'termos/**', 'privacidade/**', 'push-sw.js'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/sobre/, /^\/f\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/sobre/, /^\/termos/, /^\/privacidade/, /^\/f\//],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/api/lists/'),
